@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Burraco">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="f2206f7bebd6" data-game="burraco">
+<meta name="pp-build" content="367a86961510" data-game="burraco">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -830,7 +830,8 @@ var Kit = (function () {
     check: '<path d="M5 12l5 5L20 7"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
     play: '<path d="M7 4l13 8-13 8z"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4l3.4-.9-.9-3.4M20.4 13.6l-3.4.9.9 3.4M6.1 17.9l.9-3.4-3.4-.9M17.9 6.1l-.9 3.4 3.4.9"/>'
   };
   function icon(n, size) { return '<svg class="kit-ic" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
 
@@ -3218,6 +3219,80 @@ var Chat = (function () {
   return { badgeHTML: badgeHTML, dockHTML: dockHTML, isPinned: function () { return pinned; }, open: open, close: close, reset: reset, isOpen: function () { return isOpen; } };
 })();
 
+/* ===== Feste di Natale (condivise: home e tutti i giochi) =====
+   Dal 1° dicembre all'Epifania (6 gennaio) cade la neve e la home augura buone feste; poi si spegne da sola.
+   La neve scende solo fuori dai tavoli (home dell'app e home dei giochi): durante una partita non distrae e non
+   consuma batteria. Chi non la vuole la spegne dalle impostazioni («Neve di Natale»); la scelta vale per tutti i
+   giochi. Con «riduci movimento» del telefono i fiocchi restano fermi. Per provarla fuori stagione: ?feste=1. */
+var Feste = (function () {
+  var KEY = 'pp-feste';
+  var force = /[?&]feste=1\b/.test(location.search);
+  function season(d) { d = d || new Date(); var m = d.getMonth(), g = d.getDate(); return force || m === 11 || (m === 0 && g <= 6); }
+  function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
+  function on() { return season() && enabled(); }
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv = null, ctx = null, flakes = [], raf = 0, w = 0, h = 0, dpr = 1, last = 0;
+
+  // al tavolo (sala d'attesa o partita) niente neve
+  function atTable() { return !!(window.Net && Net.tableCode); }
+  function light() { return document.documentElement.getAttribute('data-k-theme') === 'light'; }
+  function size() {
+    dpr = Math.min(2, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var want = Math.round(Math.min(90, Math.max(28, w * h / 14000)));
+    while (flakes.length < want) flakes.push(flake(true));
+    flakes.length = want;
+    if (still) draw(0);
+  }
+  function flake(anywhere) {
+    var r = 1 + Math.random() * 2.6;
+    return { x: Math.random() * w, y: anywhere ? Math.random() * h : -10, r: r, vy: 14 + r * 11 + Math.random() * 10, ph: Math.random() * 6.28, sw: 8 + Math.random() * 18, a: .45 + Math.random() * .45 };
+  }
+  function draw(dt) {
+    ctx.clearRect(0, 0, w, h);
+    var col = light() ? '150,172,205' : '255,255,255', t = Date.now() / 1000;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      if (dt) { f.y += f.vy * dt; if (f.y > h + 6) { flakes[i] = f = flake(false); } }
+      var x = f.x + Math.sin(t * .8 + f.ph) * f.sw;
+      ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fillStyle = 'rgba(' + col + ',' + f.a + ')'; ctx.fill();
+    }
+  }
+  function loop(ts) {
+    raf = 0;
+    if (!cv || document.hidden) return;
+    var dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
+    draw(dt);
+    raf = requestAnimationFrame(loop);
+  }
+  function show() {
+    if (!cv) {
+      cv = document.createElement('canvas'); cv.className = 'feste-snow'; cv.setAttribute('aria-hidden', 'true');
+      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
+      ctx = cv.getContext('2d'); document.body.appendChild(cv); size();
+    }
+    if (!still && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+  }
+  function hide() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv) { cv.remove(); cv = null; ctx = null; flakes = []; } }
+  function update() { if (!document.body) return; if (on() && !atTable()) show(); else hide(); greet(); }
+
+  // l'augurio nella home dell'app, sopra il titolo
+  function greet() {
+    var e = document.querySelector('[data-k-home] .hero .eyebrow'); if (!e) return;
+    if (!e.hasAttribute('data-orig')) e.setAttribute('data-orig', e.textContent);
+    e.textContent = season() ? '🎄 Buone feste · ' + e.getAttribute('data-orig') : e.getAttribute('data-orig');
+  }
+  function set(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} update(); }
+
+  window.addEventListener('resize', function () { if (cv) size(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && cv && !still && !raf) { last = 0; raf = requestAnimationFrame(loop); } });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) update(); });   // cambiato in un'altra scheda
+  // si entra e si esce dai tavoli senza ricaricare la pagina: si ricontrolla ogni tanto (costa niente)
+  setInterval(update, 1500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', update); else update();
+  return { season: season, enabled: enabled, set: set, update: update };
+})();
+
 /* ===== Reazioni rapide al tavolo (condivise): un tocco e tutti vedono l'emoji per qualche secondo =====
    Il pulsante sta accanto a «Chat» nella barra in alto (Chat.badgeHTML lo aggiunge). Passano direttamente
    tra i giocatori sul canale «react» del tavolo, come la chat, senza cronologia. */
@@ -4168,6 +4243,7 @@ var Account = (function () {
     var app = [];
     app.push('<div class="kit-row" style="flex-wrap:wrap;row-gap:10px"><span class="kit-ri">' + Kit.icon('sun', 18) + '</span><span class="kit-rt"><b>Aspetto</b><small>Automatico segue il tema del telefono</small></span>' +
       '<div style="flex:1 1 100%">' + Kit.seg('kit-theme-pick', [['auto', 'Automatico'], ['dark', 'Scuro'], ['light', 'Chiaro']], Kit.themePref()) + '</div></div>');
+    if (window.Feste && Feste.season()) app.push(Kit.row({ ic: 'snow', title: 'Neve di Natale', sub: 'Fiocchi di neve nella home e nelle pagine dei giochi, fino all’Epifania', right: Kit.sw('data-pa-feste aria-label="Neve di Natale"', Feste.enabled()), tag: 'label' }));
     if (window.PWA && PWA.available && PWA.available()) app.push(Kit.row({ ic: 'download', title: PWA.apk && PWA.apk() ? 'Scarica l’app' : 'Installa l’app', sub: 'Si apre a tutto schermo, come un’app vera', attrs: 'data-pa="install"', chev: true }));
     if (A.here) app.push(Kit.row({ ic: 'grid', title: 'Tutti i giochi', sub: 'Torna alla home di Board Games', href: ROOT, chev: true }));
     if (app.length) h += Kit.group('App', app);
@@ -4320,6 +4396,7 @@ var Account = (function () {
       set('pp-nick', n); document.querySelectorAll('input#nick').forEach(function (i) { i.value = n; }); repaint(); toastMsg('Nome salvato: ' + n);
     }
     if (t.id === 'kit-theme-pick') { Kit.setTheme(t.value); return; }
+    if (t.hasAttribute('data-pa-feste')) { if (window.Feste) Feste.set(t.checked); return; }
     var s = t.getAttribute('data-pa-snd');
     if (s && window.Sound) { if (s === 'm') Sound.setMusic(t.checked); else Sound.setSfx(t.checked); }
   });
