@@ -6,6 +6,8 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-01-walkie-talkie', d: '2026-12-01', t: 'Walkie-talkie dal vivo',
+      x: 'In tutti i giochi, nella barra in alto c’è il tasto <b>📻</b>. Un tocco lo accende; poi <b>tienilo premuto e parla</b>: chi al tavolo l’ha acceso ti sente dal vivo e vede «📻 Ale sta parlando». La voce va direttamente da telefono a telefono, cifrata, e il microfono è acceso solo mentre tieni premuto. Su alcune reti (certe reti mobili, Wi-Fi aziendali) il collegamento non riesce: l’app lo dice e restano i vocali della chat. Un tocco breve apre il pannello per vedere chi è collegato o spegnerlo.' },
     { id: '2026-12-01-replay-partita', d: '2026-12-01', t: 'Rivedi la partita',
       x: 'In tutti i giochi, a fine partita c’è <b>🎬 Rivedi la partita</b>: il tavolo torna all’inizio e si rivede mossa per mossa, da solo o avanti e indietro con i tasti e il cursore. Lo vedi dal tuo posto, come quando giocavi: le carte coperte degli altri restano coperte. «Esci» riporta al tavolo vero.' },
     { id: '2026-12-01-tornei-amici', d: '2026-12-01', t: 'Tornei tra amici: la serata a punti',
