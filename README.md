@@ -277,6 +277,51 @@ Da 2 a 6 giocatori: cinque spiagge e dieci secchielli di sabbia a round, divisi 
 - Su ogni spiaggia chi ha più sabbia, da solo, costruisce il castello e prende le conchiglie, usando tutta la sua sabbia lì; la sabbia di chi perde resta per il round dopo. Con un pareggio in testa nessuno costruisce. Poi l’onda spazza via la sua spiaggia.
 - 4, 6 o 8 round; vince chi ha più conchiglie, a parità chi ha costruito più castelli.
 
+## Il Porto
+
+Da 2 a 4 giocatori, a turni: navi cariche di merci al molo e ordini dei mercanti da consegnare. Strategia leggera, senza bisogno di parlarsi.
+
+**Gioca:** https://alessandrop95.github.io/board-games/porto/
+
+- A ogni turno si scarica una nave (tutte le sue merci, magazzino da 10) oppure si va al mercato (2 merci uguali per 1 a scelta); poi si può consegnare un ordine.
+- Ordini da 3 a 5 merci: 3, 5 o 7 punti, con bonus per i tipi diversi o per un tipo solo. Traguardo a 15, 20 o 30 punti: si finisce il giro.
+
+## Alveare
+
+Da 2 a 4 giocatori, a turni: api da posare sulle celle esagonali per conquistare i fiori. Strategia leggera, senza bisogno di parlarsi.
+
+**Gioca:** https://alessandrop95.github.io/board-games/alveare/
+
+- Un fiore si chiude quando tutte le celle intorno sono occupate: chi ha più api intorno prende il doppio del suo valore (a parità il valore a testa).
+- Alveare da 37 celle in due, 61 in tre o quattro. Alla fine +1 punto ogni 2 api del favo più grande.
+
+## Carovane
+
+Da 2 a 6 giocatori, a turni: cinque cammelli di nessuno corrono verso l’oasi e si scommette su chi vince. Strategia leggera, senza bisogno di parlarsi.
+
+**Gioca:** https://alessandrop95.github.io/board-games/carovane/
+
+- A ogni turno si gioca una carta (il cammello avanza di 1, 2 o 3, la tempesta lo fa tornare indietro) oppure si prende la tessera di scommessa più alta di un cammello (5, 3, 2, 1).
+- Scommessa sul primo: il suo valore; sul secondo +1; sugli altri −1. 1, 2 o 3 corse.
+
+## Villaggio
+
+Da 2 a 4 giocatori: piazzamento di abitanti nei posti del villaggio, se un posto è occupato è occupato. Strategia leggera, senza bisogno di parlarsi.
+
+**Gioca:** https://alessandrop95.github.io/board-games/villaggio/
+
+- Bosco, cava, campi, fiume e mercato danno risorse; il cantiere fa costruire un edificio della fila; il municipio dà 1 punto e il primo posto.
+- Case da 2 a 9 punti, botteghe da 1 punto che regalano una risorsa a ogni round. 6, 8 o 10 round; alla fine +1 ogni 3 risorse.
+
+## Rotte di vento
+
+Da 2 a 6 giocatori, a round simultanei: regata a vela su una mappa a esagoni. Strategia leggera, senza bisogno di parlarsi.
+
+**Gioca:** https://alessandrop95.github.io/board-games/rotte/
+
+- Al traverso 3 passi, in poppa 2, di bolina 1, controvento fermi; il vento può girare dopo ogni round. Carte Raffica, Spinnaker e Virata.
+- Si girano la boa 1 e la boa 2 e si torna alla linea: la regata finisce alla fine del round in cui qualcuno arriva.
+
 ## Musica e suoni
 
 - Ogni gioco ha la sua musica di sottofondo e i suoi effetti (spari e cavalli nel western, cristalli e arpe in Presagio, miagolii ed esplosioni in Gattomina).

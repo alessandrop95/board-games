@@ -291,9 +291,49 @@ def build_cs():
         "Castelli di sabbia", "Cinque spiagge e dieci secchielli di sabbia a round: tutti li dividono in segreto nello stesso momento. Chi ha più sabbia su una spiaggia ci costruisce il castello, la sabbia di chi perde resta per il round dopo, finché non arriva l’onda. Da 2 a 6 giocatori.", '#0b3a46',
         'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Castelli"))
 
+def build_po():
+    d = 'src/porto/'
+    js = "window.GAME_PREFIX = 'porto/v1/';\n" + '\n'.join(r(d, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
+    os.makedirs(os.path.join(ROOT, 'porto'), exist_ok=True)
+    open(os.path.join(ROOT, 'porto', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
+        "Il Porto", "Al molo attraccano navi cariche di pesce, sale, spezie e stoffa: a ogni turno ne scarichi una nel tuo magazzino e consegni gli ordini dei mercanti. Da 2 a 4 giocatori.", '#0f3c56',
+        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Il Porto"))
+
+def build_av():
+    d = 'src/alveare/'
+    js = "window.GAME_PREFIX = 'alveare/v1/';\n" + '\n'.join(r(d, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
+    os.makedirs(os.path.join(ROOT, 'alveare'), exist_ok=True)
+    open(os.path.join(ROOT, 'alveare', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
+        "Alveare", "Si posano a turno le api del proprio colore sulle celle dell’alveare: chi circonda meglio i fiori ne prende il polline. Da 2 a 4 giocatori.", '#3a2406',
+        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Alveare"))
+
+def build_cv():
+    d = 'src/carovane/'
+    js = "window.GAME_PREFIX = 'carovane/v1/';\n" + '\n'.join(r(d, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
+    os.makedirs(os.path.join(ROOT, 'carovane'), exist_ok=True)
+    open(os.path.join(ROOT, 'carovane', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
+        "Carovane", "Cinque cammelli corrono verso l’oasi e sono di tutti: giochi le carte per spingerli e scommetti su chi arriva primo. Da 2 a 6 giocatori.", '#4a2412',
+        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Carovane"))
+
+def build_vg():
+    d = 'src/villaggio/'
+    js = "window.GAME_PREFIX = 'villaggio/v1/';\n" + '\n'.join(r(d, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
+    os.makedirs(os.path.join(ROOT, 'villaggio'), exist_ok=True)
+    open(os.path.join(ROOT, 'villaggio', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
+        "Villaggio", "Tre abitanti a testa da mandare ogni round nel bosco, alla cava, nei campi e al cantiere per costruire case e botteghe. Se un posto è occupato, è occupato. Da 2 a 4 giocatori.", '#1f3a1a',
+        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Villaggio"))
+
+def build_rv():
+    d = 'src/rotte/'
+    js = "window.GAME_PREFIX = 'rotte/v1/';\n" + '\n'.join(r(d, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
+    os.makedirs(os.path.join(ROOT, 'rotte'), exist_ok=True)
+    open(os.path.join(ROOT, 'rotte', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
+        "Rotte di vento", "Regata a vela su una mappa a esagoni: tutti scelgono la rotta insieme, ma il vento cambia per tutti. Gira le boe e taglia per primo il traguardo. Da 2 a 6 giocatori.", '#0a2a4a',
+        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Rotte di vento"))
+
 # Uso: python3 build.py [giochi…]  (senza argomenti li ricostruisce tutti)
-# Nomi: polvere-e-piombo, presagio, gattomina, campi-acciaio, binari-italia, catan, machiavelli, unlock, skyjo, flip7, citadels, cabo, nograzie, sushigo, prendi6, nomicose, disegna, briscola, scopa, burraco, sintonia, fune, conquista, forziere, miniera, bugiardo, tressette, rischio, asta, vocabolario, emoji, castelli
-GAMES = {'polvere-e-piombo': build_pp, 'presagio': build_pr, 'gattomina': build_gm, 'campi-acciaio': build_ca, 'binari-italia': build_bi, 'catan': build_ct, 'machiavelli': build_mc, 'unlock': build_ul, 'skyjo': build_sk, 'flip7': build_f7, 'citadels': build_cd, 'cabo': build_cb, 'nograzie': build_ng, 'sushigo': build_sg, 'prendi6': build_p6, 'nomicose': build_nc, 'disegna': build_dg, 'briscola': build_br, 'scopa': build_sc, 'burraco': build_bu, 'sintonia': build_st, 'fune': build_fn, 'conquista': build_cq, 'forziere': build_fz, 'miniera': build_mn, 'bugiardo': build_lb, 'tressette': build_ts, 'rischio': build_dr, 'asta': build_al, 'vocabolario': build_vb, 'emoji': build_es, 'castelli': build_cs}
+# Nomi: polvere-e-piombo, presagio, gattomina, campi-acciaio, binari-italia, catan, machiavelli, unlock, skyjo, flip7, citadels, cabo, nograzie, sushigo, prendi6, nomicose, disegna, briscola, scopa, burraco, sintonia, fune, conquista, forziere, miniera, bugiardo, tressette, rischio, asta, vocabolario, emoji, castelli, porto, alveare, carovane, villaggio, rotte
+GAMES = {'polvere-e-piombo': build_pp, 'presagio': build_pr, 'gattomina': build_gm, 'campi-acciaio': build_ca, 'binari-italia': build_bi, 'catan': build_ct, 'machiavelli': build_mc, 'unlock': build_ul, 'skyjo': build_sk, 'flip7': build_f7, 'citadels': build_cd, 'cabo': build_cb, 'nograzie': build_ng, 'sushigo': build_sg, 'prendi6': build_p6, 'nomicose': build_nc, 'disegna': build_dg, 'briscola': build_br, 'scopa': build_sc, 'burraco': build_bu, 'sintonia': build_st, 'fune': build_fn, 'conquista': build_cq, 'forziere': build_fz, 'miniera': build_mn, 'bugiardo': build_lb, 'tressette': build_ts, 'rischio': build_dr, 'asta': build_al, 'vocabolario': build_vb, 'emoji': build_es, 'castelli': build_cs, 'porto': build_po, 'alveare': build_av, 'carovane': build_cv, 'villaggio': build_vg, 'rotte': build_rv}
 import sys, hashlib, json, re
 # Versione di ogni pagina: impronta del suo contenuto, scritta nella pagina e in version.json. Le app aperte da
 # tempo confrontano la loro con quella pubblicata e si aggiornano da sole (vedi Fresh in src/shared/net.js).

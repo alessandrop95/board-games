@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Sushi Go!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="5f4672c050bb" data-game="sushigo">
+<meta name="pp-build" content="6a725a1db4a6" data-game="sushigo">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -4013,6 +4013,11 @@ var Alerts = (function () {
     { p: 'rischio/v1/', path: 'rischio/', n: 'Dadi e rischio' },
     { p: 'asta/v1/', path: 'asta/', n: 'Asta lampo' },
     { p: 'castelli/v1/', path: 'castelli/', n: 'Castelli di sabbia' },
+    { p: 'porto/v1/', path: 'porto/', n: 'Il Porto' },
+    { p: 'alveare/v1/', path: 'alveare/', n: 'Alveare' },
+    { p: 'carovane/v1/', path: 'carovane/', n: 'Carovane' },
+    { p: 'villaggio/v1/', path: 'villaggio/', n: 'Villaggio' },
+    { p: 'rotte/v1/', path: 'rotte/', n: 'Rotte di vento' },
     { p: 'bugiardo/v1/', path: 'bugiardo/', n: 'Dadi del bugiardo' },
     { p: 'miniera/v1/', path: 'miniera/', n: 'La Miniera' },
     { p: 'forziere/v1/', path: 'forziere/', n: 'Il Forziere Maledetto' },
@@ -4344,7 +4349,7 @@ var Alerts = (function () {
   }
 
   /* --- home: «Continua la partita», i tavoli dove sei seduto in qualsiasi gioco --- */
-  var SEAT = { 'polvere-e-piombo/': 'pp-table', 'presagio/': 'pr-table', 'gattomina/': 'gm-table', 'campi-acciaio/': 'ca-table', 'binari-italia/': 'bi-table', 'catan/': 'ct-table', 'machiavelli/': 'mc-table', 'unlock/': 'ul-table', 'skyjo/': 'sk-table', 'flip7/': 'f7-table', 'citadels/': 'cd-table', 'cabo/': 'cb-table', 'nograzie/': 'ng-table', 'sushigo/': 'sg-table', 'prendi6/': 'p6-table', 'nomicose/': 'nc-table', 'disegna/': 'dg-table', 'sintonia/': 'st-table', 'fune/': 'fn-table', 'conquista/': 'cq-table', 'briscola/': 'br-table', 'tressette/': 'ts-table', 'scopa/': 'sc-table', 'burraco/': 'bu-table', 'forziere/': 'fz-table', 'vocabolario/': 'vb-table', 'emoji/': 'em-table', 'rischio/': 'dr-table', 'asta/': 'al-table', 'castelli/': 'cs-table' };
+  var SEAT = { 'polvere-e-piombo/': 'pp-table', 'presagio/': 'pr-table', 'gattomina/': 'gm-table', 'campi-acciaio/': 'ca-table', 'binari-italia/': 'bi-table', 'catan/': 'ct-table', 'machiavelli/': 'mc-table', 'unlock/': 'ul-table', 'skyjo/': 'sk-table', 'flip7/': 'f7-table', 'citadels/': 'cd-table', 'cabo/': 'cb-table', 'nograzie/': 'ng-table', 'sushigo/': 'sg-table', 'prendi6/': 'p6-table', 'nomicose/': 'nc-table', 'disegna/': 'dg-table', 'sintonia/': 'st-table', 'fune/': 'fn-table', 'conquista/': 'cq-table', 'briscola/': 'br-table', 'tressette/': 'ts-table', 'scopa/': 'sc-table', 'burraco/': 'bu-table', 'forziere/': 'fz-table', 'vocabolario/': 'vb-table', 'emoji/': 'em-table', 'rischio/': 'dr-table', 'asta/': 'al-table', 'castelli/': 'cs-table', 'porto/': 'po-table', 'alveare/': 'av-table', 'carovane/': 'cv-table', 'villaggio/': 'vg-table', 'rotte/': 'rv-table' };
   function mountContinue(el) {
     if (!el || typeof Net === 'undefined' || !Net.peekAt) return;
     var box = el.closest('section') || el, cards = {};
