@@ -6,6 +6,8 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-01-neve-natale', d: '2026-12-01', t: 'Buone feste: arriva la neve',
+      x: 'Fino all’Epifania nella home e nelle pagine dei giochi cade la neve ❄️. Al tavolo, durante le partite, si ferma per non distrarre. Se non ti piace la spegni dalle impostazioni (il tuo nome in alto a destra → «Neve di Natale»).' },
     { id: '2026-11-26-chat-vocali', d: '2026-11-26', t: 'Chat: arrivano i vocali',
       x: 'In tutti i giochi, nella chat del tavolo c’è il tasto 🎤: <b>tienilo premuto e parla</b>, rilascia per inviare (trascina il dito via per annullare). Con un tocco breve registri senza tenere premuto e poi scegli «Invia» o «Annulla». Al massimo 30 secondi; li ascolta chi è al tavolo in quel momento.' },
     { id: '2026-11-25-emoji-tastiera', d: '2026-11-25', t: 'Emoji in scena: molte più emoji e titoli',

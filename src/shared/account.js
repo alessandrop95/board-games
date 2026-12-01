@@ -301,6 +301,7 @@ var Account = (function () {
     var app = [];
     app.push('<div class="kit-row" style="flex-wrap:wrap;row-gap:10px"><span class="kit-ri">' + Kit.icon('sun', 18) + '</span><span class="kit-rt"><b>Aspetto</b><small>Automatico segue il tema del telefono</small></span>' +
       '<div style="flex:1 1 100%">' + Kit.seg('kit-theme-pick', [['auto', 'Automatico'], ['dark', 'Scuro'], ['light', 'Chiaro']], Kit.themePref()) + '</div></div>');
+    if (window.Feste && Feste.season()) app.push(Kit.row({ ic: 'snow', title: 'Neve di Natale', sub: 'Fiocchi di neve nella home e nelle pagine dei giochi, fino all’Epifania', right: Kit.sw('data-pa-feste aria-label="Neve di Natale"', Feste.enabled()), tag: 'label' }));
     if (window.PWA && PWA.available && PWA.available()) app.push(Kit.row({ ic: 'download', title: PWA.apk && PWA.apk() ? 'Scarica l’app' : 'Installa l’app', sub: 'Si apre a tutto schermo, come un’app vera', attrs: 'data-pa="install"', chev: true }));
     if (A.here) app.push(Kit.row({ ic: 'grid', title: 'Tutti i giochi', sub: 'Torna alla home di Board Games', href: ROOT, chev: true }));
     if (app.length) h += Kit.group('App', app);
@@ -453,6 +454,7 @@ var Account = (function () {
       set('pp-nick', n); document.querySelectorAll('input#nick').forEach(function (i) { i.value = n; }); repaint(); toastMsg('Nome salvato: ' + n);
     }
     if (t.id === 'kit-theme-pick') { Kit.setTheme(t.value); return; }
+    if (t.hasAttribute('data-pa-feste')) { if (window.Feste) Feste.set(t.checked); return; }
     var s = t.getAttribute('data-pa-snd');
     if (s && window.Sound) { if (s === 'm') Sound.setMusic(t.checked); else Sound.setSfx(t.checked); }
   });
