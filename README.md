@@ -267,6 +267,16 @@ Da 2 a 6 giocatori: gemme e maledizioni all’asta una alla volta, con offerte s
 - Gemme: vince l’offerta più alta; con un pareggio in testa nessuno paga e il lotto cresce. Maledizioni: le prende chi offre meno, che incassa le offerte degli altri.
 - Punti: valore delle gemme, +5 per la maggioranza in ogni colore, +4 per ogni collezione di 4 colori, maledizioni negative, 1 punto ogni 2 monete rimaste. 12 o 20 lotti.
 
+## Castelli di sabbia
+
+Da 2 a 6 giocatori: cinque spiagge e dieci secchielli di sabbia a round, divisi in segreto e tutti nello stesso momento. Strategia leggera, senza bisogno di parlarsi.
+
+**Gioca:** https://alessandrop95.github.io/board-games/castelli/
+
+- Ogni round le spiagge valgono da 1 a 5 conchiglie (rimescolate) e un’onda annuncia quale spiaggia porterà via.
+- Su ogni spiaggia chi ha più sabbia, da solo, costruisce il castello e prende le conchiglie, usando tutta la sua sabbia lì; la sabbia di chi perde resta per il round dopo. Con un pareggio in testa nessuno costruisce. Poi l’onda spazza via la sua spiaggia.
+- 4, 6 o 8 round; vince chi ha più conchiglie, a parità chi ha costruito più castelli.
+
 ## Musica e suoni
 
 - Ogni gioco ha la sua musica di sottofondo e i suoi effetti (spari e cavalli nel western, cristalli e arpe in Presagio, miagolii ed esplosioni in Gattomina).

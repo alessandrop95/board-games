@@ -59,6 +59,7 @@ gstep bugiardo "Regole e partite tra bot di Dadi del bugiardo" node tests/rules/
 gstep tressette "Regole e partite tra bot di Tressette" node tests/rules/tressette.js 10
 gstep rischio "Regole e partite tra bot di Dadi e rischio" node tests/rules/rischio.js 10
 gstep asta "Regole e partite tra bot di Asta lampo" node tests/rules/asta.js 10
+gstep castelli "Regole e partite tra bot di Castelli di sabbia" node tests/rules/castelli.js 10
 gstep vocabolario "Regole e partite tra bot di Vocabolario bugiardo" node tests/rules/vocabolario.js 10
 gstep emoji "Regole e partite tra bot di Emoji in scena" node tests/rules/emoji.js 10
 gstep polvere-e-piombo "Regole di Bang! con le espansioni" node tests/rules/pp_rules.js

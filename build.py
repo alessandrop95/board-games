@@ -283,9 +283,17 @@ def build_es():
         "Emoji in scena", "A squadre: a turno uno fa il regista e racconta un film, un modo di dire o un personaggio usando solo emoji; i compagni indovinano, se no gli avversari rubano. Da 4 a 12 giocatori, anche a distanza.", '#4a1040',
         'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Emoji in scena"))
 
+def build_cs():
+    d = 'src/castelli/'
+    js = "window.GAME_PREFIX = 'castelli/v1/';\n" + '\n'.join(r(d, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
+    os.makedirs(os.path.join(ROOT, 'castelli'), exist_ok=True)
+    open(os.path.join(ROOT, 'castelli', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
+        "Castelli di sabbia", "Cinque spiagge e dieci secchielli di sabbia a round: tutti li dividono in segreto nello stesso momento. Chi ha più sabbia su una spiaggia ci costruisce il castello, la sabbia di chi perde resta per il round dopo, finché non arriva l’onda. Da 2 a 6 giocatori.", '#0b3a46',
+        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Castelli"))
+
 # Uso: python3 build.py [giochi…]  (senza argomenti li ricostruisce tutti)
-# Nomi: polvere-e-piombo, presagio, gattomina, campi-acciaio, binari-italia, catan, machiavelli, unlock, skyjo, flip7, citadels, cabo, nograzie, sushigo, prendi6, nomicose, disegna, briscola, scopa, burraco, sintonia, fune, conquista, forziere, miniera, bugiardo, tressette, rischio, asta, vocabolario, emoji
-GAMES = {'polvere-e-piombo': build_pp, 'presagio': build_pr, 'gattomina': build_gm, 'campi-acciaio': build_ca, 'binari-italia': build_bi, 'catan': build_ct, 'machiavelli': build_mc, 'unlock': build_ul, 'skyjo': build_sk, 'flip7': build_f7, 'citadels': build_cd, 'cabo': build_cb, 'nograzie': build_ng, 'sushigo': build_sg, 'prendi6': build_p6, 'nomicose': build_nc, 'disegna': build_dg, 'briscola': build_br, 'scopa': build_sc, 'burraco': build_bu, 'sintonia': build_st, 'fune': build_fn, 'conquista': build_cq, 'forziere': build_fz, 'miniera': build_mn, 'bugiardo': build_lb, 'tressette': build_ts, 'rischio': build_dr, 'asta': build_al, 'vocabolario': build_vb, 'emoji': build_es}
+# Nomi: polvere-e-piombo, presagio, gattomina, campi-acciaio, binari-italia, catan, machiavelli, unlock, skyjo, flip7, citadels, cabo, nograzie, sushigo, prendi6, nomicose, disegna, briscola, scopa, burraco, sintonia, fune, conquista, forziere, miniera, bugiardo, tressette, rischio, asta, vocabolario, emoji, castelli
+GAMES = {'polvere-e-piombo': build_pp, 'presagio': build_pr, 'gattomina': build_gm, 'campi-acciaio': build_ca, 'binari-italia': build_bi, 'catan': build_ct, 'machiavelli': build_mc, 'unlock': build_ul, 'skyjo': build_sk, 'flip7': build_f7, 'citadels': build_cd, 'cabo': build_cb, 'nograzie': build_ng, 'sushigo': build_sg, 'prendi6': build_p6, 'nomicose': build_nc, 'disegna': build_dg, 'briscola': build_br, 'scopa': build_sc, 'burraco': build_bu, 'sintonia': build_st, 'fune': build_fn, 'conquista': build_cq, 'forziere': build_fz, 'miniera': build_mn, 'bugiardo': build_lb, 'tressette': build_ts, 'rischio': build_dr, 'asta': build_al, 'vocabolario': build_vb, 'emoji': build_es, 'castelli': build_cs}
 import sys, hashlib, json, re
 # Versione di ogni pagina: impronta del suo contenuto, scritta nella pagina e in version.json. Le app aperte da
 # tempo confrontano la loro con quella pubblicata e si aggiornano da sole (vedi Fresh in src/shared/net.js).
