@@ -6,6 +6,8 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-01-tornei-amici', d: '2026-12-01', t: 'Tornei tra amici: la serata a punti',
+      x: 'Con l’account puoi creare un <b>torneo</b>: scegli da 2 a 6 giochi, anche diversi, e gli amici che partecipano. Per ogni gioco «Apri il tavolo» apre un tavolo legato al torneo; a fine partita i punti vanno in classifica da soli (1º 10, 2º 6, 3º 4, 4º 3, 5º 2, poi 1). Lo trovi nelle impostazioni → «Tornei tra amici».' },
     { id: '2026-12-01-profilo-traguardi', d: '2026-12-01', t: 'Profilo e traguardi',
       x: 'Con l’account hai un <b>profilo</b>: partite, vittorie, record di vittorie di fila, giochi preferiti e <b>15 traguardi</b> da sbloccare, dalla «Prima vittoria» al «Re della tavolata». Valgono anche le partite già giocate, e quando ne sblocchi uno nuovo a fine partita compare un avviso. Toccando il nome di un amico vedi il suo profilo. Lo trovi nelle impostazioni → «Profilo e traguardi».' },
     { id: '2026-12-01-neve-natale', d: '2026-12-01', t: 'Buone feste: arriva la neve',

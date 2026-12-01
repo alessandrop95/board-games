@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Catan">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="f13214a6ac96" data-game="catan">
+<meta name="pp-build" content="3470150e12b7" data-game="catan">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700;800;900&display=swap">
 <style>
@@ -1783,6 +1783,7 @@ var Kit = (function () {
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
     play: '<path d="M7 4l13 8-13 8z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.9M17 6h2.5a2.5 2.5 0 0 1-2.6 3.9M12 14v3M8.5 20h7l-.8-3H9.3z"/>',
     snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4l3.4-.9-.9-3.4M20.4 13.6l-3.4.9.9 3.4M6.1 17.9l.9-3.4-3.4-.9M17.9 6.1l-.9 3.4 3.4.9"/>'
   };
   function icon(n, size) { return '<svg class="kit-ic" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
@@ -3415,7 +3416,9 @@ var Exit = (function () {
    Serie: con «Nuova partita con lo stesso tavolo» le vittorie si sommano; l'host può scegliere «al meglio di 3 / di 5».
    La tiene l'host nello stato del tavolo (doc.series), aggiornata quando una partita finisce.
    Risultati: a fine partita chi ha l'account registra il proprio sul server (statistiche e classifica tra amici).
-   Ogni gioco dice chi ha vinto con Score.setup({ game, result(g) -> [{ won, place, score }] per giocatore }). */
+   Ogni gioco dice chi ha vinto con Score.setup({ game, result(g) -> [{ won, place, score }] per giocatore }).
+   Torneo tra amici: dal torneo («Apri il tavolo», vedi account.js) si arriva qui con ?torneo=1 e il torneo in sessionStorage
+   (pp-tourn): si apre subito un tavolo, l'host lo lega al torneo (doc.tourn) e chi ci gioca registra il risultato anche lì. */
 var Score = (function () {
   var cfg = null;
   function setup(c) { cfg = c; }
@@ -3425,8 +3428,22 @@ var Score = (function () {
   function need(s) { return s && s.target ? Math.floor(s.target / 2) + 1 : 0; }
 
   // Solo sull'host, prima di ogni pubblicazione: ogni partita ha un numero (gid); a fine partita la serie si aggiorna una volta sola.
+  var TKEY = 'pp-tourn';
+  function pendingTourn() {
+    var t = null; try { t = JSON.parse(sessionStorage.getItem(TKEY) || 'null'); } catch (e) {}
+    return t && cfg && t.game === cfg.game && Date.now() - (t.at || 0) < 30 * 60000 ? t : null;
+  }
+  // il tavolo aperto dal torneo resta legato al torneo (anche nelle partite dopo, con «Nuova partita»)
+  function attachTourn(doc) {
+    if (!doc || doc.tourn || doc.gid || !window.Net || doc.host !== Net.uid) return false;
+    var pt = pendingTourn(); if (!pt) return false;
+    doc.tourn = { id: String(pt.id).slice(0, 40), name: String(pt.name || '').slice(0, 40), n: +pt.n || 0, of: +pt.of || 0 };
+    try { sessionStorage.removeItem(TKEY); } catch (e) {}
+    return true;
+  }
   function beforePublish(doc) {
     if (!doc) return;
+    attachTourn(doc);
     if (doc.phase === 'lobby' || !doc.game) { doc.gid = null; return; }
     if (!doc.gid) doc.gid = rid();
     if (doc.phase !== 'over') return;
@@ -3467,14 +3484,33 @@ var Score = (function () {
     '.sc-note,.sc-head{font-size:13px;opacity:.8}';
   function css() { if (!document.getElementById('sc-css')) { var st = document.createElement('style'); st.id = 'sc-css'; st.textContent = CSS; document.head.appendChild(st); } }
   // Sala d'attesa: scelta della serie (host) e classifica della serie in corso.
+  function tournHTML(doc, end) {
+    var t = doc && doc.tourn; if (!t) return '';
+    return '<div class="sc-box"><div class="sc-head"><b>🏆 Torneo «' + esc(t.name) + '»</b>' + (t.n && t.of ? ' · gioco ' + t.n + ' di ' + t.of : '') + '</div>' +
+      '<div class="sc-note">' + (end ? 'Il risultato è nella classifica del torneo (per chi partecipa e ha l’account).' : 'Il risultato di questa partita conta per la classifica del torneo.') + '</div>' +
+      (end && window.Account && Account.user && Account.user() ? '<button type="button" class="btn small" data-sc-tourn="' + esc(t.id) + '">Classifica del torneo</button>' : '') + '</div>';
+  }
   function roomHTML(doc, isHost) {
     css();
     var t = doc.series ? doc.series.target || 0 : 0;
-    return '<div class="kit-opt"><div class="kit-opt-h"><b>Serie di partite</b></div>' +
+    return tournHTML(doc, false) + '<div class="kit-opt"><div class="kit-opt-h"><b>Serie di partite</b></div>' +
       Kit.seg('opt-series', [[0, 'Singole'], [3, 'Al meglio di 3'], [5, 'Al meglio di 5']], t, !isHost) +
       '<p class="kit-opt-d">Con «Nuova partita con lo stesso tavolo» le vittorie si sommano' + (t ? ': vince chi arriva prima a ' + Math.ceil(t / 2) + '.' : '.') + '</p></div>' + standings(doc);
   }
-  function endHTML(doc) { css(); return standings(doc); }
+  function endHTML(doc) { css(); return tournHTML(doc, true) + standings(doc); }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-sc-tourn]'); if (b && window.Account && Account.openTourn) Account.openTourn(b.getAttribute('data-sc-tourn')); });
+  // arrivati dal torneo: si apre subito il tavolo (con il nome già scelto), una volta sola
+  var autoTried = false;
+  setInterval(function () {
+    // tavolo appena aperto (la prima pubblicazione non passa da beforePublish): l'host lo lega subito al torneo
+    var d = window.App && App.doc;
+    if (window.Net && Net.tableCode && d && !d.tourn && !d.gid && d.host === Net.uid && pendingTourn() && Net.hostApply) Net.hostApply(attachTourn);
+    if (autoTried || !/[?&]torneo=1\b/.test(location.search)) return;
+    if (!cfg || !window.Net || typeof window.createTable !== 'function') return;
+    autoTried = true;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (pendingTourn() && !Net.tableCode) window.createTable();
+  }, 700);
   document.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'opt-series' && window.Net) Net.send({ t: 'series', target: +e.target.value }).catch(function (er) { console.warn(er); });
   });
@@ -3492,7 +3528,7 @@ var Score = (function () {
     var r = result(g); if (!r || !r[me]) return;
     trying[key] = Date.now();
     Account.rpc('report_result', { p_token: Account.token, p_game: cfg.game, p_match: key, p_won: !!r[me].won, p_place: r[me].place || null, p_players: g.players.length,
-      p_score: r[me].score == null ? null : Math.round(r[me].score), p_rivals: g.players.filter(function (P, i) { return i !== me; }).map(function (P) { return String(P.nick || '').slice(0, 18); }) })
+      p_score: r[me].score == null ? null : Math.round(r[me].score), p_rivals: g.players.filter(function (P, i) { return i !== me; }).map(function (P) { return String(P.nick || '').slice(0, 18); }), p_tourn: d.tourn && d.tourn.id || null })
       .then(function () {
         var l = reported(); l.push(key); try { localStorage.setItem(RKEY, JSON.stringify(l.slice(-60))); } catch (e) {}
         if (Account.awardsCheck) Account.awardsCheck();   // un traguardo nuovo? lo dice l'avviso
@@ -4908,7 +4944,7 @@ var Account = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var sig = null, cfg = jget('pp-server'), session = jget('pp-session'), friendsData = null, view = null, busy = false, msg = null, inviteSent = {};
   var showPw = false, hasRecovery = null, devices = null, reloadOnClose = false;
-  var NEED_USER = { friends: 1, stats: 1, profile: 1, security: 1, invite: 1, settings: 0 };
+  var NEED_USER = { friends: 1, stats: 1, profile: 1, tourns: 1, tourn: 1, tournNew: 1, security: 1, invite: 1, settings: 0 };
   var readyRes; var ready = new Promise(function (r) { readyRes = r; });
 
   /* ---------- server ---------- */
@@ -5162,6 +5198,79 @@ var Account = (function () {
     if (me) h += '<button type="button" class="kit-btn sec block" data-pa="go" data-v="stats">Statistiche e classifica tra amici</button>';
     return h;
   }
+  /* ---------- tornei tra amici: «serata a punti» ----------
+     Chi lo crea sceglie da 2 a 6 giochi e gli amici; per ogni gioco «Apri il tavolo» apre un tavolo legato al torneo
+     (lo collega score.js) e a fine partita ognuno registra il risultato anche nella classifica. Punti: 10, 6, 4, 3, 2, poi 1. */
+  var tournList = null, tournData = null, TKEY = 'pp-tourn';
+  function loadTourns() { tournList = null; rpc('tourn_list', { p_token: session.token }).then(function (d) { tournList = d || []; if (view && view.v === 'tourns') render(); }, function (er) { msg = { t: String(er) }; if (view && view.v === 'tourns') render(); }); }
+  function loadTourn(id) { tournData = null; rpc('tourn_view', { p_token: session.token, p_id: id }).then(function (d) { tournData = d; if (view && view.v === 'tourn') render(); }, function (er) { msg = { t: String(er) }; if (view && view.v === 'tourn') render(); }); }
+  function openTourn(id) { view = { v: 'tourn', x: { id: id } }; msg = null; css(); render(); var s = document.querySelector('.kit-back[data-pa-sheet] .kit-sheet'); if (s) s.scrollTop = 0; loadTourn(id); }
+  function gameIds() { return (A.GAMES || []).map(function (g) { return g.path.replace(/\/$/, ''); }); }
+  function dayName() { try { return new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+  function ordinal(n) { return n + 'º'; }
+  function toursHTML() {
+    var h = msgHTML() + '<p class="kit-note">Una serata con più giochi, anche diversi: ognuno dà punti in base al piazzamento (1º 10, 2º 6, 3º 4, 4º 3, 5º 2, poi 1) e la classifica si aggiorna da sola.</p>' +
+      '<button type="button" class="kit-btn block" data-pa="go" data-v="tournNew">Nuova serata a punti</button>';
+    if (tournList == null) return h + '<div class="kit-empty">Carico i tuoi tornei…</div>';
+    if (!tournList.length) return h + '<div class="kit-empty">' + Kit.icon('trophy', 28) + '<b style="color:var(--k-text)">Nessun torneo per ora</b>Creane uno e scegli gli amici: lo vedranno qui anche loro.</div>';
+    return h + Kit.group('I tuoi tornei', tournList.map(function (t) {
+      return Kit.row({ ic: 'trophy', title: esc(t.name), sub: 'di ' + esc(t.owner) + ' · ' + t.n + ' partecipanti · ' + t.played + ' su ' + t.games.length + ' giochi giocati',
+        right: '<span class="kit-pill' + (t.done ? '' : ' a') + '">' + (t.done ? 'finito' : 'in corso') + '</span>', attrs: 'data-pa="topen" data-id="' + esc(t.id) + '"', chev: true });
+    }));
+  }
+  function tournNewHTML() {
+    var x = view.x, sel = x.games || (x.games = []), fsel = x.friends || (x.friends = []), fr = friendsData ? friendsData.friends : null;
+    var h = msgHTML() + '<label class="kit-field"><span>Nome del torneo</span><input class="kit-input" type="text" name="tn" maxlength="40" value="' + esc('Serata del ' + dayName()) + '"></label>';
+    h += '<section class="kit-group"><h3 class="kit-gtitle">Giochi, nell’ordine in cui li giocherete (da 2 a 6)</h3><div class="pa-chips">' + gameIds().map(function (id) {
+      var k = sel.indexOf(id);
+      return '<button type="button" class="kit-chipbtn' + (k >= 0 ? ' on' : '') + '" data-pa="tgame" data-g="' + id + '" aria-pressed="' + (k >= 0) + '">' + (k >= 0 ? (k + 1) + '. ' : '') + esc(gameName(id)) + '</button>';
+    }).join('') + '</div></section>';
+    h += '<section class="kit-group"><h3 class="kit-gtitle">Amici che partecipano</h3>' + (fr == null ? '<div class="kit-empty">Carico i tuoi amici…</div>' : !fr.length ? '<p class="kit-note">Per fare un torneo servono amici nella lista.</p><button type="button" class="kit-btn sec block" data-pa="go" data-v="friends">Aggiungi amici</button>' :
+      '<div class="pa-chips">' + fr.map(function (f) { var on = fsel.indexOf(f.username) >= 0; return '<button type="button" class="kit-chipbtn' + (on ? ' on' : '') + '" data-pa="tfriend" data-u="' + esc(f.username) + '" aria-pressed="' + on + '">' + esc(f.username) + '</button>'; }).join('') + '</div>') + '</section>';
+    var ok = sel.length >= 2 && sel.length <= 6 && fsel.length >= 1;
+    return h + '<p class="kit-note">Contano i risultati di chi ha l’account e partecipa. Per ogni gioco vale la prima partita giocata nel torneo.</p>' +
+      '<button type="button" class="kit-btn block" data-pa="tcreate"' + (ok && !busy ? '' : ' disabled') + '>' + (ok ? 'Crea il torneo' : sel.length < 2 ? 'Scegli almeno 2 giochi' : 'Scegli almeno un amico') + '</button>';
+  }
+  function tournHTML() {
+    var t = tournData; if (!t) return msgHTML() + '<div class="kit-empty">Carico il torneo…</div>';
+    var played = t.played || [], next = t.games.filter(function (g) { return played.indexOf(g) < 0; })[0];
+    var h = msgHTML() + '<div class="pa-prof"><span class="pa-cup" aria-hidden="true">🏆</span><div><b>' + esc(t.name) + '</b><small>di ' + esc(t.owner) + ' · ' + played.length + ' su ' + t.games.length + ' giochi giocati' + (t.done ? ' · finito' : '') + '</small></div></div>';
+    h += Kit.group('Classifica', t.players.map(function (p, i) {
+      var per = t.games.filter(function (g) { return p.per && p.per[g]; }).map(function (g) { var r = p.per[g]; return esc(gameName(g)) + ' ' + (r.place ? ordinal(r.place) : r.won ? '1º' : '–'); }).join(' · ');
+      return Kit.row({ title: (i === 0 && p.pts ? '👑 ' : '') + esc(p.username) + (p.me ? ' <span class="kit-pill a">tu</span>' : ''), sub: per || 'nessuna partita ancora', right: '<span class="kit-rv">' + p.pts + ' pt</span>' });
+    }));
+    h += Kit.group('Giochi', t.games.map(function (g, i) {
+      var done = played.indexOf(g) >= 0, at = friendsData && friendsData.friends ? friendsData.friends.filter(function (f) { return f.online && f.game === g && f.table && t.players.some(function (p) { return p.username === f.username; }); })[0] : null;
+      var right = t.done || done ? '' : at ? '<a class="kit-btn sm" href="' + esc(ROOT + g + '/?t=' + at.table) + '">Raggiungi ' + esc(at.username) + '</a>'
+        : '<button type="button" class="kit-btn sm' + (g === next ? '' : ' sec') + '" data-pa="tplay" data-g="' + g + '" data-n="' + (i + 1) + '">Apri il tavolo</button>';
+      return Kit.row({ title: (i + 1) + '. ' + esc(gameName(g)), sub: done ? 'giocato' : g === next ? 'il prossimo' : 'da giocare', right: right });
+    }));
+    if (!t.done) h += '<p class="kit-note">«Apri il tavolo» apre il gioco con un tavolo legato al torneo: invita lì gli altri partecipanti. Se un amico ha già aperto il tavolo, compare «Raggiungi».</p>';
+    if (t.mine && !t.done) h += view.x.confirm ? '<div class="kit-warn">Chiudendo il torneo la classifica resta così com’è.<button type="button" class="kit-btn sm danger" data-pa="tclose">Chiudi il torneo</button></div>'
+      : '<button type="button" class="kit-btn sec block" data-pa="tclosea">Chiudi il torneo</button>';
+    return h;
+  }
+  function tourClick(k, b) {
+    var x = view && view.x;
+    if (k === 'topen') { openTourn(b.getAttribute('data-id')); return true; }
+    if (k === 'tgame' && x) { var g = b.getAttribute('data-g'), i = x.games.indexOf(g); if (i >= 0) x.games.splice(i, 1); else if (x.games.length < 6) x.games.push(g); else msg = { t: 'Al massimo 6 giochi.' }; render(); return true; }
+    if (k === 'tfriend' && x) { var u = b.getAttribute('data-u'), j = x.friends.indexOf(u); if (j >= 0) x.friends.splice(j, 1); else if (x.friends.length < 11) x.friends.push(u); render(); return true; }
+    if (k === 'tcreate' && x) {
+      var inp = document.querySelector('.kit-back[data-pa-sheet] input[name="tn"]'), name = inp ? inp.value.trim() : '';
+      busy = true; render();
+      rpc('tourn_create', { p_token: session.token, p_name: name, p_games: x.games, p_friends: x.friends }).then(function (id) { busy = false; openTourn(id); }, function (er) { busy = false; msg = { t: String(er) }; render(); });
+      return true;
+    }
+    if (k === 'tplay' && tournData) {
+      var gg = b.getAttribute('data-g');
+      try { sessionStorage.setItem(TKEY, JSON.stringify({ id: tournData.id, name: tournData.name, game: gg, n: +b.getAttribute('data-n'), of: tournData.games.length, at: Date.now() })); } catch (e) {}
+      var br = /[?&]broker=([^&]+)/.exec(location.search);   // in prova (broker locale) si resta sullo stesso broker
+      location.href = ROOT + gg + '/?torneo=1' + (br ? '&broker=' + br[1] : ''); return true;
+    }
+    if (k === 'tclosea') { view.x.confirm = true; render(); return true; }
+    if (k === 'tclose' && tournData) { rpc('tourn_close', { p_token: session.token, p_id: tournData.id }).then(function () { loadTourn(tournData.id); }, function (er) { msg = { t: String(er) }; render(); }); return true; }
+    return false;
+  }
   function incoming() { return friendsData && friendsData.incoming ? friendsData.incoming.length : 0; }
   function addFriend(name) {
     return notify({ kind: 'friend', to: name }).then(function (r) {
@@ -5171,7 +5280,7 @@ var Account = (function () {
   }
 
   /* ---------- grafica: pannello «Impostazioni» (profilo, amici, statistiche, notifiche, audio, app, account) ---------- */
-  var TITLES = { settings: 'Impostazioni', friends: 'Amici', stats: 'Statistiche', profile: 'Profilo e traguardi', security: 'Password e account', games: 'Nuovi tavoli', login: 'Accedi', register: 'Crea account', recover: 'Password dimenticata', code: 'Codice di recupero', invite: 'Invita un amico' };
+  var TITLES = { settings: 'Impostazioni', friends: 'Amici', stats: 'Statistiche', profile: 'Profilo e traguardi', tourns: 'Tornei tra amici', tourn: 'Torneo', tournNew: 'Nuova serata a punti', security: 'Password e account', games: 'Nuovi tavoli', login: 'Accedi', register: 'Crea account', recover: 'Password dimenticata', code: 'Codice di recupero', invite: 'Invita un amico' };
   // stili propri del pannello (il resto viene dal kit): password con «Mostra», codice di recupero, avvisi
   var CSS = '.pa-pw{position:relative;display:block}.pa-pw .kit-input{padding-right:92px}' +
     '.pa-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);appearance:none;border:0;background:var(--k-surface-3);color:var(--k-text);border-radius:9px;padding:7px 11px;font:600 13px var(--k-font);cursor:pointer}' +
@@ -5182,6 +5291,7 @@ var Account = (function () {
     '.pa-aw .ae{font-size:28px;line-height:1.1}.pa-aw b{font-size:14.5px;line-height:1.25}.pa-aw small{font-size:12.5px;color:var(--k-muted);line-height:1.3}.pa-aw small.ok{color:var(--k-ok-ink,var(--k-ok));font-weight:700}' +
     '.pa-aw.off .ae{filter:grayscale(1);opacity:.4}.pa-aw.on{border-color:color-mix(in srgb,var(--k-accent) 55%,transparent);background:color-mix(in srgb,var(--k-accent) 10%,var(--k-surface))}' +
     '.pa-bar{display:block;height:5px;border-radius:3px;background:var(--k-surface-3);overflow:hidden;margin-top:5px}.pa-bar i{display:block;height:100%;background:var(--k-accent);border-radius:3px}' +
+    '.pa-chips{display:flex;flex-wrap:wrap;gap:6px}.pa-chips .kit-chipbtn{flex:none}.pa-cup{font-size:42px;line-height:1;flex:none}' +
     '.kit-link{appearance:none;border:0;background:none;color:var(--k-accent-ink);font:600 14.5px var(--k-font);text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer;justify-self:start}';
   function css() { Kit.css(); if (!document.getElementById('pa-css')) { var s = document.createElement('style'); s.id = 'pa-css'; s.textContent = CSS; document.head.appendChild(s); } }
   function toastMsg(t) { Kit.toast(t); }
@@ -5199,6 +5309,9 @@ var Account = (function () {
     if (user() && view.v === 'security') { devices = null; loadDevices(); }
     if (user() && view.v === 'stats') { statsData = null; loadStats(); }
     if (user() && view.v === 'profile') loadProfile(view.x.u);
+    if (user() && view.v === 'tourns') loadTourns();
+    if (user() && view.v === 'tourn') loadTourn(view.x.id);
+    if (user() && view.v === 'tournNew') refreshFriends(true).then(render, function () {});
   }
   function go(v) {
     // passando tra accesso, registrazione e recupero si tiene il motivo e quello che si stava facendo
@@ -5208,6 +5321,8 @@ var Account = (function () {
     if (view.v === 'security') { devices = null; loadDevices(); }
     if (view.v === 'stats') { statsData = null; loadStats(); }
     if (view.v === 'profile') loadProfile(null);
+    if (view.v === 'tourns') loadTourns();
+    if (view.v === 'tournNew') refreshFriends(true).then(render, function () {});
   }
   function render() {
     if (!view) return;
@@ -5221,7 +5336,7 @@ var Account = (function () {
     back.querySelectorAll('input[type=text],input[type=password]').forEach(function (i) { if (i.name) vals[i.name] = i.value; });
     var sheet = back.querySelector('.kit-sheet'), top = sheet ? sheet.scrollTop : 0, sub = view.v !== 'settings' && !((view.v === 'login' || view.v === 'register') && view.x.why) && view.v !== 'invite' && view.v !== 'code';
     var auth = view.v === 'login' || view.v === 'register';
-    var backTo = view.v === 'recover' ? 'login' : view.v === 'profile' && view.x.u ? 'friends' : 'settings';
+    var backTo = view.v === 'recover' ? 'login' : view.v === 'profile' && view.x.u ? 'friends' : view.v === 'tourn' || view.v === 'tournNew' ? 'tourns' : 'settings';
     back.innerHTML = '<div class="kit-sheet" role="dialog" aria-modal="true" aria-labelledby="pa-title"><div class="kit-head">' +
       (sub ? '<button type="button" class="kit-icbtn" data-pa="go" data-v="' + backTo + '" aria-label="Indietro">' + Kit.icon('back') + '</button>' : '<span class="kit-icbtn ghost"></span>') +
       '<h2 id="pa-title">' + (auth ? (view.v === 'register' ? 'Crea il tuo account' : 'Entra in Board Games') : TITLES[view.v] || '') + '</h2>' +
@@ -5240,6 +5355,9 @@ var Account = (function () {
     if (v === 'code') return codeHTML();
     if (v === 'stats') return statsHTML();
     if (v === 'profile') return profileHTML();
+    if (v === 'tourns') return toursHTML();
+    if (v === 'tourn') return tournHTML();
+    if (v === 'tournNew') return tournNewHTML();
     if (v === 'friends') return friendsHTML();
     if (v === 'invite') return inviteListHTML();
     if (v === 'security') return securityHTML();
@@ -5261,6 +5379,7 @@ var Account = (function () {
     if (u) h += Kit.group('Amici e partite', [
       Kit.row({ ic: 'users', title: 'Amici', sub: n ? n + (n === 1 ? ' richiesta di amicizia' : ' richieste di amicizia') : 'Invitali ai tavoli con una notifica', right: n ? '<span class="kit-badge">' + n + '</span>' : '', attrs: 'data-pa="go" data-v="friends"', chev: true }),
       Kit.row({ ic: 'user', title: 'Profilo e traguardi', sub: 'Le tue medaglie e i tuoi record', attrs: 'data-pa="go" data-v="profile"', chev: true }),
+      Kit.row({ ic: 'trophy', title: 'Tornei tra amici', sub: 'Serate a punti con più giochi', attrs: 'data-pa="go" data-v="tourns"', chev: true }),
       Kit.row({ ic: 'chart', title: 'Statistiche', sub: 'Le tue partite e la classifica tra amici', attrs: 'data-pa="go" data-v="stats"', chev: true })
     ]);
     if (window.Alerts && Alerts.notifyHTML) h += Alerts.notifyHTML();
@@ -5388,6 +5507,7 @@ var Account = (function () {
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pa]'); if (!b || b.disabled) return;
     var k = b.getAttribute('data-pa'), uname = b.getAttribute('data-u');
+    if (tourClick(k, b)) return;
     if (k === 'open') { e.preventDefault(); open(b.getAttribute('data-v')); }
     else if (k === 'close') close();
     else if (k === 'tab' || k === 'go') go(b.getAttribute('data-v'));
@@ -5459,7 +5579,7 @@ var Account = (function () {
 
   load();
   return { ready: ready, configured: configured, user: user, open: open, close: close, allow: allow, allowQuiet: allowQuiet, chipHTML: chipHTML, inviteHTML: inviteHTML,
-    rpc: rpc, notify: notify, refreshFriends: refreshFriends, refreshFriendsSoon: refreshFriendsSoon, friend: friend, awardsCheck: awardsCheck, presence: function () { presenceTick(true); }, gameName: gameName, toast: toastMsg, get config() { return cfg; }, get token() { return session && session.token; }, render: render };
+    rpc: rpc, notify: notify, refreshFriends: refreshFriends, refreshFriendsSoon: refreshFriendsSoon, friend: friend, awardsCheck: awardsCheck, openTourn: function (id) { if (user()) openTourn(id); }, presence: function () { presenceTick(true); }, gameName: gameName, toast: toastMsg, get config() { return cfg; }, get token() { return session && session.token; }, render: render };
 })();
 
 /* ===== Catan: suoni (dadi, legno, campanella del porto, ladro) ===== */

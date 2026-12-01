@@ -2,7 +2,9 @@
    Serie: con «Nuova partita con lo stesso tavolo» le vittorie si sommano; l'host può scegliere «al meglio di 3 / di 5».
    La tiene l'host nello stato del tavolo (doc.series), aggiornata quando una partita finisce.
    Risultati: a fine partita chi ha l'account registra il proprio sul server (statistiche e classifica tra amici).
-   Ogni gioco dice chi ha vinto con Score.setup({ game, result(g) -> [{ won, place, score }] per giocatore }). */
+   Ogni gioco dice chi ha vinto con Score.setup({ game, result(g) -> [{ won, place, score }] per giocatore }).
+   Torneo tra amici: dal torneo («Apri il tavolo», vedi account.js) si arriva qui con ?torneo=1 e il torneo in sessionStorage
+   (pp-tourn): si apre subito un tavolo, l'host lo lega al torneo (doc.tourn) e chi ci gioca registra il risultato anche lì. */
 var Score = (function () {
   var cfg = null;
   function setup(c) { cfg = c; }
@@ -12,8 +14,22 @@ var Score = (function () {
   function need(s) { return s && s.target ? Math.floor(s.target / 2) + 1 : 0; }
 
   // Solo sull'host, prima di ogni pubblicazione: ogni partita ha un numero (gid); a fine partita la serie si aggiorna una volta sola.
+  var TKEY = 'pp-tourn';
+  function pendingTourn() {
+    var t = null; try { t = JSON.parse(sessionStorage.getItem(TKEY) || 'null'); } catch (e) {}
+    return t && cfg && t.game === cfg.game && Date.now() - (t.at || 0) < 30 * 60000 ? t : null;
+  }
+  // il tavolo aperto dal torneo resta legato al torneo (anche nelle partite dopo, con «Nuova partita»)
+  function attachTourn(doc) {
+    if (!doc || doc.tourn || doc.gid || !window.Net || doc.host !== Net.uid) return false;
+    var pt = pendingTourn(); if (!pt) return false;
+    doc.tourn = { id: String(pt.id).slice(0, 40), name: String(pt.name || '').slice(0, 40), n: +pt.n || 0, of: +pt.of || 0 };
+    try { sessionStorage.removeItem(TKEY); } catch (e) {}
+    return true;
+  }
   function beforePublish(doc) {
     if (!doc) return;
+    attachTourn(doc);
     if (doc.phase === 'lobby' || !doc.game) { doc.gid = null; return; }
     if (!doc.gid) doc.gid = rid();
     if (doc.phase !== 'over') return;
@@ -54,14 +70,33 @@ var Score = (function () {
     '.sc-note,.sc-head{font-size:13px;opacity:.8}';
   function css() { if (!document.getElementById('sc-css')) { var st = document.createElement('style'); st.id = 'sc-css'; st.textContent = CSS; document.head.appendChild(st); } }
   // Sala d'attesa: scelta della serie (host) e classifica della serie in corso.
+  function tournHTML(doc, end) {
+    var t = doc && doc.tourn; if (!t) return '';
+    return '<div class="sc-box"><div class="sc-head"><b>🏆 Torneo «' + esc(t.name) + '»</b>' + (t.n && t.of ? ' · gioco ' + t.n + ' di ' + t.of : '') + '</div>' +
+      '<div class="sc-note">' + (end ? 'Il risultato è nella classifica del torneo (per chi partecipa e ha l’account).' : 'Il risultato di questa partita conta per la classifica del torneo.') + '</div>' +
+      (end && window.Account && Account.user && Account.user() ? '<button type="button" class="btn small" data-sc-tourn="' + esc(t.id) + '">Classifica del torneo</button>' : '') + '</div>';
+  }
   function roomHTML(doc, isHost) {
     css();
     var t = doc.series ? doc.series.target || 0 : 0;
-    return '<div class="kit-opt"><div class="kit-opt-h"><b>Serie di partite</b></div>' +
+    return tournHTML(doc, false) + '<div class="kit-opt"><div class="kit-opt-h"><b>Serie di partite</b></div>' +
       Kit.seg('opt-series', [[0, 'Singole'], [3, 'Al meglio di 3'], [5, 'Al meglio di 5']], t, !isHost) +
       '<p class="kit-opt-d">Con «Nuova partita con lo stesso tavolo» le vittorie si sommano' + (t ? ': vince chi arriva prima a ' + Math.ceil(t / 2) + '.' : '.') + '</p></div>' + standings(doc);
   }
-  function endHTML(doc) { css(); return standings(doc); }
+  function endHTML(doc) { css(); return tournHTML(doc, true) + standings(doc); }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-sc-tourn]'); if (b && window.Account && Account.openTourn) Account.openTourn(b.getAttribute('data-sc-tourn')); });
+  // arrivati dal torneo: si apre subito il tavolo (con il nome già scelto), una volta sola
+  var autoTried = false;
+  setInterval(function () {
+    // tavolo appena aperto (la prima pubblicazione non passa da beforePublish): l'host lo lega subito al torneo
+    var d = window.App && App.doc;
+    if (window.Net && Net.tableCode && d && !d.tourn && !d.gid && d.host === Net.uid && pendingTourn() && Net.hostApply) Net.hostApply(attachTourn);
+    if (autoTried || !/[?&]torneo=1\b/.test(location.search)) return;
+    if (!cfg || !window.Net || typeof window.createTable !== 'function') return;
+    autoTried = true;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (pendingTourn() && !Net.tableCode) window.createTable();
+  }, 700);
   document.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'opt-series' && window.Net) Net.send({ t: 'series', target: +e.target.value }).catch(function (er) { console.warn(er); });
   });
@@ -79,7 +114,7 @@ var Score = (function () {
     var r = result(g); if (!r || !r[me]) return;
     trying[key] = Date.now();
     Account.rpc('report_result', { p_token: Account.token, p_game: cfg.game, p_match: key, p_won: !!r[me].won, p_place: r[me].place || null, p_players: g.players.length,
-      p_score: r[me].score == null ? null : Math.round(r[me].score), p_rivals: g.players.filter(function (P, i) { return i !== me; }).map(function (P) { return String(P.nick || '').slice(0, 18); }) })
+      p_score: r[me].score == null ? null : Math.round(r[me].score), p_rivals: g.players.filter(function (P, i) { return i !== me; }).map(function (P) { return String(P.nick || '').slice(0, 18); }), p_tourn: d.tourn && d.tourn.id || null })
       .then(function () {
         var l = reported(); l.push(key); try { localStorage.setItem(RKEY, JSON.stringify(l.slice(-60))); } catch (e) {}
         if (Account.awardsCheck) Account.awardsCheck();   // un traguardo nuovo? lo dice l'avviso
