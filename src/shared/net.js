@@ -486,7 +486,7 @@ var Net = (function () {
     T = { code: code, c: c, doc: null, isHost: false, onDoc: onDoc, onStatus: onStatus, pending: {}, answered: {}, answeredKeys: [], lastPing: Date.now(), up: c.connected, stops: [], graceUntil: 0, chat: [], chatIds: {}, voices: {}, vparts: {},
       seen: {}, hid: {}, visSince: {}, lost: {}, upSince: Date.now(), lastHb: 0, sentHid: null, resync: false, unpub: false, hostRev: 0, hostHeard: 0, visAt: Date.now() };
     var me = T;
-    var tState = topic(code, 'state'), tAct = topic(code, 'act'), tRes = topic(code, 'res/' + uid), tPing = topic(code, 'ping'), tChat = topic(code, 'chat'), tLog = topic(code, 'chatlog'), tHb = topic(code, 'hb'), tVis = topic(code, 'vis'), tReact = topic(code, 'react'), tLive = topic(code, 'live'), tVoice = topic(code, 'voice');
+    var tState = topic(code, 'state'), tAct = topic(code, 'act'), tRes = topic(code, 'res/' + uid), tPing = topic(code, 'ping'), tChat = topic(code, 'chat'), tLog = topic(code, 'chatlog'), tHb = topic(code, 'hb'), tVis = topic(code, 'vis'), tReact = topic(code, 'react'), tLive = topic(code, 'live'), tVoice = topic(code, 'voice'), tRtc = topic(code, 'rtc');
     me.handler = function (t, p, retained) {
       if (T !== me) return;
       if (t === tState) {
@@ -513,6 +513,8 @@ var Net = (function () {
       } else if (t === tChat) {
         var cm = safeParse(p); if (cm && cm.uid) heard(me, String(cm.uid).slice(0, 40), false);
         if (addChat(me, cm, false) && me.isHost) saveChatLog(me);
+      } else if (t === tRtc) {
+        var rm2 = safeParse(p); if (rm2 && rm2.uid && rm2.uid !== uid && (!rm2.to || rm2.to === uid) && T === me) rtcCbs.forEach(function (f) { try { f(rm2); } catch (e) {} });
       } else if (t === tVoice) {
         gotVoicePart(me, safeParse(p));
       } else if (t === tLive) {
@@ -546,7 +548,7 @@ var Net = (function () {
     };
     c.onStatus(me.statusFn);
     c.fast++;   // seduti al tavolo: connessione controllata più spesso (vedi MQ._tickPing)
-    c.subscribe(tRes); c.subscribe(tPing); c.subscribe(tState); c.subscribe(tLog); c.subscribe(tChat); c.subscribe(tHb); c.subscribe(tVis); c.subscribe(tReact); c.subscribe(tLive); c.subscribe(tVoice);
+    c.subscribe(tRes); c.subscribe(tPing); c.subscribe(tState); c.subscribe(tLog); c.subscribe(tChat); c.subscribe(tHb); c.subscribe(tVis); c.subscribe(tReact); c.subscribe(tLive); c.subscribe(tVoice); c.subscribe(tRtc);
     accept(f.doc);
     heartbeat(me, true);
     if (bc) { try { bc.postMessage({ k: 'open', key: PREFIX + code, tab: TAB }); } catch (e) {} }
@@ -1003,6 +1005,13 @@ var Net = (function () {
     if (!T || !T.up) return false;
     return T.c.publish(topic(T.code, 'live'), JSON.stringify({ uid: uid, d: data }), false);
   }
+  // Walkie-talkie (radio.js): i messaggi per collegare i telefoni tra loro (WebRTC) passano qui; la voce poi va diretta.
+  var rtcCbs = [];
+  function sendRtc(m) {
+    if (!T || !T.up || !m) return false;
+    m.uid = uid;
+    return T.c.publish(topic(T.code, 'rtc'), JSON.stringify(m), false);
+  }
   function sendReact(e, nick) {
     if (!T || !T.up) return false;
     return T.c.publish(topic(T.code, 'react'), JSON.stringify({ uid: uid, nick: String(nick || '').slice(0, 18), e: String(e).slice(0, 8), ts: Date.now() }), false);
@@ -1096,7 +1105,7 @@ var Net = (function () {
     Beat.boost(false);
     me.stops.forEach(function (f) { f(); });
     Object.keys(me.pending).forEach(function (k) { clearInterval(me.pending[k].timer); });
-    ['state', 'act', 'ping', 'res/' + uid, 'chat', 'chatlog', 'hb', 'vis', 'react', 'live', 'voice'].forEach(function (t) { me.c.unsubscribe(topic(me.code, t)); });
+    ['state', 'act', 'ping', 'res/' + uid, 'chat', 'chatlog', 'hb', 'vis', 'react', 'live', 'voice', 'rtc'].forEach(function (t) { me.c.unsubscribe(topic(me.code, t)); });
     Object.keys(me.voices).forEach(function (k) { try { URL.revokeObjectURL(me.voices[k]); } catch (e) {} });
     me.c.handlers = me.c.handlers.filter(function (h) { return h !== me.handler; });
     me.c.statusHandlers = me.c.statusHandlers.filter(function (h) { return h !== me.statusFn; });
@@ -1104,7 +1113,7 @@ var Net = (function () {
   return {
     create: create, open: open, send: send, newInvite: newInvite, keyFor: keyFor, close: close, hostApply: hostApply, takeHost: takeHost, clearTable: clearTable, closeTable: closeTable, watchLobby: watchLobby, peek: peek,
     setLobbyInfo: function (f) { lobbyInfo = f; },
-    onState: function (f) { stateCbs.push(f); }, hold: hold, get holding() { return holding; }, sendChat: sendChat, sendVoice: sendVoice, voiceUrl: function (id) { return T && T.voices[id] || null; }, VOICE_MAX_S: VOICE_MAX_S, onChat: function (f) { chatCb = f; }, sendReact: sendReact, onReact: function (f) { reactCb = f; }, sendLive: sendLive, onLive: function (f) { liveCb = f; }, peekAt: peekAt, get prefix() { return PREFIX; }, chatList: function () { return T ? T.chat.slice() : []; }, get tableCode() { return T ? T.code : null; },
+    onState: function (f) { stateCbs.push(f); }, sendRtc: sendRtc, onRtc: function (f) { rtcCbs.push(f); }, hold: hold, get holding() { return holding; }, sendChat: sendChat, sendVoice: sendVoice, voiceUrl: function (id) { return T && T.voices[id] || null; }, VOICE_MAX_S: VOICE_MAX_S, onChat: function (f) { chatCb = f; }, sendReact: sendReact, onReact: function (f) { reactCb = f; }, sendLive: sendLive, onLive: function (f) { liveCb = f; }, peekAt: peekAt, get prefix() { return PREFIX; }, chatList: function () { return T ? T.chat.slice() : []; }, get tableCode() { return T ? T.code : null; },
     setReducer: function (f) { reducer = f; },
     setBeforePublish: function (f) { beforePublish = f; },
     setOnTakeover: function (f) { onTakeover = f; },
