@@ -6,6 +6,9 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-02-cinque-giochi-strategia', d: '2026-12-02', t: 'Cinque giochi nuovi di strategia',
+      x: 'Tra i giochi di strategia arrivano cinque giochi nuovi, tutti con i giocatori automatici e la partita guidata: <b>Il Porto</b> (scarica le navi e consegna gli ordini dei mercanti), <b>Alveare</b> (circonda i fiori con le tue api), <b>Carovane</b> (spingi i cammelli e scommetti su chi arriva all’oasi), <b>Villaggio</b> (manda i tuoi abitanti a raccogliere e costruire: se un posto è occupato, è occupato) e <b>Rotte di vento</b> (regata a vela in cui il vento cambia per tutti).',
+      g: [['porto', 'Il Porto'], ['alveare', 'Alveare'], ['carovane', 'Carovane'], ['villaggio', 'Villaggio'], ['rotte', 'Rotte di vento']] },
     { id: '2026-12-02-castelli-di-sabbia', d: '2026-12-02', t: 'Gioco nuovo: Castelli di sabbia',
       x: 'Tra i giochi di strategia arriva <b>Castelli di sabbia</b>, da 2 a 6 giocatori. A ogni round dividi in segreto <b>10 secchielli di sabbia</b> tra 5 spiagge, tutti nello stesso momento: chi ne ha di più su una spiaggia ci costruisce il castello e prende le conchiglie. La sabbia di chi perde resta lì per il round dopo, ma l’onda 🌊 ne porta via una spiaggia a ogni round. Si impara in un minuto e una partita dura un quarto d’ora.',
       g: [['castelli', 'Castelli di sabbia']] },
