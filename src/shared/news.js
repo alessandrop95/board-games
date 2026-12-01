@@ -6,6 +6,9 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-02-castelli-di-sabbia', d: '2026-12-02', t: 'Gioco nuovo: Castelli di sabbia',
+      x: 'Tra i giochi di strategia arriva <b>Castelli di sabbia</b>, da 2 a 6 giocatori. A ogni round dividi in segreto <b>10 secchielli di sabbia</b> tra 5 spiagge, tutti nello stesso momento: chi ne ha di più su una spiaggia ci costruisce il castello e prende le conchiglie. La sabbia di chi perde resta lì per il round dopo, ma l’onda 🌊 ne porta via una spiaggia a ogni round. Si impara in un minuto e una partita dura un quarto d’ora.',
+      g: [['castelli', 'Castelli di sabbia']] },
     { id: '2026-12-01-walkie-talkie', d: '2026-12-01', t: 'Walkie-talkie dal vivo',
       x: 'In tutti i giochi, nella barra in alto c’è il tasto <b>📻</b>. Un tocco lo accende; poi <b>tienilo premuto e parla</b>: chi al tavolo l’ha acceso ti sente dal vivo e vede «📻 Ale sta parlando». La voce va direttamente da telefono a telefono, cifrata, e il microfono è acceso solo mentre tieni premuto. Su alcune reti (certe reti mobili, Wi-Fi aziendali) il collegamento non riesce: l’app lo dice e restano i vocali della chat. Un tocco breve apre il pannello per vedere chi è collegato o spegnerlo.' },
     { id: '2026-12-01-replay-partita', d: '2026-12-01', t: 'Rivedi la partita',
