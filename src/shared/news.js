@@ -6,6 +6,8 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-01-replay-partita', d: '2026-12-01', t: 'Rivedi la partita',
+      x: 'In tutti i giochi, a fine partita c’è <b>🎬 Rivedi la partita</b>: il tavolo torna all’inizio e si rivede mossa per mossa, da solo o avanti e indietro con i tasti e il cursore. Lo vedi dal tuo posto, come quando giocavi: le carte coperte degli altri restano coperte. «Esci» riporta al tavolo vero.' },
     { id: '2026-12-01-tornei-amici', d: '2026-12-01', t: 'Tornei tra amici: la serata a punti',
       x: 'Con l’account puoi creare un <b>torneo</b>: scegli da 2 a 6 giochi, anche diversi, e gli amici che partecipano. Per ogni gioco «Apri il tavolo» apre un tavolo legato al torneo; a fine partita i punti vanno in classifica da soli (1º 10, 2º 6, 3º 4, 4º 3, 5º 2, poi 1). Lo trovi nelle impostazioni → «Tornei tra amici».' },
     { id: '2026-12-01-profilo-traguardi', d: '2026-12-01', t: 'Profilo e traguardi',
