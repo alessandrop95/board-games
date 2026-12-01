@@ -6,6 +6,8 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-01-profilo-traguardi', d: '2026-12-01', t: 'Profilo e traguardi',
+      x: 'Con l’account hai un <b>profilo</b>: partite, vittorie, record di vittorie di fila, giochi preferiti e <b>15 traguardi</b> da sbloccare, dalla «Prima vittoria» al «Re della tavolata». Valgono anche le partite già giocate, e quando ne sblocchi uno nuovo a fine partita compare un avviso. Toccando il nome di un amico vedi il suo profilo. Lo trovi nelle impostazioni → «Profilo e traguardi».' },
     { id: '2026-12-01-neve-natale', d: '2026-12-01', t: 'Buone feste: arriva la neve',
       x: 'Fino all’Epifania nella home e nelle pagine dei giochi cade la neve ❄️. Al tavolo, durante le partite, si ferma per non distrarre. Se non ti piace la spegni dalle impostazioni (il tuo nome in alto a destra → «Neve di Natale»).' },
     { id: '2026-11-26-chat-vocali', d: '2026-11-26', t: 'Chat: arrivano i vocali',
