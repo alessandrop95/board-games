@@ -680,7 +680,18 @@ var Net = (function () {
     if (!shouldHost && T.isHost) { T.isHost = false; T.c.unsubscribe(topic(T.code, 'act')); }
     if (T.isHost && !d.lobbyId) { setTimeout(function () { hostApply(function (w) { if (w.lobbyId) return false; w.lobbyId = rid(); w.vis = w.vis || 'public'; return true; }); }, 0); }
     else if (T.isHost && !T.unpub && !T.resync) announce(false);
-    var view = JSON.parse(JSON.stringify(d)); cleanLog(view); T.onDoc(view);   // si ripulisce solo la copia per la pagina, non lo stato del tavolo
+    var view = JSON.parse(JSON.stringify(d)); cleanLog(view);   // si ripulisce solo la copia per la pagina, non lo stato del tavolo
+    stateCbs.forEach(function (f) { try { f(view); } catch (e) {} });   // es. il replay registra ogni stato
+    if (holding) { heldDoc = view; return; }   // replay in corso: la pagina mostra il passato, l'ultimo stato vero aspetta
+    T.onDoc(view);
+  }
+  // Pausa della pagina (replay): gli stati nuovi non arrivano alla pagina; alla ripresa arriva l'ultimo.
+  var stateCbs = [], holding = false, heldDoc = null;
+  function hold(on) {
+    holding = !!on; if (holding || !T) return;
+    var v = heldDoc; heldDoc = null;
+    if (!v && T.doc) { v = JSON.parse(JSON.stringify(T.doc)); cleanLog(v); }
+    if (v) T.onDoc(v);
   }
   // Annuncio del tavolo nella lista pubblica (messaggio "retained" per tavolo, aggiornato dall'host).
   // I tavoli "solo su invito" compaiono senza codice.
@@ -1063,6 +1074,7 @@ var Net = (function () {
     if (addChat(me, { id: id, uid: v.m.uid, nick: v.m.nick, text: voiceText(dur), ts: +v.m.ts, v: { dur: dur } }, false) && me.isHost) saveChatLog(me);
   }
   function close(opts) {
+    holding = false; heldDoc = null;   // uscendo dal tavolo nessun replay resta in pausa
     if (!T) return;
     var me = T;
     // L'host esce durante la partita: passa subito il comando a un giocatore collegato invece di farlo aspettare.
@@ -1092,7 +1104,7 @@ var Net = (function () {
   return {
     create: create, open: open, send: send, newInvite: newInvite, keyFor: keyFor, close: close, hostApply: hostApply, takeHost: takeHost, clearTable: clearTable, closeTable: closeTable, watchLobby: watchLobby, peek: peek,
     setLobbyInfo: function (f) { lobbyInfo = f; },
-    sendChat: sendChat, sendVoice: sendVoice, voiceUrl: function (id) { return T && T.voices[id] || null; }, VOICE_MAX_S: VOICE_MAX_S, onChat: function (f) { chatCb = f; }, sendReact: sendReact, onReact: function (f) { reactCb = f; }, sendLive: sendLive, onLive: function (f) { liveCb = f; }, peekAt: peekAt, get prefix() { return PREFIX; }, chatList: function () { return T ? T.chat.slice() : []; }, get tableCode() { return T ? T.code : null; },
+    onState: function (f) { stateCbs.push(f); }, hold: hold, get holding() { return holding; }, sendChat: sendChat, sendVoice: sendVoice, voiceUrl: function (id) { return T && T.voices[id] || null; }, VOICE_MAX_S: VOICE_MAX_S, onChat: function (f) { chatCb = f; }, sendReact: sendReact, onReact: function (f) { reactCb = f; }, sendLive: sendLive, onLive: function (f) { liveCb = f; }, peekAt: peekAt, get prefix() { return PREFIX; }, chatList: function () { return T ? T.chat.slice() : []; }, get tableCode() { return T ? T.code : null; },
     setReducer: function (f) { reducer = f; },
     setBeforePublish: function (f) { beforePublish = f; },
     setOnTakeover: function (f) { onTakeover = f; },

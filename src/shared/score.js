@@ -67,7 +67,7 @@ var Score = (function () {
   }
   var CSS = '.sc-box{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--k-accent) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-accent) 40%,transparent);font:14.5px/1.4 var(--k-font);text-align:left}' +
     '.sc-champ{font-weight:800;font-size:17px;letter-spacing:-.01em}.sc-rows{display:flex;flex-wrap:wrap;gap:6px}.sc-p{padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap;font-weight:600}.sc-p b{margin-left:2px}.sc-p.on{background:var(--k-accent);color:var(--k-on-accent)}.sc-p.me{box-shadow:inset 0 0 0 1px currentColor}' +
-    '.sc-note,.sc-head{font-size:13px;opacity:.8}';
+    '.sc-note,.sc-head{font-size:13px;opacity:.8}.sc-replay{display:flex;justify-content:center;margin:4px 0}';
   function css() { if (!document.getElementById('sc-css')) { var st = document.createElement('style'); st.id = 'sc-css'; st.textContent = CSS; document.head.appendChild(st); } }
   // Sala d'attesa: scelta della serie (host) e classifica della serie in corso.
   function tournHTML(doc, end) {
@@ -83,7 +83,7 @@ var Score = (function () {
       Kit.seg('opt-series', [[0, 'Singole'], [3, 'Al meglio di 3'], [5, 'Al meglio di 5']], t, !isHost) +
       '<p class="kit-opt-d">Con «Nuova partita con lo stesso tavolo» le vittorie si sommano' + (t ? ': vince chi arriva prima a ' + Math.ceil(t / 2) + '.' : '.') + '</p></div>' + standings(doc);
   }
-  function endHTML(doc) { css(); return tournHTML(doc, true) + standings(doc); }
+  function endHTML(doc) { css(); return (window.Replay && Replay.available() ? '<div class="sc-replay">' + Replay.buttonHTML() + '</div>' : '') + tournHTML(doc, true) + standings(doc); }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-sc-tourn]'); if (b && window.Account && Account.openTourn) Account.openTourn(b.getAttribute('data-sc-tourn')); });
   // arrivati dal torneo: si apre subito il tavolo (con il nome già scelto), una volta sola
   var autoTried = false;
