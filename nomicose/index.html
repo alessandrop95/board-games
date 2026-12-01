@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Nomi cose città">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="5c32cfc5c12a" data-game="nomicose">
+<meta name="pp-build" content="8cb901ca3f4e" data-game="nomicose">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -2498,7 +2498,10 @@ var Score = (function () {
     trying[key] = Date.now();
     Account.rpc('report_result', { p_token: Account.token, p_game: cfg.game, p_match: key, p_won: !!r[me].won, p_place: r[me].place || null, p_players: g.players.length,
       p_score: r[me].score == null ? null : Math.round(r[me].score), p_rivals: g.players.filter(function (P, i) { return i !== me; }).map(function (P) { return String(P.nick || '').slice(0, 18); }) })
-      .then(function () { var l = reported(); l.push(key); try { localStorage.setItem(RKEY, JSON.stringify(l.slice(-60))); } catch (e) {} }, function () {});
+      .then(function () {
+        var l = reported(); l.push(key); try { localStorage.setItem(RKEY, JSON.stringify(l.slice(-60))); } catch (e) {}
+        if (Account.awardsCheck) Account.awardsCheck();   // un traguardo nuovo? lo dice l'avviso
+      }, function () {});
   }
   setInterval(report, 2500);
   return { setup: setup, beforePublish: beforePublish, op: op, roomHTML: roomHTML, endHTML: endHTML, standings: standings, result: result };
@@ -3910,7 +3913,7 @@ var Account = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var sig = null, cfg = jget('pp-server'), session = jget('pp-session'), friendsData = null, view = null, busy = false, msg = null, inviteSent = {};
   var showPw = false, hasRecovery = null, devices = null, reloadOnClose = false;
-  var NEED_USER = { friends: 1, stats: 1, security: 1, invite: 1, settings: 0 };
+  var NEED_USER = { friends: 1, stats: 1, profile: 1, security: 1, invite: 1, settings: 0 };
   var readyRes; var ready = new Promise(function (r) { readyRes = r; });
 
   /* ---------- server ---------- */
@@ -4100,6 +4103,70 @@ var Account = (function () {
     }));
     return h;
   }
+  /* ---------- profilo e traguardi ----------
+     Il server riassume le partite registrate (my_profile / friend_profile); i traguardi si calcolano qui, quindi
+     valgono anche per le partite giocate prima. A fine partita, se se ne sblocca uno nuovo, compare un avviso. */
+  var AWARDS = [
+    ['first', '🏅', 'Prima vittoria', 'Vinci una partita', 'won', 1],
+    ['p10', '🎲', 'Dieci partite', 'Gioca 10 partite', 'played', 10],
+    ['w10', '⭐', 'Dieci vittorie', 'Vinci 10 partite', 'won', 10],
+    ['s3', '🔥', 'Tris', 'Vinci 3 partite di fila', 'best_streak', 3],
+    ['g5', '🧭', 'Esploratore', 'Gioca a 5 giochi diversi', 'games', 5],
+    ['big', '👥', 'Re della tavolata', 'Vinci una partita con 5 o più giocatori', 'big_win', 1],
+    ['days', '📅', 'Di casa', 'Gioca in 10 giorni diversi', 'days', 10],
+    ['night', '🦉', 'Nottambulo', 'Finisci una partita tra mezzanotte e le 5', 'night', 1],
+    ['xmas', '🎄', 'Partita di Natale', 'Gioca tra la vigilia e Santo Stefano', 'xmas', 1],
+    ['p50', '🃏', 'Cinquanta partite', 'Gioca 50 partite', 'played', 50],
+    ['spec', '🎓', 'Specialista', 'Vinci 10 partite allo stesso gioco', 'top_game_wins', 10],
+    ['s5', '🚀', 'Inarrestabile', 'Vinci 5 partite di fila', 'best_streak', 5],
+    ['g15', '🗺️', 'Giramondo', 'Gioca a 15 giochi diversi', 'games', 15],
+    ['w50', '🌟', 'Cinquanta vittorie', 'Vinci 50 partite', 'won', 50],
+    ['p100', '🏆', 'Cento partite', 'Gioca 100 partite', 'played', 100]
+  ].map(function (a) { return { id: a[0], e: a[1], t: a[2], d: a[3], k: a[4], goal: a[5] }; });
+  function awards(p) { return AWARDS.map(function (a) { var cur = +(p && p[a.k]) || 0; return { a: a, cur: Math.min(cur, a.goal), got: cur >= a.goal }; }); }
+  var profData = null, AKEY = 'pp-awards';
+  function seenAwards() { var s = jget(AKEY); return s && session && s.u === session.username ? s.ids : null; }
+  function saveAwards(ids) { if (session) set(AKEY, JSON.stringify({ u: session.username, ids: ids })); }
+  function loadProfile(who) {
+    profData = null;
+    rpc(who ? 'friend_profile' : 'my_profile', who ? { p_token: session.token, p_username: who } : { p_token: session.token })
+      .then(function (d) {
+        profData = d;
+        if (d && d.me) saveAwards(awards(d.p).filter(function (x) { return x.got; }).map(function (x) { return x.a.id; }));
+        if (view && view.v === 'profile') render();
+      }, function (er) { msg = { t: String(er) }; if (view && view.v === 'profile') render(); });
+  }
+  // dopo una partita registrata: c'è un traguardo nuovo? (la prima volta si prende nota in silenzio, senza festeggiare il passato)
+  function awardsCheck() {
+    if (!user()) return;
+    rpc('my_profile', { p_token: session.token }).then(function (d) {
+      var got = awards(d && d.p).filter(function (x) { return x.got; }), old = seenAwards();
+      saveAwards(got.map(function (x) { return x.a.id; }));
+      if (!old) return;
+      got.filter(function (x) { return old.indexOf(x.a.id) < 0; }).forEach(function (x, i) {
+        setTimeout(function () { toastMsg(x.a.e + ' Nuovo traguardo: ' + x.a.t + '!'); if (window.Sound && Sound.play) { try { Sound.play('win'); } catch (e) {} } }, 1200 + i * 3500);
+      });
+    }, function () {});
+  }
+  function monthYear(iso) { try { return new Date(iso).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+  function profileHTML() {
+    if (!profData) return msgHTML() + '<div class="kit-empty">Carico il profilo…</div>';
+    var p = profData.p || {}, list = awards(p), got = list.filter(function (x) { return x.got; }).length, me = profData.me;
+    var h = msgHTML() + '<div class="pa-prof">' + Kit.avatar(profData.username) + '<div><b>' + esc(profData.username) + (me ? ' <span class="kit-pill a">tu</span>' : '') + '</b><small>' +
+      (p.since ? 'Su Board Games da ' + esc(monthYear(p.since)) : '') + (p.fav ? (p.since ? ' · ' : '') + 'gioca soprattutto a ' + esc(gameName(p.fav)) : '') + '</small></div></div>';
+    h += '<div class="kit-stat"><div><b>' + (p.played || 0) + '</b><small>partite</small></div><div><b>' + (p.won || 0) + '</b><small>vinte</small></div><div><b>' + (p.best_streak || 0) + '</b><small>vittorie di fila (record)</small></div></div>';
+    h += '<div class="kit-stat"><div><b>' + Math.round(100 * (p.won || 0) / Math.max(1, p.played || 0)) + '%</b><small>vittorie</small></div><div><b>' + (p.games || 0) + '</b><small>giochi diversi</small></div><div><b>' + (p.days || 0) + '</b><small>giorni di gioco</small></div></div>';
+    h += '<section class="kit-group"><h3 class="kit-gtitle">Traguardi · ' + got + ' su ' + list.length + '</h3><div class="pa-aws">' + list.map(function (x) {
+      return '<div class="pa-aw ' + (x.got ? 'on' : 'off') + '"><span class="ae" aria-hidden="true">' + x.a.e + '</span><b>' + esc(x.a.t) + '</b><small>' + esc(x.a.d) + '</small>' +
+        (x.got ? '<small class="ok">Ottenuto</small>' : '<span class="pa-bar" role="img" aria-label="' + x.cur + ' su ' + x.a.goal + '"><i style="width:' + Math.round(100 * x.cur / x.a.goal) + '%"></i></span><small>' + x.cur + ' / ' + x.a.goal + '</small>') + '</div>';
+    }).join('') + '</div></section>';
+    if (!p.played) h += '<p class="kit-note">' + (me ? 'Si contano le partite finite da quando hai l’account (non quelle di prova): gioca e i traguardi si sbloccano da soli.' : 'Non ha ancora partite registrate.') + '</p>';
+    if (p.per_game && p.per_game.length) h += Kit.group(me ? 'I tuoi giochi' : 'I suoi giochi', p.per_game.slice(0, 6).map(function (x) {
+      return Kit.row({ title: esc(gameName(x.game)), sub: x.won + ' vinte su ' + x.played, right: '<span class="kit-pill' + (x.won ? ' a' : '') + '">' + Math.round(100 * x.won / Math.max(1, x.played)) + '%</span>' });
+    }));
+    if (me) h += '<button type="button" class="kit-btn sec block" data-pa="go" data-v="stats">Statistiche e classifica tra amici</button>';
+    return h;
+  }
   function incoming() { return friendsData && friendsData.incoming ? friendsData.incoming.length : 0; }
   function addFriend(name) {
     return notify({ kind: 'friend', to: name }).then(function (r) {
@@ -4109,12 +4176,17 @@ var Account = (function () {
   }
 
   /* ---------- grafica: pannello «Impostazioni» (profilo, amici, statistiche, notifiche, audio, app, account) ---------- */
-  var TITLES = { settings: 'Impostazioni', friends: 'Amici', stats: 'Statistiche', security: 'Password e account', games: 'Nuovi tavoli', login: 'Accedi', register: 'Crea account', recover: 'Password dimenticata', code: 'Codice di recupero', invite: 'Invita un amico' };
+  var TITLES = { settings: 'Impostazioni', friends: 'Amici', stats: 'Statistiche', profile: 'Profilo e traguardi', security: 'Password e account', games: 'Nuovi tavoli', login: 'Accedi', register: 'Crea account', recover: 'Password dimenticata', code: 'Codice di recupero', invite: 'Invita un amico' };
   // stili propri del pannello (il resto viene dal kit): password con «Mostra», codice di recupero, avvisi
   var CSS = '.pa-pw{position:relative;display:block}.pa-pw .kit-input{padding-right:92px}' +
     '.pa-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);appearance:none;border:0;background:var(--k-surface-3);color:var(--k-text);border-radius:9px;padding:7px 11px;font:600 13px var(--k-font);cursor:pointer}' +
     '.pa-code{font:700 24px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-align:center;padding:18px 10px;border-radius:16px;background:var(--k-surface);border:1.5px dashed var(--k-accent-ink);color:var(--k-text);user-select:all;-webkit-user-select:all}' +
     '.kit-warn{display:grid;gap:10px;padding:13px 14px;border-radius:16px;background:color-mix(in srgb,#e8a33c 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#e8a33c 45%,transparent);font-size:14px;line-height:1.45}.kit-warn .kit-btn{justify-self:start}' +
+    '.pa-prof{display:flex;gap:14px;align-items:center;padding:2px 2px 4px}.pa-prof .kit-avatar{width:58px;height:58px;font-size:25px}.pa-prof b{display:block;font-size:19px;letter-spacing:-.01em}.pa-prof small{display:block;color:var(--k-muted);font-size:13.5px;margin-top:2px}' +
+    '.pa-aws{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}.pa-aw{display:grid;gap:3px;align-content:start;padding:12px;border-radius:14px;background:var(--k-surface);border:1px solid var(--k-line)}' +
+    '.pa-aw .ae{font-size:28px;line-height:1.1}.pa-aw b{font-size:14.5px;line-height:1.25}.pa-aw small{font-size:12.5px;color:var(--k-muted);line-height:1.3}.pa-aw small.ok{color:var(--k-ok-ink,var(--k-ok));font-weight:700}' +
+    '.pa-aw.off .ae{filter:grayscale(1);opacity:.4}.pa-aw.on{border-color:color-mix(in srgb,var(--k-accent) 55%,transparent);background:color-mix(in srgb,var(--k-accent) 10%,var(--k-surface))}' +
+    '.pa-bar{display:block;height:5px;border-radius:3px;background:var(--k-surface-3);overflow:hidden;margin-top:5px}.pa-bar i{display:block;height:100%;background:var(--k-accent);border-radius:3px}' +
     '.kit-link{appearance:none;border:0;background:none;color:var(--k-accent-ink);font:600 14.5px var(--k-font);text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer;justify-self:start}';
   function css() { Kit.css(); if (!document.getElementById('pa-css')) { var s = document.createElement('style'); s.id = 'pa-css'; s.textContent = CSS; document.head.appendChild(s); } }
   function toastMsg(t) { Kit.toast(t); }
@@ -4131,6 +4203,7 @@ var Account = (function () {
     if (user() && (view.v === 'settings' || view.v === 'friends' || view.v === 'invite')) refreshFriends(true).then(render, function () {});
     if (user() && view.v === 'security') { devices = null; loadDevices(); }
     if (user() && view.v === 'stats') { statsData = null; loadStats(); }
+    if (user() && view.v === 'profile') loadProfile(view.x.u);
   }
   function go(v) {
     // passando tra accesso, registrazione e recupero si tiene il motivo e quello che si stava facendo
@@ -4139,6 +4212,7 @@ var Account = (function () {
     if (view.v === 'friends') refreshFriends(true).then(render, function () {});
     if (view.v === 'security') { devices = null; loadDevices(); }
     if (view.v === 'stats') { statsData = null; loadStats(); }
+    if (view.v === 'profile') loadProfile(null);
   }
   function render() {
     if (!view) return;
@@ -4152,7 +4226,7 @@ var Account = (function () {
     back.querySelectorAll('input[type=text],input[type=password]').forEach(function (i) { if (i.name) vals[i.name] = i.value; });
     var sheet = back.querySelector('.kit-sheet'), top = sheet ? sheet.scrollTop : 0, sub = view.v !== 'settings' && !((view.v === 'login' || view.v === 'register') && view.x.why) && view.v !== 'invite' && view.v !== 'code';
     var auth = view.v === 'login' || view.v === 'register';
-    var backTo = view.v === 'recover' ? 'login' : 'settings';
+    var backTo = view.v === 'recover' ? 'login' : view.v === 'profile' && view.x.u ? 'friends' : 'settings';
     back.innerHTML = '<div class="kit-sheet" role="dialog" aria-modal="true" aria-labelledby="pa-title"><div class="kit-head">' +
       (sub ? '<button type="button" class="kit-icbtn" data-pa="go" data-v="' + backTo + '" aria-label="Indietro">' + Kit.icon('back') + '</button>' : '<span class="kit-icbtn ghost"></span>') +
       '<h2 id="pa-title">' + (auth ? (view.v === 'register' ? 'Crea il tuo account' : 'Entra in Board Games') : TITLES[view.v] || '') + '</h2>' +
@@ -4170,6 +4244,7 @@ var Account = (function () {
     if (v === 'recover') return recoverHTML();
     if (v === 'code') return codeHTML();
     if (v === 'stats') return statsHTML();
+    if (v === 'profile') return profileHTML();
     if (v === 'friends') return friendsHTML();
     if (v === 'invite') return inviteListHTML();
     if (v === 'security') return securityHTML();
@@ -4190,6 +4265,7 @@ var Account = (function () {
     h += Kit.group('Al tavolo', [Kit.row({ ic: 'user', title: 'Il tuo nome', sub: 'Lo vedono gli altri al tavolo', right: '<input class="kit-input" type="text" name="nick" data-pa-nick maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(nick) + '" aria-label="Il tuo nome al tavolo">', tag: 'label' })]);
     if (u) h += Kit.group('Amici e partite', [
       Kit.row({ ic: 'users', title: 'Amici', sub: n ? n + (n === 1 ? ' richiesta di amicizia' : ' richieste di amicizia') : 'Invitali ai tavoli con una notifica', right: n ? '<span class="kit-badge">' + n + '</span>' : '', attrs: 'data-pa="go" data-v="friends"', chev: true }),
+      Kit.row({ ic: 'user', title: 'Profilo e traguardi', sub: 'Le tue medaglie e i tuoi record', attrs: 'data-pa="go" data-v="profile"', chev: true }),
       Kit.row({ ic: 'chart', title: 'Statistiche', sub: 'Le tue partite e la classifica tra amici', attrs: 'data-pa="go" data-v="stats"', chev: true })
     ]);
     if (window.Alerts && Alerts.notifyHTML) h += Alerts.notifyHTML();
@@ -4251,7 +4327,7 @@ var Account = (function () {
     else if (!fr.length) h += '<div class="kit-empty">' + Kit.icon('users', 28) + '<b style="color:var(--k-text)">Nessun amico per ora</b>Aggiungili con il loro nome utente: potrete invitarvi ai tavoli con una notifica e confrontare le statistiche.</div>';
     else h += Kit.group('I tuoi amici', fr.map(function (f) {
       var j = joinHref(f);
-      return '<div class="kit-row">' + Kit.avatar(f.username, 'sm') + '<span class="kit-rt"><b>' + esc(f.username) + '</b><small><span class="kit-dot' + (f.online ? ' on' : '') + '" style="display:inline-block;margin-right:6px;vertical-align:1px"></span>' + esc(friendLine(f)) + '</small></span>' +
+      return '<div class="kit-row">' + Kit.avatar(f.username, 'sm') + '<span class="kit-rt" data-pa="prof" data-u="' + esc(f.username) + '" role="button" tabindex="0" title="Profilo di ' + esc(f.username) + '" style="cursor:pointer"><b>' + esc(f.username) + '</b><small><span class="kit-dot' + (f.online ? ' on' : '') + '" style="display:inline-block;margin-right:6px;vertical-align:1px"></span>' + esc(friendLine(f)) + '</small></span>' +
         (j ? '<a class="kit-btn sm" href="' + esc(j) + '">' + (f.phase === 'lobby' ? 'Raggiungi' : 'Guarda') + '</a>' : '') +
         (view.x.unf === f.username ? '<button type="button" class="kit-btn sm danger" data-pa="unfriend" data-u="' + esc(f.username) + '">Togli</button>'
           : '<button type="button" class="kit-icbtn" data-pa="unfriend" data-u="' + esc(f.username) + '" aria-label="Togli ' + esc(f.username) + ' dagli amici" title="Togli dagli amici">' + Kit.icon('x', 16) + '</button>') + '</div>';
@@ -4320,6 +4396,7 @@ var Account = (function () {
     if (k === 'open') { e.preventDefault(); open(b.getAttribute('data-v')); }
     else if (k === 'close') close();
     else if (k === 'tab' || k === 'go') go(b.getAttribute('data-v'));
+    else if (k === 'prof') { view = { v: 'profile', x: { u: uname } }; msg = null; render(); var ps = document.querySelector('.kit-back[data-pa-sheet] .kit-sheet'); if (ps) ps.scrollTop = 0; loadProfile(uname); }
     else if (k === 'install') { close(); if (window.PWA && PWA.install) PWA.install(); }
     else if (k === 'eye') { e.preventDefault(); showPw = !showPw; render(); }
     else if (k === 'copycode') { var cc = view && view.x.code; try { navigator.clipboard.writeText(cc).then(function () { msg = { ok: true, t: 'Codice copiato: incollalo in un posto sicuro (le note del telefono vanno bene).' }; render(); }, function () { msg = { t: 'Tieni premuto sul codice per copiarlo.' }; render(); }); } catch (er) { msg = { t: 'Tieni premuto sul codice per copiarlo.' }; render(); } }
@@ -4387,7 +4464,7 @@ var Account = (function () {
 
   load();
   return { ready: ready, configured: configured, user: user, open: open, close: close, allow: allow, allowQuiet: allowQuiet, chipHTML: chipHTML, inviteHTML: inviteHTML,
-    rpc: rpc, notify: notify, refreshFriends: refreshFriends, refreshFriendsSoon: refreshFriendsSoon, friend: friend, presence: function () { presenceTick(true); }, gameName: gameName, toast: toastMsg, get config() { return cfg; }, get token() { return session && session.token; }, render: render };
+    rpc: rpc, notify: notify, refreshFriends: refreshFriends, refreshFriendsSoon: refreshFriendsSoon, friend: friend, awardsCheck: awardsCheck, presence: function () { presenceTick(true); }, gameName: gameName, toast: toastMsg, get config() { return cfg; }, get token() { return session && session.token; }, render: render };
 })();
 
 /* ===== Nomi, cose, città: suoni (matita, campanella dello stop, ticchettio degli ultimi secondi) ===== */

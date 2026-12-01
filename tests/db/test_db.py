@@ -101,6 +101,19 @@ b = json.loads(q("select friends_board('%s','gattomina')" % Ev['token'])[0])
 t('classifica di un solo gioco', [(r['username'], r['won']) for r in b] == [('Dan', 1), ('Eva', 0)], b)
 b = json.loads(q("select friends_board('%s')" % Fr['token'])[0]); t('chi non è amico non vede i risultati degli altri', [r['username'] for r in b] == ['Fred'], b)
 o, e = q("select * from results"); t('risultati non leggibili direttamente', 'permission denied' in e, e)
+# ---------- profilo e traguardi ----------
+p = json.loads(q("select my_profile('%s')" % D['token'])[0]); pp = p['p']
+t('profilo: partite, vittorie e giochi', p['username'] == 'Dan' and p['me'] and (pp['played'], pp['won'], pp['games']) == (3, 2, 2), p)
+t('profilo: gioco preferito e vittorie nel gioco migliore', pp['fav'] == 'presagio' and pp['top_game_wins'] == 1 and len(pp['per_game']) == 2, pp)
+t('profilo: vinta, persa, vinta → serie migliore 1, serie attuale 1', (pp['best_streak'], pp['streak'], pp['big_win']) == (1, 1, 0), pp)
+rep(D['token'], 'gattomina', 'gattomina:WXYZ:g4', True, 1, 2); rep(D['token'], 'presagio', 'presagio:QQQQ:g5', True, 1, 5)
+pp = json.loads(q("select my_profile('%s')" % D['token'])[0])['p']
+t('profilo: tre vittorie di fila e una vinta in 5', (pp['best_streak'], pp['streak'], pp['big_win'], pp['played']) == (3, 3, 1, 5) and pp['days'] >= 1 and pp['since'], pp)
+o, e = q("select friend_profile('%s','dan')" % Ev['token']); fp = json.loads(o) if o else {}
+t('profilo di un amico', fp.get('username') == 'Dan' and fp.get('me') is False and fp['p']['played'] == 5, o + e)
+o, e = q("select friend_profile('%s','Dan')" % Fr['token']); t('il profilo di chi non è amico resta privato', 'solo il profilo dei tuoi amici' in e, o + e)
+o, e = q("select friend_profile('%s','nessunotale')" % Ev['token']); t('profilo di un nome inesistente', 'non trovato' in e, o + e)
+o, e = q("select _profile('00000000-0000-0000-0000-000000000000')"); t('il riassunto interno non si chiama dall’app', 'permission denied' in e, o + e)
 o, e = q("select srv_table('%s','presagio','public')" % D['token']); t('annunci vietati all’app (solo server)', 'permission denied' in e, e)
 o, e = q("select _game_ok('presagio')"); t('funzioni interne vietate all’app', 'permission denied' in e, e)
 o = admin("select _game_ok('catan'), _game_ok('scacchi')"); t('Catan è tra i giochi riconosciuti', o == 't|f', o)
