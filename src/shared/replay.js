@@ -5,7 +5,7 @@
    allo stato vero (quello che nel frattempo è arrivato). Si vede dal proprio posto, come durante la partita: le carte
    coperte degli altri restano coperte. Usa le funzioni globali dei giochi: App, render, renderSheet (se c'è). */
 var Replay = (function () {
-  var MAX = 900, BUDGET = 14e6;   // stati e caratteri al massimo: oltre, si tiene uno stato ogni due (la partita resta tutta)
+  var MAX = 600, BUDGET = 5e6;   // stati e caratteri al massimo: oltre, si tiene uno stato ogni due (la partita resta tutta)
   var rec = { gid: null, code: null, snaps: [], size: 0, last: null }, st = null, bar = null, catcher = null;
 
   function record(doc) {

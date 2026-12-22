@@ -171,7 +171,15 @@ MQ.prototype.probe = function (ms, hedge) {
   var since = Date.now();
   this._raw(MQ.packet(0xC0, []));
   clearTimeout(this.hedgeTimer);
-  this.hedgeTimer = setTimeout(function () { if (self.connected && self.lastRx < since && !self.att.length && !self.closed) self._open(); }, hedge == null ? NET_HEDGE_MS : hedge);
+  var wait = hedge == null ? NET_HEDGE_MS : hedge, late = 0;
+  function spare() {
+    if (!self.connected || self.lastRx >= since || self.att.length || self.closed) return;
+    // timer scattato molto in ritardo: è il telefono a essere lento, non il server. La risposta forse è già lì da
+    // leggere: aprire un'altra connessione darebbe solo altro lavoro a chi è già in affanno.
+    if (wait && !late && Date.now() - since > wait + 250) { late = 1; self.hedgeTimer = setTimeout(spare, NET_HEDGE_MS); return; }
+    self._open();
+  }
+  this.hedgeTimer = setTimeout(spare, wait);
   this.probeTimer = setTimeout(function () { self.probeTimer = null; if (self.connected && self.lastRx < since) self._drop(true); }, ms || NET_PROBE_MS);
 };
 // Da chiamare quando la pagina torna visibile o la rete torna disponibile.
@@ -306,7 +314,7 @@ var Net = (function () {
   var clients = {}, reducer = null, beforePublish = null, onTakeover = null, lobbyInfo = null;
   var LOBBY_BEAT = +(qs.get('lobbyBeat') || 20000);   // ogni quanto l'host conferma che il tavolo è vivo
   var LOBBY_TTL = +(qs.get('lobbyTtl') || 150000);    // oltre questo silenzio il tavolo sparisce dalla lista
-  var LOBBY_REFRESH = +(qs.get('lobbyRefresh') || 5000); // ogni quanto la lista dei tavoli si richiede al server
+  var LOBBY_REFRESH = +(qs.get('lobbyRefresh') || 20000); // ogni quanto la lista dei tavoli si richiede al server
   var LOBBY_SWEEP = +(qs.get('lobbySweep') || 3000);     // attesa delle risposte prima di togliere i tavoli spariti
   var FIND_MS = +(qs.get('findMs') || 4500);          // attesa massima della risposta quando si cerca un tavolo
   var PRES_MS = +(qs.get('presMs') || 35000);       // oltre questo silenzio un giocatore risulta offline
@@ -338,6 +346,14 @@ var Net = (function () {
     return clients[i].ready;
   }
   function topic(code, t) { return PREFIX + code + '/' + t; }
+  // Seduti a un tavolo basta il server del tavolo: gli altri si salutano (si ricollegano da soli quando servono).
+  function rest() {
+    if (!T) return;
+    Object.keys(clients).forEach(function (k) {
+      var c = clients[k]; if (c === T.c || !c.connected) return;
+      delete clients[k]; c.closed = true; c._drop(); c.handlers = [];
+    });
+  }
 
   // Ritorno in primo piano o rete di nuovo disponibile: verifica subito la connessione.
   function wakeAll() {
@@ -793,8 +809,10 @@ var Net = (function () {
       }, LOBBY_SWEEP);
     }
     function onVis() { if (document.visibilityState === 'visible') setTimeout(refresh, 400); }
+    function beat() { if (document.visibilityState === 'visible' && !(window.Calm && Calm.calm && Date.now() - lastBeat < LOBBY_REFRESH * 3)) { lastBeat = Date.now(); refresh(); } }
+    var lastBeat = Date.now();
     document.addEventListener('visibilitychange', onVis); window.addEventListener('focus', onVis); window.addEventListener('online', onVis);
-    var iv = setInterval(refresh, LOBBY_REFRESH);
+    var iv = setInterval(beat, LOBBY_REFRESH);
     var stop = function () {
       stopped = true; clearInterval(iv); clearTimeout(sweepT); Object.keys(sus).forEach(function (k) { clearTimeout(sus[k]); });
       document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onVis); window.removeEventListener('online', onVis);
@@ -1123,7 +1141,7 @@ var Net = (function () {
     get connected() { return !!(T && T.up); },
     hostAlive: function () { return !T || T.isHost || Date.now() - T.lastPing < HOST_TIMEOUT; },
     presence: presence, offlineFor: offlineFor, dot: dot, offTag: offTag, presenceSig: presenceSig,
-    _client: function (i) { return client(i); }, get brokers() { return BROKERS.length; },
+    _client: function (i) { return client(i); }, rest: rest, get brokers() { return BROKERS.length; },
     _debug: function () { return { clients: clients, T: T }; }
   };
 })();

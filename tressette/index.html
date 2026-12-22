@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Tressette">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="0434c41a501f" data-game="tressette">
+<meta name="pp-build" content="9e280b6398c4" data-game="tressette">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -924,6 +924,7 @@ var Kit = (function () {
     play: '<path d="M7 4l13 8-13 8z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.9M17 6h2.5a2.5 2.5 0 0 1-2.6 3.9M12 14v3M8.5 20h7l-.8-3H9.3z"/>',
+    battery: '<rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 11v2M6 10.5v3"/>',
     snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4l3.4-.9-.9-3.4M20.4 13.6l-3.4.9.9 3.4M6.1 17.9l.9-3.4-3.4-.9M17.9 6.1l-.9 3.4 3.4.9"/>'
   };
   function icon(n, size) { return '<svg class="kit-ic" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
@@ -1307,7 +1308,15 @@ MQ.prototype.probe = function (ms, hedge) {
   var since = Date.now();
   this._raw(MQ.packet(0xC0, []));
   clearTimeout(this.hedgeTimer);
-  this.hedgeTimer = setTimeout(function () { if (self.connected && self.lastRx < since && !self.att.length && !self.closed) self._open(); }, hedge == null ? NET_HEDGE_MS : hedge);
+  var wait = hedge == null ? NET_HEDGE_MS : hedge, late = 0;
+  function spare() {
+    if (!self.connected || self.lastRx >= since || self.att.length || self.closed) return;
+    // timer scattato molto in ritardo: è il telefono a essere lento, non il server. La risposta forse è già lì da
+    // leggere: aprire un'altra connessione darebbe solo altro lavoro a chi è già in affanno.
+    if (wait && !late && Date.now() - since > wait + 250) { late = 1; self.hedgeTimer = setTimeout(spare, NET_HEDGE_MS); return; }
+    self._open();
+  }
+  this.hedgeTimer = setTimeout(spare, wait);
   this.probeTimer = setTimeout(function () { self.probeTimer = null; if (self.connected && self.lastRx < since) self._drop(true); }, ms || NET_PROBE_MS);
 };
 // Da chiamare quando la pagina torna visibile o la rete torna disponibile.
@@ -1442,7 +1451,7 @@ var Net = (function () {
   var clients = {}, reducer = null, beforePublish = null, onTakeover = null, lobbyInfo = null;
   var LOBBY_BEAT = +(qs.get('lobbyBeat') || 20000);   // ogni quanto l'host conferma che il tavolo è vivo
   var LOBBY_TTL = +(qs.get('lobbyTtl') || 150000);    // oltre questo silenzio il tavolo sparisce dalla lista
-  var LOBBY_REFRESH = +(qs.get('lobbyRefresh') || 5000); // ogni quanto la lista dei tavoli si richiede al server
+  var LOBBY_REFRESH = +(qs.get('lobbyRefresh') || 20000); // ogni quanto la lista dei tavoli si richiede al server
   var LOBBY_SWEEP = +(qs.get('lobbySweep') || 3000);     // attesa delle risposte prima di togliere i tavoli spariti
   var FIND_MS = +(qs.get('findMs') || 4500);          // attesa massima della risposta quando si cerca un tavolo
   var PRES_MS = +(qs.get('presMs') || 35000);       // oltre questo silenzio un giocatore risulta offline
@@ -1474,6 +1483,14 @@ var Net = (function () {
     return clients[i].ready;
   }
   function topic(code, t) { return PREFIX + code + '/' + t; }
+  // Seduti a un tavolo basta il server del tavolo: gli altri si salutano (si ricollegano da soli quando servono).
+  function rest() {
+    if (!T) return;
+    Object.keys(clients).forEach(function (k) {
+      var c = clients[k]; if (c === T.c || !c.connected) return;
+      delete clients[k]; c.closed = true; c._drop(); c.handlers = [];
+    });
+  }
 
   // Ritorno in primo piano o rete di nuovo disponibile: verifica subito la connessione.
   function wakeAll() {
@@ -1929,8 +1946,10 @@ var Net = (function () {
       }, LOBBY_SWEEP);
     }
     function onVis() { if (document.visibilityState === 'visible') setTimeout(refresh, 400); }
+    function beat() { if (document.visibilityState === 'visible' && !(window.Calm && Calm.calm && Date.now() - lastBeat < LOBBY_REFRESH * 3)) { lastBeat = Date.now(); refresh(); } }
+    var lastBeat = Date.now();
     document.addEventListener('visibilitychange', onVis); window.addEventListener('focus', onVis); window.addEventListener('online', onVis);
-    var iv = setInterval(refresh, LOBBY_REFRESH);
+    var iv = setInterval(beat, LOBBY_REFRESH);
     var stop = function () {
       stopped = true; clearInterval(iv); clearTimeout(sweepT); Object.keys(sus).forEach(function (k) { clearTimeout(sus[k]); });
       document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onVis); window.removeEventListener('online', onVis);
@@ -2259,21 +2278,64 @@ var Net = (function () {
     get connected() { return !!(T && T.up); },
     hostAlive: function () { return !T || T.isHost || Date.now() - T.lastPing < HOST_TIMEOUT; },
     presence: presence, offlineFor: offlineFor, dot: dot, offTag: offTag, presenceSig: presenceSig,
-    _client: function (i) { return client(i); }, get brokers() { return BROKERS.length; },
+    _client: function (i) { return client(i); }, rest: rest, get brokers() { return BROKERS.length; },
     _debug: function () { return { clients: clients, T: T }; }
   };
 })();
 
 /* ===== Risparmio energetico (condiviso da tutti i giochi e dalla home) =====
-   Le animazioni decorative che girano all'infinito (onde, nuvole, bagliori, pulsazioni) costringono il telefono a
-   ridisegnare lo schermo di continuo e consumano batteria anche quando nessuno lo tocca. Dopo 20 secondi senza
-   tocchi (e sempre con la pagina nascosta) si fermano dove sono; ripartono al primo tocco o quando arriva il tuo
-   turno (Calm.wake()). Le animazioni brevi (carte che volano, testi che salgono) non vengono toccate.
-   In più si tolgono i pezzi di animazione rimasti appesi alla pagina per errore: con il tempo rallenterebbero
-   tutto, soprattutto su iPhone. */
+   1. Calma: le animazioni decorative che girano all'infinito costringono il telefono a ridisegnare lo schermo di
+      continuo. Dopo 12 secondi senza tocchi (e sempre con la pagina nascosta) si fermano dove sono; ripartono al
+      primo tocco o quando arriva il tuo turno (Calm.wake()). Le animazioni brevi non vengono toccate.
+   2. Eco (html.eco): quando il telefono è in affanno si toglie tutto il superfluo: sfocature, ombre calcolate,
+      animazioni infinite, neve. Un iPhone con la batteria bassa rallenta da solo processore e grafica (risparmio
+      energetico, o batteria usurata): se l'app continua a chiedere lo stesso lavoro di prima, ogni fotogramma
+      arriva in ritardo e sembra bloccata. iPhone non dice quanta batteria resta, ma con il risparmio energetico
+      disegna al massimo 30 fotogrammi al secondo invece di 60: li misuriamo. Dove il livello si può leggere
+      (Android) si usa quello. Scelta manuale nelle impostazioni: automatico, sempre, mai (pp-eco).
+   3. Si tolgono i pezzi di animazione rimasti appesi alla pagina per errore: con il tempo rallenterebbero tutto. */
 var Calm = (function () {
-  var IDLE = 20000, STALE = 12000, last = Date.now(), calm = false, seen = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  var IDLE = 12000, STALE = 12000, last = Date.now(), calm = false, seen = typeof WeakMap !== 'undefined' ? new WeakMap() : null, root = document.documentElement;
   var LEFTOVERS = 'body > .flyer, body > .burst, body > .floatxt, body > .banner, body > .confetti, body > .ball, body > .popcard';
+
+  /* ---------- eco ---------- */
+  var KEY = 'pp-eco', eco = false, slow = false, low = false, votes = 0, probing = false, bat = null;
+  var css = document.createElement('style'); css.id = 'eco-css';
+  css.textContent = 'html.eco *,html.eco *::before,html.eco *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important;text-shadow:none!important}' +
+    'html.eco :is(svg,img,button,span,div,i,g){filter:none!important}html.eco body{background-attachment:scroll!important}' +
+    'html.eco :is(.confetti,.burst){display:none!important}html.eco :is(.top,.tabs,.topbar,.gv-top){background-color:var(--bg,#101217)!important}' +
+    // telefoni: uno sfondo «fisso» si ridisegna tutto a ogni scorrimento
+    '@media(hover:none){body{background-attachment:scroll!important}}';
+  document.head.appendChild(css);
+  function mode() { var v = null; try { v = localStorage.getItem(KEY); } catch (e) {} return v === 'on' || v === 'off' ? v : 'auto'; }
+  function sync() {
+    var m = mode(), on = m === 'on' || (m === 'auto' && (slow || low)); if (on === eco) return;
+    eco = on; root.classList.toggle('eco', on);
+    document.dispatchEvent(new CustomEvent('eco', { detail: on }));
+  }
+  function setMode(v) { try { if (v === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {} sync(); if (v === 'auto') probe(); }
+  // Quanto dura un fotogramma: 24 di fila, meno di un secondo. Due misure uguali di seguito per cambiare idea.
+  function probe() {
+    if (probing || document.hidden || mode() !== 'auto') return;
+    probing = true; var t = [], prev = 0;
+    function step(ts) {
+      if (document.hidden) { probing = false; return; }
+      if (prev) t.push(ts - prev); prev = ts;
+      if (t.length < 24) { requestAnimationFrame(step); return; }
+      probing = false; t.sort(function (a, b) { return a - b; });
+      var mid = t[12], is = mid >= 28 ? true : mid <= 21 ? false : slow;
+      if (is === slow) { votes = 0; return; }
+      if (++votes < 2) { setTimeout(probe, 1500); return; }
+      votes = 0; slow = is; sync();
+    }
+    requestAnimationFrame(step);
+  }
+  function battery() { low = !!bat && !bat.charging && bat.level <= .2; sync(); }
+  if (navigator.getBattery) navigator.getBattery().then(function (b) { bat = b; ['levelchange', 'chargingchange'].forEach(function (e) { b.addEventListener(e, battery); }); battery(); }, function () {});
+  sync(); setTimeout(probe, 3500);
+  setInterval(function () { if (!calm) probe(); }, 60000);   // solo mentre qualcuno usa l'app: la misura stessa tiene sveglio lo schermo
+
+  /* ---------- calma ---------- */
   function infinite() {
     if (!document.getAnimations) return [];
     return document.getAnimations().filter(function (a) {
@@ -2282,20 +2344,21 @@ var Calm = (function () {
   }
   function pauseAll() { infinite().forEach(function (a) { try { if (a.playState === 'running') a.pause(); } catch (e) {} }); }
   function resumeAll() { infinite().forEach(function (a) { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); }
-  function setCalm(on) { calm = on; document.documentElement.classList.toggle('calm', on); if (on) pauseAll(); else resumeAll(); }
+  function setCalm(on) { calm = on; root.classList.toggle('calm', on); if (on) pauseAll(); else resumeAll(); document.dispatchEvent(new CustomEvent('calm', { detail: on })); }
   function wake() { last = Date.now(); if (calm && !document.hidden) setCalm(false); }
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true, passive: true }); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) setCalm(true); else wake(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) setCalm(true); else { wake(); setTimeout(probe, 1200); } });
   function sweep() {
+    if (document.hidden) return;
     var now = Date.now();
-    if (!calm && (document.hidden || now - last > IDLE)) setCalm(true);
+    if (!calm && now - last > IDLE) setCalm(true);
     else if (calm) pauseAll();   // le animazioni nate nel frattempo (un giocatore ha mosso) si fermano anche loro
     if (seen) Array.prototype.forEach.call(document.querySelectorAll(LEFTOVERS), function (n) {
       var t = seen.get(n); if (!t) seen.set(n, now); else if (now - t > STALE) n.remove();
     });
   }
   setInterval(sweep, 4000);
-  return { wake: wake, get calm() { return calm; }, get lastInput() { return last; } };
+  return { wake: wake, setMode: setMode, probe: probe, get mode() { return mode(); }, get eco() { return eco; }, get calm() { return calm; }, get lastInput() { return last; } };
 })();
 
 /* ===== Schermo acceso al tavolo e richiamo «tocca a te» (condivisi da tutti i giochi) =====
@@ -2315,7 +2378,7 @@ var Awake = (function () {
   // Dopo 4 minuti senza toccare lo schermo (e se non tocca a te) il telefono può spegnerlo da solo: lo schermo
   // acceso è la cosa che consuma più batteria. Quando arriva il tuo turno si riaccende la richiesta.
   var IDLE_MS = 4 * 60 * 1000;
-  function active(d) { return !window.Calm || Date.now() - Calm.lastInput < IDLE_MS || myTurn(d); }
+  function active(d) { return !window.Calm || Date.now() - Calm.lastInput < (Calm.eco ? 90000 : IDLE_MS) || myTurn(d); }   // con la batteria scarica basta un minuto e mezzo
   function wanted() {
     var d = window.App && App.doc;
     return enabled() && supported() && document.visibilityState === 'visible' && !!d && App.screen === 'table' && !!Net.tableCode &&
@@ -2378,7 +2441,96 @@ var Awake = (function () {
     if (!mine || document.visibilityState === 'visible') calm();
     wasMine = mine;
   }
-  return { menuHTML: menuHTML, watch: watch, supported: supported, enabled: enabled, sync: sync, get held() { return !!lock; } };
+  return { menuHTML: menuHTML, mine: myTurn, watch: watch, supported: supported, enabled: enabled, sync: sync, get held() { return !!lock; } };
+})();
+
+/* ===== Aspetto e movimento comuni a tutti i giochi =====
+   Ogni gioco tiene i suoi colori, caratteri e disegni; qui sta il modo in cui le parti comuni sono fatte e si
+   muovono: pulsanti, riquadri, finestre, sala d'attesa, ingresso nella pagina, «tocca a te».
+   Movimento: solo animazioni BREVI, su transform e opacity (le fa la scheda grafica senza ridisegnare), e solo
+   quando succede qualcosa: si entra in una schermata, si apre una finestra, arriva il turno. Niente gira
+   all'infinito, così il telefono riposa. Con «riduci movimento» o il risparmio batteria (calm.js) non si muove niente.
+   Fuori: i giochi con pulsanti illustrati a modo loro (BESPOKE) tengono i propri. */
+var Look = (function () {
+  var root = document.documentElement, meta = document.querySelector('meta[name="pp-build"]'), game = meta ? meta.getAttribute('data-game') : '';
+  var BESPOKE = ['gattomina', 'polvere-e-piombo', 'presagio'];
+  var EASE = 'cubic-bezier(.2,.9,.25,1)';
+  var CSS = [
+    // riquadri: una superficie sola, niente vetro sfocato (dietro c'è uno sfumato: non si vedeva, ma costava)
+    '.panel{border-radius:24px;border:0;padding:20px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 24px 40px -32px rgba(0,0,0,.7)}',
+    '.panel h2,.sheet h2{letter-spacing:-.015em}',
+    '.lobby .panel .kit-status,.lobby .panel .cx-start{background:rgba(255,255,255,.055);box-shadow:none;border:0;border-radius:18px}',
+    '.lobby{gap:18px;padding-top:12px}.lobby .field{border-radius:14px;min-height:50px}',
+    // chi arriva vuole giocare: prima il nome e «Apri un tavolo», poi i tavoli degli altri
+    '.lobby .grid2>.panel[style*="order"]{order:1!important}',
+    '.hero{border:0!important;border-radius:30px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 28px 44px -34px rgba(0,0,0,.8)}',
+    '.hero h1{letter-spacing:-.025em;text-wrap:balance}.hero .kicker{letter-spacing:.03em;text-transform:none;font-size:14px}',
+    '@media(max-width:819px){.hero .tag,.hero p.tag{font-size:15.5px;line-height:1.45;font-weight:600}}',
+    '@media(max-width:600px){.vis-pick .kit-choice>span>span{display:none}.vis-pick .kit-choice{align-items:center}}',
+    // finestre: salgono morbide, lo sfondo si scurisce senza sfocare
+    '.sheet{border-radius:28px 28px 0 0;border-left:0;border-right:0}@media(min-width:700px){.sheet{border-radius:28px;border:0}}',
+    '.kit-sheet{border-radius:26px 26px 0 0}@media(min-width:640px){.kit-sheet{border-radius:26px}}',
+    '.kit-back{-webkit-backdrop-filter:none;backdrop-filter:none}',
+    '.toast{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:16px}',
+    '.gv-prompt{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:18px}',
+    '.btn,.iconbtn,.chip,.seat,.trow{-webkit-tap-highlight-color:transparent}'
+  ];
+  var FLAT = [
+    // pulsanti: un colore pieno e un'ombra leggera al posto del rilievo a caramella
+    '.btn{border-radius:16px;background:var(--gold,var(--k-accent));box-shadow:0 10px 18px -12px rgba(0,0,0,.65);font-weight:800;letter-spacing:-.005em;transition:transform .16s ' + EASE + ',filter .16s}',
+    '.btn.small{border-radius:12px}.btn.ghost{box-shadow:inset 0 0 0 1px rgba(255,255,255,.17)}',
+    '.btn.red{box-shadow:0 10px 18px -12px rgba(0,0,0,.65)}',
+    '.btn:not(:disabled):active{transform:scale(.965);box-shadow:none}',
+    '@media(hover:hover){.btn:not(:disabled):hover{filter:brightness(1.07)}}'
+  ];
+  var MOVE = [
+    '@media(prefers-reduced-motion:no-preference){',
+    'html:not(.eco) .iconbtn,html:not(.eco) .chip,html:not(.eco) .snd-btn{transition:transform .16s ' + EASE + '}html:not(.eco) :is(.iconbtn,.chip,.snd-btn):active{transform:scale(.93)}',
+    // ingresso in una schermata, una volta sola
+    'html.lk-in .hero .hero-txt>*{animation:lk-up .55s ' + EASE + ' backwards}html.lk-in .hero .hero-txt>:nth-child(2){animation-delay:.05s}html.lk-in .hero .hero-txt>:nth-child(3){animation-delay:.1s}',
+    'html.lk-in .hero-art>*{animation:lk-art .7s cubic-bezier(.2,1.15,.3,1) backwards .08s}',
+    'html.lk-in .lobby .panel{animation:lk-up .5s ' + EASE + ' backwards .14s}html.lk-in .lobby .panel~.panel{animation-delay:.2s}',
+    'html.lk-in .seats>*{animation:lk-up .4s ' + EASE + ' backwards}' + [2, 3, 4, 5, 6].map(function (n) { return 'html.lk-in .seats>:nth-child(' + n + '){animation-delay:' + (n - 1) * 45 + 'ms}'; }).join(''),
+    'html.lk-in .gv-pl>*{animation:lk-up .42s ' + EASE + ' backwards}' + [2, 3, 4, 5, 6].map(function (n) { return 'html.lk-in .gv-pl>:nth-child(' + n + '){animation-delay:' + (n - 1) * 45 + 'ms}'; }).join(''),
+    'html.lk-in .gv-mid{animation:lk-up .5s ' + EASE + ' backwards .12s}html.lk-in .gv-me{animation:lk-up .5s ' + EASE + ' backwards .2s}',
+    '@keyframes lk-up{from{transform:translateY(18px);opacity:0}}@keyframes lk-art{from{translate:0 26px;scale:.9;opacity:0}}',
+    // finestre e messaggi
+    '.sheet-back:not(.still) .sheet,.kit-sheet{animation:lk-sheet .4s ' + EASE + '}@keyframes lk-sheet{from{transform:translateY(46px);opacity:0}}',
+    // «tocca a te»: un'onda sola che parte dalla barra delle istruzioni
+    'html.lk-turn .gv-prompt{animation:lk-turn .95s ' + EASE + '}@keyframes lk-turn{0%{transform:scale(.985);outline:3px solid var(--gold,var(--k-accent));outline-offset:0}35%{transform:scale(1.012)}100%{transform:none;outline:3px solid transparent;outline-offset:16px}}',
+    // dalla copertina nella home alla pagina del gioco
+    '.hero{view-transition-name:cover}',
+    '::view-transition-group(cover){animation-duration:.42s;animation-timing-function:' + EASE + '}::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}',
+    '}',
+    '@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}'
+  ];
+  var st = document.createElement('style'); st.id = 'look-css';
+  st.textContent = CSS.concat(BESPOKE.indexOf(game) < 0 ? FLAT : []).join('\n') + '\n' + MOVE.join('');
+  document.head.appendChild(st);
+
+  /* La schermata cambia (home del gioco, sala d'attesa, partita): per un attimo html.lk-in fa entrare i pezzi.
+     Le pagine si ridisegnano spesso: se la schermata è la stessa l'ingresso non si ripete. */
+  var key = null, inT = null, mine = false, turnT = null;
+  function screen() { var A = window.App; if (!A) return ''; var d = A.screen === 'table' ? A.doc : null; return A.screen + '|' + (d ? (d.game && d.phase !== 'lobby' ? 'game' + (d.gid || '') : 'room') : A.screen === 'table' ? 'wait' : ''); }
+  function off() { clearTimeout(inT); inT = null; root.classList.remove('lk-in'); }
+  function changed() {
+    var k = screen();
+    if (k !== key) { key = k; off(); root.classList.add('lk-in'); inT = setTimeout(off, 1000); }
+    else if (inT) off();
+    turn();
+  }
+  function turn() {
+    var d = window.App && App.doc, now = !!(window.Awake && Awake.mine && Awake.mine(d));
+    if (now && !mine) { clearTimeout(turnT); root.classList.remove('lk-turn'); void root.offsetWidth; root.classList.add('lk-turn'); turnT = setTimeout(function () { root.classList.remove('lk-turn'); }, 1000); }
+    mine = now;
+  }
+  function watch() {
+    var app = document.getElementById('app'); if (!app || !window.MutationObserver) return;
+    new MutationObserver(changed).observe(app, { childList: true }); changed();
+    if (window.Net && Net.onState) Net.onState(function () { setTimeout(turn, 0); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  return { screen: screen };
 })();
 
 /* ===== Timer di turno (condiviso): se un giocatore non fa niente per troppo tempo,
@@ -2771,7 +2923,7 @@ var Coach = (function () {
     if (!bar) { bar = document.createElement('div'); bar.className = 'cx-bar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
     if (html !== lastHTML) { bar.innerHTML = html; lastHTML = html; }
   }
-  setInterval(paint, 700);
+  setInterval(function () { if (!document.hidden && (window.App && App.doc && App.doc.practice || lastHTML)) paint(); }, 700);
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-coach]'); if (!b) return;
     var k = b.getAttribute('data-coach');
@@ -3381,7 +3533,8 @@ var Feste = (function () {
   var force = /[?&]feste=1\b/.test(location.search);
   function season(d) { d = d || new Date(); var m = d.getMonth(), g = d.getDate(); return force || m === 11 || (m === 0 && g <= 6); }
   function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
-  function on() { return season() && enabled(); }
+  function on() { return season() && enabled() && !(window.Calm && Calm.eco); }
+  function rest() { return document.hidden || !!(window.Calm && Calm.calm); }   // nessuno la guarda: i fiocchi si fermano dove sono
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cv = null, ctx = null, flakes = [], raf = 0, w = 0, h = 0, dpr = 1, last = 0;
 
@@ -3389,9 +3542,9 @@ var Feste = (function () {
   function atTable() { return !!(window.Net && Net.tableCode); }
   function light() { return document.documentElement.getAttribute('data-k-theme') === 'light'; }
   function size() {
-    dpr = Math.min(2, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
+    dpr = Math.min(1.5, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var want = Math.round(Math.min(90, Math.max(28, w * h / 14000)));
+    var want = Math.round(Math.min(60, Math.max(22, w * h / 17000)));
     while (flakes.length < want) flakes.push(flake(true));
     flakes.length = want;
     if (still) draw(0);
@@ -3412,18 +3565,19 @@ var Feste = (function () {
   }
   function loop(ts) {
     raf = 0;
-    if (!cv || document.hidden) return;
+    if (!cv || rest()) return;
+    raf = requestAnimationFrame(loop);
+    if (last && ts - last < 30) return;   // 30 fotogrammi al secondo bastano
     var dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
     draw(dt);
-    raf = requestAnimationFrame(loop);
   }
   function show() {
     if (!cv) {
       cv = document.createElement('canvas'); cv.className = 'feste-snow'; cv.setAttribute('aria-hidden', 'true');
-      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
+      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';
       ctx = cv.getContext('2d'); document.body.appendChild(cv); size();
     }
-    if (!still && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+    if (!still && !raf && !rest()) { last = 0; raf = requestAnimationFrame(loop); }
   }
   function hide() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv) { cv.remove(); cv = null; ctx = null; flakes = []; } }
   function update() { if (!document.body) return; if (on() && !atTable()) show(); else hide(); greet(); }
@@ -3431,13 +3585,13 @@ var Feste = (function () {
   // l'augurio nella home dell'app, sopra il titolo
   function greet() {
     var e = document.querySelector('[data-k-home] .hero .eyebrow'); if (!e) return;
-    if (!e.hasAttribute('data-orig')) e.setAttribute('data-orig', e.textContent);
-    e.textContent = season() ? '🎄 Buone feste · ' + e.getAttribute('data-orig') : e.getAttribute('data-orig');
+    e.hidden = !season(); e.textContent = 'Buone feste!';
   }
   function set(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} update(); }
 
   window.addEventListener('resize', function () { if (cv) size(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && cv && !still && !raf) { last = 0; raf = requestAnimationFrame(loop); } });
+  function go() { if (cv && !still && !raf && !rest()) { last = 0; raf = requestAnimationFrame(loop); } }
+  document.addEventListener('visibilitychange', go); document.addEventListener('calm', go); document.addEventListener('eco', update);
   window.addEventListener('storage', function (e) { if (e.key === KEY) update(); });   // cambiato in un'altra scheda
   // si entra e si esce dai tavoli senza ricaricare la pagina: si ricontrolla ogni tanto (costa niente)
   setInterval(update, 1500);
@@ -3452,7 +3606,7 @@ var Feste = (function () {
    allo stato vero (quello che nel frattempo è arrivato). Si vede dal proprio posto, come durante la partita: le carte
    coperte degli altri restano coperte. Usa le funzioni globali dei giochi: App, render, renderSheet (se c'è). */
 var Replay = (function () {
-  var MAX = 900, BUDGET = 14e6;   // stati e caratteri al massimo: oltre, si tiene uno stato ogni due (la partita resta tutta)
+  var MAX = 600, BUDGET = 5e6;   // stati e caratteri al massimo: oltre, si tiene uno stato ogni due (la partita resta tutta)
   var rec = { gid: null, code: null, snaps: [], size: 0, last: null }, st = null, bar = null, catcher = null;
 
   function record(doc) {
@@ -4070,21 +4224,35 @@ var Alerts = (function () {
 
   /* --- ascolto delle liste dei tavoli di tutti i giochi --- */
   var FILT = '+/v1/lobby/+', att = [], sweepT = null;
+  var parked = false, lastR = 0, EVERY = 30000;
   function start() {
     if (started || typeof Net === 'undefined' || !Net._client) return;
-    started = true;
-    for (var i = 0; i < Net.brokers; i++) (function (i) { Net._client(i).then(function (c) { attach(i, c); }, function () {}); })(i);
-    setInterval(refresh, 5000);
+    started = true; listen();
+    setInterval(tick, 5000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(refresh, 400); });
     window.addEventListener('focus', function () { setTimeout(refresh, 400); });
   }
-  // ogni 5 secondi (e al ritorno in primo piano) la lista si richiede ai server: tavoli nuovi subito, quelli chiusi spariscono
+  function listen() { for (var i = 0; i < Net.brokers; i++) (function (i) { if (!att[i]) Net._client(i).then(function (c) { attach(i, c); paintHome(); }, function () {}); })(i); }
+  /* I tavoli nuovi e quelli chiusi arrivano già dal vivo. La lista intera si richiede solo ogni tanto, per ripulire
+     i tavoli spariti senza salutare, e al ritorno in primo piano. Seduti a un tavolo non serve affatto (gli avvisi
+     sono sospesi): si smette di ascoltare e si chiudono le connessioni in più. Era lo spreco più grande: la radio
+     del telefono non si addormentava mai. */
+  function tick() {
+    if (busy()) {
+      if (!parked) { parked = true; clearTimeout(sweepT); att.forEach(function (c) { if (c && c.connected) c.unsubscribe(FILT); }); att = []; }
+      if (Net.rest) Net.rest();
+      return;
+    }
+    if (parked) { parked = false; Object.keys(tables).forEach(function (k) { delete tables[k]; }); listen(); return; }
+    if (document.visibilityState === 'hidden') return;
+    if (Date.now() - lastR >= (window.Calm && (Calm.calm || Calm.eco) ? EVERY * 3 : EVERY)) refresh();
+  }
+  // la lista intera: tavoli nuovi subito, quelli chiusi spariscono
   function refresh() {
-    var t0 = Date.now(), all = true;
-    for (var i = 0; i < Net.brokers; i++) (function (i) {
-      if (!att[i]) { all = false; Net._client(i).then(function (c) { attach(i, c); paintHome(); }, function () {}); return; }
-      if (!att[i].resub(FILT)) all = false;
-    })(i);
+    if (parked || busy()) return;
+    var t0 = lastR = Date.now(), all = true;
+    for (var i = 0; i < Net.brokers; i++) if (!att[i]) all = false; else if (!att[i].resub(FILT)) all = false;
+    if (!all) listen();
     paintHome();
     clearTimeout(sweepT);
     if (all) sweepT = setTimeout(function () {
@@ -4094,20 +4262,23 @@ var Alerts = (function () {
     }, 3000);
   }
   function attach(i, c) {
-    if (att[i]) return; att[i] = c;
-    c.onMessage(function (topic, p, retained) {
-      var g = gameOf(topic); if (!g) return;
-      var id = topic.slice((g.p + 'lobby/').length), k = g.p + id;
-      if (!p) { delete tables[k]; paintHome(); return; }
-      var e; try { e = JSON.parse(p); } catch (x) { return; }
-      if (!e || e.id !== id || typeof e.t !== 'number') return;
-      var old = tables[k];
-      if (old && old.e.t > e.t) { old.seen = Date.now(); return; }
-      tables[k] = { e: e, g: g, rx: retained ? (old ? old.rx : 0) : Date.now(), t: retained ? Math.min(e.t, Date.now()) : e.t, seen: Date.now() };
-      paintHome();
-      if (!retained) maybeAlert(k, tables[k]);
-    });
+    if (att[i] || parked) return; att[i] = c;
+    if (!c.ppAlerts) { c.ppAlerts = true; c.onMessage(function (topic, p, retained) { if (att[i] === c) heard(topic, p, retained); }); }
     c.subscribe(FILT);
+  }
+  var paintT = null;
+  function paintSoon() { if (!paintT) paintT = setTimeout(function () { paintT = null; paintHome(); }, 60); }   // decine di messaggi insieme: un ridisegno solo
+  function heard(topic, p, retained) {
+    var g = gameOf(topic); if (!g) return;
+    var id = topic.slice((g.p + 'lobby/').length), k = g.p + id;
+    if (!p) { delete tables[k]; paintSoon(); return; }
+    var e; try { e = JSON.parse(p); } catch (x) { return; }
+    if (!e || e.id !== id || typeof e.t !== 'number') return;
+    var old = tables[k];
+    if (old && old.e.t > e.t) { old.seen = Date.now(); return; }
+    tables[k] = { e: e, g: g, rx: retained ? (old ? old.rx : 0) : Date.now(), t: retained ? Math.min(e.t, Date.now()) : e.t, seen: Date.now() };
+    paintSoon();
+    if (!retained) maybeAlert(k, tables[k]);
   }
   function list() {
     return Object.keys(tables).map(function (k) { return tables[k]; }).filter(function (t) { return alive(t) && (t.e.phase === 'lobby' || t.e.phase === 'play'); })
@@ -4351,20 +4522,21 @@ var Alerts = (function () {
   /* --- home: tutti i tavoli aperti adesso, di tutti i giochi --- */
   function icon(g) { return '<img src="' + esc(ROOT + g.path + 'icon-192.png') + '" alt="" width="44" height="44" loading="lazy">'; }
   function mountHome(el) { homeEl = el; css(); start(); paintHome(); setTimeout(function () { if (homeEl && !list().length) paintHome(true); }, 6000); }
+  function put(h) { if (homeEl._h !== h) { homeEl._h = h; homeEl.innerHTML = h; } }
   function paintHome(waited) {
     if (!homeEl) return;
     var l = list().filter(visible);
     if (homeEl.parentNode && homeEl.parentNode.setAttribute) homeEl.parentNode.setAttribute('data-count', l.length);
     if (!l.length) {
-      homeEl.innerHTML = '<div class="kit-empty">' + (waited || started && Object.keys(tables).length ? Kit.icon('users', 26) + '<b style="color:var(--k-text)">Nessun tavolo aperto in questo momento</b>Aprine uno tu da un gioco qui sotto: comparirà qui per tutti.' : 'Cerco i tavoli aperti…') + '</div>';
+      put('<div class="kit-empty">' + (waited || started && Object.keys(tables).length ? Kit.icon('users', 26) + '<b style="color:var(--k-text)">Nessun tavolo aperto in questo momento.</b> Aprine uno tu: comparirà qui per tutti.' : 'Cerco i tavoli aperti…') + '</div>');
       return;
     }
-    homeEl.innerHTML = '<div class="h-rows">' + l.slice(0, 8).map(function (t) {
+    put('<div class="h-rows">' + l.slice(0, 8).map(function (t) {
       var code = codeOf(t), e = Object.assign({}, t.e, { code: code }), full = e.max && e.n >= e.max, pub = /^[A-Z]{4}$/.test(code || '');
       var state = e.phase === 'play' ? '<span class="kit-pill">In partita</span>' : full ? '<span class="kit-pill">Completo</span>' : '<span class="kit-pill ok">In attesa</span>';
       var cta = !pub ? 'Ho il codice' : e.phase === 'play' || full ? 'Guarda' : 'Siediti';
       return '<a class="h-row" href="' + esc(urlFor(t.g, pub ? e.code : null)) + '">' + icon(t.g) + '<span class="h-rt"><b>' + esc(nameOf(t)) + '</b><small>Tavolo di ' + esc(String(e.host || '…').slice(0, 18)) + ' · ' + (+e.n || 0) + (e.max ? '/' + e.max : '') + ' giocatori' + (t.e.vis === 'friends' ? ' · solo amici' : pub ? '' : ' · su invito') + '</small></span>' + state + '<span class="kit-btn sm' + (cta === 'Siediti' ? '' : ' sec') + '">' + cta + '</span></a>';
-    }).join('') + '</div>';
+    }).join('') + '</div>');
   }
 
   /* --- home: «Continua la partita», i tavoli dove sei seduto in qualsiasi gioco --- */
@@ -4868,6 +5040,8 @@ var Account = (function () {
     var app = [];
     app.push('<div class="kit-row" style="flex-wrap:wrap;row-gap:10px"><span class="kit-ri">' + Kit.icon('sun', 18) + '</span><span class="kit-rt"><b>Aspetto</b><small>Automatico segue il tema del telefono</small></span>' +
       '<div style="flex:1 1 100%">' + Kit.seg('kit-theme-pick', [['auto', 'Automatico'], ['dark', 'Scuro'], ['light', 'Chiaro']], Kit.themePref()) + '</div></div>');
+    if (window.Calm && Calm.setMode) app.push('<div class="kit-row" style="flex-wrap:wrap"><span class="kit-ri">' + Kit.icon('battery', 17) + '</span><span class="kit-rt"><b>Risparmio batteria</b><small>' + (Calm.eco ? 'Attivo adesso: meno effetti, telefono più fluido' : 'Con la batteria scarica o il telefono lento toglie gli effetti') + '</small></span>' +
+      '<span class="kit-seg" style="flex-basis:100%">' + [['auto', 'Automatico'], ['on', 'Sempre'], ['off', 'Mai']].map(function (o) { return '<label><input type="radio" name="pa-eco" data-pa-eco value="' + o[0] + '"' + (Calm.mode === o[0] ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</span></div>');
     if (window.Feste && Feste.season()) app.push(Kit.row({ ic: 'snow', title: 'Neve di Natale', sub: 'Fiocchi di neve nella home e nelle pagine dei giochi, fino all’Epifania', right: Kit.sw('data-pa-feste aria-label="Neve di Natale"', Feste.enabled()), tag: 'label' }));
     if (window.PWA && PWA.available && PWA.available()) app.push(Kit.row({ ic: 'download', title: PWA.apk && PWA.apk() ? 'Scarica l’app' : 'Installa l’app', sub: 'Si apre a tutto schermo, come un’app vera', attrs: 'data-pa="install"', chev: true }));
     if (A.here) app.push(Kit.row({ ic: 'grid', title: 'Tutti i giochi', sub: 'Torna alla home di Board Games', href: ROOT, chev: true }));
@@ -5023,6 +5197,7 @@ var Account = (function () {
       set('pp-nick', n); document.querySelectorAll('input#nick').forEach(function (i) { i.value = n; }); repaint(); toastMsg('Nome salvato: ' + n);
     }
     if (t.id === 'kit-theme-pick') { Kit.setTheme(t.value); return; }
+    if (t.hasAttribute('data-pa-eco')) { if (window.Calm) Calm.setMode(t.value); return; }
     if (t.hasAttribute('data-pa-feste')) { if (window.Feste) Feste.set(t.checked); return; }
     var s = t.getAttribute('data-pa-snd');
     if (s && window.Sound) { if (s === 'm') Sound.setMusic(t.checked); else Sound.setSfx(t.checked); }

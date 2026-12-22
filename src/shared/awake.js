@@ -15,7 +15,7 @@ var Awake = (function () {
   // Dopo 4 minuti senza toccare lo schermo (e se non tocca a te) il telefono può spegnerlo da solo: lo schermo
   // acceso è la cosa che consuma più batteria. Quando arriva il tuo turno si riaccende la richiesta.
   var IDLE_MS = 4 * 60 * 1000;
-  function active(d) { return !window.Calm || Date.now() - Calm.lastInput < IDLE_MS || myTurn(d); }
+  function active(d) { return !window.Calm || Date.now() - Calm.lastInput < (Calm.eco ? 90000 : IDLE_MS) || myTurn(d); }   // con la batteria scarica basta un minuto e mezzo
   function wanted() {
     var d = window.App && App.doc;
     return enabled() && supported() && document.visibilityState === 'visible' && !!d && App.screen === 'table' && !!Net.tableCode &&
@@ -78,5 +78,5 @@ var Awake = (function () {
     if (!mine || document.visibilityState === 'visible') calm();
     wasMine = mine;
   }
-  return { menuHTML: menuHTML, watch: watch, supported: supported, enabled: enabled, sync: sync, get held() { return !!lock; } };
+  return { menuHTML: menuHTML, mine: myTurn, watch: watch, supported: supported, enabled: enabled, sync: sync, get held() { return !!lock; } };
 })();
