@@ -8,7 +8,8 @@ var Feste = (function () {
   var force = /[?&]feste=1\b/.test(location.search);
   function season(d) { d = d || new Date(); var m = d.getMonth(), g = d.getDate(); return force || m === 11 || (m === 0 && g <= 6); }
   function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
-  function on() { return season() && enabled(); }
+  function on() { return season() && enabled() && !(window.Calm && Calm.eco); }
+  function rest() { return document.hidden || !!(window.Calm && Calm.calm); }   // nessuno la guarda: i fiocchi si fermano dove sono
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cv = null, ctx = null, flakes = [], raf = 0, w = 0, h = 0, dpr = 1, last = 0;
 
@@ -16,9 +17,9 @@ var Feste = (function () {
   function atTable() { return !!(window.Net && Net.tableCode); }
   function light() { return document.documentElement.getAttribute('data-k-theme') === 'light'; }
   function size() {
-    dpr = Math.min(2, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
+    dpr = Math.min(1.5, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var want = Math.round(Math.min(90, Math.max(28, w * h / 14000)));
+    var want = Math.round(Math.min(60, Math.max(22, w * h / 17000)));
     while (flakes.length < want) flakes.push(flake(true));
     flakes.length = want;
     if (still) draw(0);
@@ -39,18 +40,19 @@ var Feste = (function () {
   }
   function loop(ts) {
     raf = 0;
-    if (!cv || document.hidden) return;
+    if (!cv || rest()) return;
+    raf = requestAnimationFrame(loop);
+    if (last && ts - last < 30) return;   // 30 fotogrammi al secondo bastano
     var dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
     draw(dt);
-    raf = requestAnimationFrame(loop);
   }
   function show() {
     if (!cv) {
       cv = document.createElement('canvas'); cv.className = 'feste-snow'; cv.setAttribute('aria-hidden', 'true');
-      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
+      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';
       ctx = cv.getContext('2d'); document.body.appendChild(cv); size();
     }
-    if (!still && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+    if (!still && !raf && !rest()) { last = 0; raf = requestAnimationFrame(loop); }
   }
   function hide() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv) { cv.remove(); cv = null; ctx = null; flakes = []; } }
   function update() { if (!document.body) return; if (on() && !atTable()) show(); else hide(); greet(); }
@@ -58,13 +60,13 @@ var Feste = (function () {
   // l'augurio nella home dell'app, sopra il titolo
   function greet() {
     var e = document.querySelector('[data-k-home] .hero .eyebrow'); if (!e) return;
-    if (!e.hasAttribute('data-orig')) e.setAttribute('data-orig', e.textContent);
-    e.textContent = season() ? '🎄 Buone feste · ' + e.getAttribute('data-orig') : e.getAttribute('data-orig');
+    e.hidden = !season(); e.textContent = 'Buone feste!';
   }
   function set(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} update(); }
 
   window.addEventListener('resize', function () { if (cv) size(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && cv && !still && !raf) { last = 0; raf = requestAnimationFrame(loop); } });
+  function go() { if (cv && !still && !raf && !rest()) { last = 0; raf = requestAnimationFrame(loop); } }
+  document.addEventListener('visibilitychange', go); document.addEventListener('calm', go); document.addEventListener('eco', update);
   window.addEventListener('storage', function (e) { if (e.key === KEY) update(); });   // cambiato in un'altra scheda
   // si entra e si esce dai tavoli senza ricaricare la pagina: si ricontrolla ogni tanto (costa niente)
   setInterval(update, 1500);

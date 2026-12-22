@@ -70,7 +70,7 @@ var Coach = (function () {
     if (!bar) { bar = document.createElement('div'); bar.className = 'cx-bar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
     if (html !== lastHTML) { bar.innerHTML = html; lastHTML = html; }
   }
-  setInterval(paint, 700);
+  setInterval(function () { if (!document.hidden && (window.App && App.doc && App.doc.practice || lastHTML)) paint(); }, 700);
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-coach]'); if (!b) return;
     var k = b.getAttribute('data-coach');

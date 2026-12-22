@@ -305,3 +305,7 @@ select.field { color: #13284f; }
 .score .sc { color: var(--gold); }
 .handrow.many { flex-wrap: wrap; gap: 4px; } .handrow.many .hcard .skc { --cw: clamp(48px, 17vw, 70px); }
 .rr-w small { display: block; font-size: 11.5px; color: var(--dim); }
+/* posti ai lati (in quattro): nome in colonna, così il cartellino di destra non esce dallo schermo */
+.seat-t:not(.n) .who { flex-direction: column; gap: 2px; padding: 5px 8px; border-radius: 14px; text-align: center; }
+.seat-t:not(.n) .who b { max-width: 84px; }
+@media (max-width: 480px) { .seat-t.e { transform: translateX(-12px); } .seat-t:not(.n) .who { padding: 5px 6px; } .seat-t:not(.n) .who b { max-width: 70px; } }

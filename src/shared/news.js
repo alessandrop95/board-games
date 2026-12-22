@@ -6,6 +6,8 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-22-grafica-batteria', d: '2026-12-22', t: 'Grafica nuova e meno batteria',
+      x: 'La home è tutta nuova: scegli in quanti siete e il <b>mazzo pesca il gioco</b> della serata, oppure sfoglia le copertine nella ludoteca. Nei giochi pulsanti, riquadri e finestre sono più puliti e si muovono meglio, e «Apri un tavolo» è subito in vista. L’app usa molta meno rete e grafica e, quando il telefono rallenta (per esempio iPhone in risparmio energetico), toglie da sola gli effetti superflui. Lo regoli in <b>Impostazioni → Risparmio batteria</b>.' },
     { id: '2026-12-02-cinque-giochi-strategia', d: '2026-12-02', t: 'Cinque giochi nuovi di strategia',
       x: 'Tra i giochi di strategia arrivano cinque giochi nuovi, tutti con i giocatori automatici e la partita guidata: <b>Il Porto</b> (scarica le navi e consegna gli ordini dei mercanti), <b>Alveare</b> (circonda i fiori con le tue api), <b>Carovane</b> (spingi i cammelli e scommetti su chi arriva all’oasi), <b>Villaggio</b> (manda i tuoi abitanti a raccogliere e costruire: se un posto è occupato, è occupato) e <b>Rotte di vento</b> (regata a vela in cui il vento cambia per tutti).',
       g: [['porto', 'Il Porto'], ['alveare', 'Alveare'], ['carovane', 'Carovane'], ['villaggio', 'Villaggio'], ['rotte', 'Rotte di vento']] },

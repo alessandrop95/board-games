@@ -61,21 +61,35 @@ var Alerts = (function () {
 
   /* --- ascolto delle liste dei tavoli di tutti i giochi --- */
   var FILT = '+/v1/lobby/+', att = [], sweepT = null;
+  var parked = false, lastR = 0, EVERY = 30000;
   function start() {
     if (started || typeof Net === 'undefined' || !Net._client) return;
-    started = true;
-    for (var i = 0; i < Net.brokers; i++) (function (i) { Net._client(i).then(function (c) { attach(i, c); }, function () {}); })(i);
-    setInterval(refresh, 5000);
+    started = true; listen();
+    setInterval(tick, 5000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(refresh, 400); });
     window.addEventListener('focus', function () { setTimeout(refresh, 400); });
   }
-  // ogni 5 secondi (e al ritorno in primo piano) la lista si richiede ai server: tavoli nuovi subito, quelli chiusi spariscono
+  function listen() { for (var i = 0; i < Net.brokers; i++) (function (i) { if (!att[i]) Net._client(i).then(function (c) { attach(i, c); paintHome(); }, function () {}); })(i); }
+  /* I tavoli nuovi e quelli chiusi arrivano già dal vivo. La lista intera si richiede solo ogni tanto, per ripulire
+     i tavoli spariti senza salutare, e al ritorno in primo piano. Seduti a un tavolo non serve affatto (gli avvisi
+     sono sospesi): si smette di ascoltare e si chiudono le connessioni in più. Era lo spreco più grande: la radio
+     del telefono non si addormentava mai. */
+  function tick() {
+    if (busy()) {
+      if (!parked) { parked = true; clearTimeout(sweepT); att.forEach(function (c) { if (c && c.connected) c.unsubscribe(FILT); }); att = []; }
+      if (Net.rest) Net.rest();
+      return;
+    }
+    if (parked) { parked = false; Object.keys(tables).forEach(function (k) { delete tables[k]; }); listen(); return; }
+    if (document.visibilityState === 'hidden') return;
+    if (Date.now() - lastR >= (window.Calm && (Calm.calm || Calm.eco) ? EVERY * 3 : EVERY)) refresh();
+  }
+  // la lista intera: tavoli nuovi subito, quelli chiusi spariscono
   function refresh() {
-    var t0 = Date.now(), all = true;
-    for (var i = 0; i < Net.brokers; i++) (function (i) {
-      if (!att[i]) { all = false; Net._client(i).then(function (c) { attach(i, c); paintHome(); }, function () {}); return; }
-      if (!att[i].resub(FILT)) all = false;
-    })(i);
+    if (parked || busy()) return;
+    var t0 = lastR = Date.now(), all = true;
+    for (var i = 0; i < Net.brokers; i++) if (!att[i]) all = false; else if (!att[i].resub(FILT)) all = false;
+    if (!all) listen();
     paintHome();
     clearTimeout(sweepT);
     if (all) sweepT = setTimeout(function () {
@@ -85,20 +99,23 @@ var Alerts = (function () {
     }, 3000);
   }
   function attach(i, c) {
-    if (att[i]) return; att[i] = c;
-    c.onMessage(function (topic, p, retained) {
-      var g = gameOf(topic); if (!g) return;
-      var id = topic.slice((g.p + 'lobby/').length), k = g.p + id;
-      if (!p) { delete tables[k]; paintHome(); return; }
-      var e; try { e = JSON.parse(p); } catch (x) { return; }
-      if (!e || e.id !== id || typeof e.t !== 'number') return;
-      var old = tables[k];
-      if (old && old.e.t > e.t) { old.seen = Date.now(); return; }
-      tables[k] = { e: e, g: g, rx: retained ? (old ? old.rx : 0) : Date.now(), t: retained ? Math.min(e.t, Date.now()) : e.t, seen: Date.now() };
-      paintHome();
-      if (!retained) maybeAlert(k, tables[k]);
-    });
+    if (att[i] || parked) return; att[i] = c;
+    if (!c.ppAlerts) { c.ppAlerts = true; c.onMessage(function (topic, p, retained) { if (att[i] === c) heard(topic, p, retained); }); }
     c.subscribe(FILT);
+  }
+  var paintT = null;
+  function paintSoon() { if (!paintT) paintT = setTimeout(function () { paintT = null; paintHome(); }, 60); }   // decine di messaggi insieme: un ridisegno solo
+  function heard(topic, p, retained) {
+    var g = gameOf(topic); if (!g) return;
+    var id = topic.slice((g.p + 'lobby/').length), k = g.p + id;
+    if (!p) { delete tables[k]; paintSoon(); return; }
+    var e; try { e = JSON.parse(p); } catch (x) { return; }
+    if (!e || e.id !== id || typeof e.t !== 'number') return;
+    var old = tables[k];
+    if (old && old.e.t > e.t) { old.seen = Date.now(); return; }
+    tables[k] = { e: e, g: g, rx: retained ? (old ? old.rx : 0) : Date.now(), t: retained ? Math.min(e.t, Date.now()) : e.t, seen: Date.now() };
+    paintSoon();
+    if (!retained) maybeAlert(k, tables[k]);
   }
   function list() {
     return Object.keys(tables).map(function (k) { return tables[k]; }).filter(function (t) { return alive(t) && (t.e.phase === 'lobby' || t.e.phase === 'play'); })
@@ -342,20 +359,21 @@ var Alerts = (function () {
   /* --- home: tutti i tavoli aperti adesso, di tutti i giochi --- */
   function icon(g) { return '<img src="' + esc(ROOT + g.path + 'icon-192.png') + '" alt="" width="44" height="44" loading="lazy">'; }
   function mountHome(el) { homeEl = el; css(); start(); paintHome(); setTimeout(function () { if (homeEl && !list().length) paintHome(true); }, 6000); }
+  function put(h) { if (homeEl._h !== h) { homeEl._h = h; homeEl.innerHTML = h; } }
   function paintHome(waited) {
     if (!homeEl) return;
     var l = list().filter(visible);
     if (homeEl.parentNode && homeEl.parentNode.setAttribute) homeEl.parentNode.setAttribute('data-count', l.length);
     if (!l.length) {
-      homeEl.innerHTML = '<div class="kit-empty">' + (waited || started && Object.keys(tables).length ? Kit.icon('users', 26) + '<b style="color:var(--k-text)">Nessun tavolo aperto in questo momento</b>Aprine uno tu da un gioco qui sotto: comparirà qui per tutti.' : 'Cerco i tavoli aperti…') + '</div>';
+      put('<div class="kit-empty">' + (waited || started && Object.keys(tables).length ? Kit.icon('users', 26) + '<b style="color:var(--k-text)">Nessun tavolo aperto in questo momento.</b> Aprine uno tu: comparirà qui per tutti.' : 'Cerco i tavoli aperti…') + '</div>');
       return;
     }
-    homeEl.innerHTML = '<div class="h-rows">' + l.slice(0, 8).map(function (t) {
+    put('<div class="h-rows">' + l.slice(0, 8).map(function (t) {
       var code = codeOf(t), e = Object.assign({}, t.e, { code: code }), full = e.max && e.n >= e.max, pub = /^[A-Z]{4}$/.test(code || '');
       var state = e.phase === 'play' ? '<span class="kit-pill">In partita</span>' : full ? '<span class="kit-pill">Completo</span>' : '<span class="kit-pill ok">In attesa</span>';
       var cta = !pub ? 'Ho il codice' : e.phase === 'play' || full ? 'Guarda' : 'Siediti';
       return '<a class="h-row" href="' + esc(urlFor(t.g, pub ? e.code : null)) + '">' + icon(t.g) + '<span class="h-rt"><b>' + esc(nameOf(t)) + '</b><small>Tavolo di ' + esc(String(e.host || '…').slice(0, 18)) + ' · ' + (+e.n || 0) + (e.max ? '/' + e.max : '') + ' giocatori' + (t.e.vis === 'friends' ? ' · solo amici' : pub ? '' : ' · su invito') + '</small></span>' + state + '<span class="kit-btn sm' + (cta === 'Siediti' ? '' : ' sec') + '">' + cta + '</span></a>';
-    }).join('') + '</div>';
+    }).join('') + '</div>');
   }
 
   /* --- home: «Continua la partita», i tavoli dove sei seduto in qualsiasi gioco --- */
