@@ -35,8 +35,15 @@ var DGEngine = (function () {
     if (t.normalize) t = t.normalize('NFD').replace(/[̀-ͯ]/g, '');
     t = t.replace(/[’`´]/g, "'").replace(/\s+/g, ' ').trim();
     t = t.replace(/^(l'|un'|il |lo |la |i |gli |le |un |uno |una )/, '');
-    return t.replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+    return t.replace(/['-]/g, ' ').replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();   // l'apostrofo separa due parole
   }
+  // Com'è fatta la parola da indovinare, senza svelarla: quante lettere ha ogni parola e che segno la segue.
+  // «tubo dell'acqua» → tubo (4), dell (4) con l'apostrofo, acqua (5): l'apostrofo si vede e non conta come lettera.
+  function shape(word) {
+    return String(word == null ? '' : word).replace(/[’`´]/g, "'").replace(/(['-])/g, '$1 ').trim().split(/\s+/).filter(Boolean)
+      .map(function (x) { var m = /['-]$/.exec(x); return { n: x.replace(/['-]/g, '').length, sep: m ? (m[0] === "'" ? '’' : '-') : '' }; }).filter(function (x) { return x.n; });
+  }
+  function shapeText(word) { var S = shape(word), n = S.reduce(function (a, x) { return a + x.n; }, 0); return n + (n === 1 ? ' lettera' : ' lettere') + (S.length > 1 ? ', ' + S.length + ' parole' : ''); }
   // distanza tra parole: lettere in più, in meno, cambiate o scambiate di posto («elefnate») contano 1
   function lev(a, b) {
     var d = [], i, j;
@@ -196,7 +203,7 @@ var DGEngine = (function () {
     if (right(c, word) || near(c, word)) return false;
     return !parts.some(function (x) { return a.indexOf(x.slice(0, Math.max(3, x.length - 2))) >= 0 || (a.length >= 4 && x.indexOf(a) >= 0); });
   }
-  function autoClues(word) { var w = norm(word); return ['inizia per ' + w.charAt(0).toUpperCase(), w.replace(/ /g, '').length + ' lettere' + (w.indexOf(' ') >= 0 ? ', ' + w.split(' ').length + ' parole' : '')]; }
+  function autoClues(word) { var w = norm(word); return ['inizia per ' + w.charAt(0).toUpperCase(), shapeText(word)]; }
   function giveHint(g, i, clues, now) {
     g.word = g.choices[i ? 1 : 0]; g.pts = i ? 2 : 1; g.words.push(g.word); g.clues = clues;
     log(g, (g.hinter != null ? nick(g, g.hinter) + ' sceglie una parola ' + (i ? 'difficile' : 'facile') + ' e lascia ' + clues.length + (clues.length > 1 ? ' aiuti' : ' aiuto') : 'Gli aiuti arrivano dal gioco') + ' per ' + nick(g, g.drawer) + '.', 'sys', g.hinter);
@@ -456,7 +463,7 @@ var DGEngine = (function () {
     return null;
   }
   return { newGame: newGame, act: act, tick: tick, decider: decider, pending: pending, canGuess: canGuess, knows: knows, checkSeats: checkSeats, members: members, humans: humans,
-    on: on, rulePool: rulePool, norm: norm, right: right, near: near, clueOk: clueOk, drawTime: drawTime, chainTask: chainTask, chainOf: chainOf, chainTime: chainTime, pack: pack, unpack: unpack, cleanOpts: cleanOpts, teamed: teamed,
+    on: on, rulePool: rulePool, norm: norm, shape: shape, shapeText: shapeText, right: right, near: near, clueOk: clueOk, drawTime: drawTime, chainTask: chainTask, chainOf: chainOf, chainTime: chainTime, pack: pack, unpack: unpack, cleanOpts: cleanOpts, teamed: teamed,
     setRandom: setRandom, shuffle: shuffle, TEAMS: TEAMS, OPT: OPT, MODES: MODES, MODE_NAME: MODE_NAME, RULES: RULES, RULE_NAME: RULE_NAME,
     STEAL_MS: STEAL_MS, REVEAL_MS: REVEAL_MS, CHOOSE_MS: CHOOSE_MS, HINT_MS: HINT_MS, RELAY_MS: RELAY_MS, WRITE_MS: WRITE_MS, SHOW_MS: SHOW_MS, D: D };
 })();

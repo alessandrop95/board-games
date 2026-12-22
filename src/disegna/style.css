@@ -266,6 +266,7 @@ select.field { color: #13284f; }
 .pp { font: 800 11px var(--f-body); padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, .15); vertical-align: 3px; }
 .mask { display: inline-flex; flex-wrap: wrap; gap: 12px; justify-content: center; } .mask .mw { display: inline-flex; gap: 4px; }
 .mask i { width: 14px; height: 4px; border-radius: 2px; background: #fff; margin-top: 12px; }
+.mask b { font: 800 22px/14px var(--f-disp); color: var(--gold); margin: 0 -2px 0 -1px; } .mask .ap { margin-right: -6px; }
 .ml { display: block; color: var(--muted); font-size: 12px; }
 .choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 4px 0; }
 .btn.ch { display: grid; gap: 1px; min-width: 140px; font-size: 18px; } .btn.ch small { font: 700 11px var(--f-body); opacity: .8; }

@@ -181,7 +181,10 @@ var Game = (function () {
         '<span class="tm-m">' + (T.pc ? '' : E.members(g, t).map(function (i) { var P = g.players[i]; return '<span class="pv sm' + (i === g.drawer ? ' dr' : '') + '" style="--pc:' + pcol(g, i) + '" title="' + esc(P.nick) + '">' + esc(P.nick.charAt(0).toUpperCase()) + '</span>'; }).join('')) + '</span></button>';
     }).join('');
   }
-  function mask(w) { return '<span class="mask">' + String(w).split(' ').map(function (x) { return '<span class="mw">' + x.split('').map(function () { return '<i></i>'; }).join('') + '</span>'; }).join('') + '</span><small class="ml">' + String(w).replace(/ /g, '').length + ' lettere' + (w.indexOf(' ') >= 0 ? ', ' + w.split(' ').length + ' parole' : '') + '</small>'; }
+  // una lineetta per lettera; le parole sono staccate e l'apostrofo si vede
+  function mask(w) {
+    return '<span class="mask">' + E.shape(w).map(function (x) { var h = ''; for (var i = 0; i < x.n; i++) h += '<i></i>'; return '<span class="mw' + (x.sep ? ' ap' : '') + '">' + h + (x.sep ? '<b>' + x.sep + '</b>' : '') + '</span>'; }).join('') + '</span><small class="ml">' + E.shapeText(w) + '</small>';
+  }
   function betChips(g, me) {
     if (!E.on(g, 'bet') || g.drawer !== me) return '';
     var b = App.bet || g.bet || 1;
