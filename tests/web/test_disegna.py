@@ -48,7 +48,7 @@ with sync_playwright() as p:
     t('chi disegna sceglie tra due parole, gli altri aspettano', A.locator('[data-act=choose]').count() == 2 and B.locator('[data-act=choose]').count() == 0 and 'sceglie' in B.inner_text('#gv-mid'))
     click(A, '[data-act=choose][data-i="1"]'); A.wait_for_function("G().phase === 'draw'", timeout=10000)
     word = js(A, 'G().word')
-    t('la parola la vede solo chi disegna', word in A.inner_text('#gv-mid') and word not in B.inner_text('#gv-mid') and B.locator('.mask i').count() == len(word.replace(' ', '')))
+    t('la parola la vede solo chi disegna', word in A.inner_text('#gv-mid') and word not in B.inner_text('#gv-mid') and B.locator('.mask i').count() == len(word.replace(' ', '').replace("'", '')))
     t('chi disegna ha i colori, gli altri no', A.locator('.tools .sw').count() >= 8 and B.locator('.tools .sw').count() == 0)
     t('indovina solo la squadra di chi disegna', B.locator('#gin').count() == 1 and C.locator('#gin').count() == 0)
     stroke(A, [[.2, .3], [.3, .4], [.4, .5], [.5, .4], [.6, .3]])

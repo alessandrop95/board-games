@@ -8,6 +8,9 @@ function seats(teams, bots) { return teams.map(function (tm, i) { return { uid: 
 var T0 = 1000000;
 
 t('risposte: maiuscole, accenti, spazi, plurale ed errore di battitura', E.right('GATTI', 'gatto') && E.right('pupazzodineve', 'pupazzo di neve') && E.right('elefnate', 'elefante') && E.right('Felicita', 'felicità') && !E.right('gatto', 'gelato') && !E.right('', 'sole'));
+t('l’apostrofo separa le parole e non conta come lettera', JSON.stringify(E.shape("tubo dell'acqua")) === JSON.stringify([{ n: 4, sep: '' }, { n: 4, sep: '’' }, { n: 5, sep: '' }]) && E.shapeText('fuochi d’artificio') === '16 lettere, 3 parole' && E.shapeText('clessidra') === '9 lettere');
+t('la risposta vale con o senza apostrofo', ["lente d'ingrandimento", 'lente d’ingrandimento', 'lente dingrandimento', 'lente d ingrandimento', 'LENTE INGRANDIMENTO'].every(function (w) { return E.right(w, "lente d'ingrandimento"); }));
+t('difficili: solo parole singole, senza apostrofi', D.HARD.every(function (w) { return /^[a-zàèéìòù]+$/.test(w); }), D.HARD.filter(function (w) { return !/^[a-zàèéìòù]+$/.test(w); }).join());
 t('«quasi»: vicina ma non giusta', E.near('elefan', 'elefante') && !E.near('sole', 'sole') && !E.near('pizza', 'balena'));
 t('parole senza doppioni', D.EASY.length > 150 && D.HARD.length > 150 && D.EASY.concat(D.HARD).every(function (w, i, a) { return a.findIndex(function (x) { return E.norm(x) === E.norm(w); }) === i; }), D.EASY.concat(D.HARD).filter(function (w, i, a) { return a.findIndex(function (x) { return E.norm(x) === E.norm(w); }) !== i; }));
 t('prima di iniziare: squadre da almeno 2', E.checkSeats(seats([0, 1, 1]), 2) !== null && E.checkSeats(seats([0, 0, 0]), 2) !== null && E.checkSeats(seats([0, 0, 1, 1]), 2) === null);
