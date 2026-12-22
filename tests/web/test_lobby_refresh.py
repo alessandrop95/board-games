@@ -1,14 +1,15 @@
 # gioco: comuni
 """Lista dei tavoli aperti dopo che l'app è rimasta «addormentata» (in background i messaggi non arrivano):
-al risveglio la lista si richiede da sola al server ogni 5 secondi, quindi compaiono i tavoli aperti nel frattempo
+al risveglio la lista si richiede da sola al server, quindi compaiono i tavoli aperti nel frattempo
 e spariscono quelli chiusi, senza aspettare il segnale dell'host (20 s) o la scadenza (150 s).
-Vale per la home di un gioco e per la home della raccolta. Serve: broker su 8897 (vedi tests/run.sh)."""
+Vale per la home di un gioco e per la home della raccolta. Senza risveglio la lista si richiede comunque ogni tanto
+(20 s, il triplo se nessuno tocca lo schermo, per non consumare batteria): qui si accorcia con lobbyRefresh=5000. Serve: broker su 8897 (vedi tests/run.sh)."""
 import json, os, sys, time, random
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from check import t, done
 from playwright.sync_api import sync_playwright
 BR = 'broker=ws://localhost:8897/'
-G = 'http://localhost:8897/skyjo/?' + BR
+G = 'http://localhost:8897/skyjo/?lobbyRefresh=5000&' + BR
 HOME = 'http://localhost:8897/?' + BR
 errs = []
 NB, NC = 'Ugo%03d' % random.randint(0, 999), 'Ivo%03d' % random.randint(0, 999)   # nomi unici: altre prove lasciano tavoli aperti
@@ -56,13 +57,13 @@ with sync_playwright() as p:
     s4 = wait_text(Hm, '#open-tables', NB, False, 10)
     t('al risveglio il tavolo chiuso sparisce anche dalla home', s4 is not None, s4)
 
-    # --- senza «risveglio» esplicito: basta l'aggiornamento ogni 5 secondi ---
+    # --- senza «risveglio» esplicito: basta l'aggiornamento periodico (a riposo, il triplo di 5 secondi) ---
     B2 = page(NC, G); B2.wait_for_timeout(800)
     L.evaluate(FREEZE)
     B2.click('[data-act=create]'); B2.wait_for_function('App.doc && App.doc.code', timeout=15000); B2.wait_for_timeout(1500)
     L.evaluate("(function(){var c=Net._debug().clients[0]; c.ws.onmessage=c._om; c.lastRx=Date.now(); })()")
-    s5 = wait_text(L, '#olist', 'Tavolo di ' + NC, True, 8)
-    t('la lista si aggiorna da sola ogni 5 secondi', s5 is not None, s5)
+    s5 = wait_text(L, '#olist', 'Tavolo di ' + NC, True, 22)
+    t('la lista si aggiorna da sola anche senza risveglio', s5 is not None, s5)
     B2.evaluate('Net.closeTable()'); B2.wait_for_timeout(800)
     br.close()
 t('nessun errore nelle pagine', not errs, errs[:4])

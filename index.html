@@ -39,7 +39,7 @@ p { margin: 0; }
 #account-slot:empty { display: none; }
 .top-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
 #news-slot { display: contents; }
-@media (max-width: 460px) { .top .kit-me { padding: 4px; min-width: 44px; min-height: 44px; justify-content: center; } .top .kit-me > :not(.kit-avatar) { display: none; } }
+@media (max-width: 460px) { .top .kit-me { min-height: 44px; } .top .kit-me > .kit-ic { display: none; } .top .kit-me > span:not(.kit-avatar):not(.kit-badge) { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 
 /* il mazzo: pesca il gioco della serata */
 main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; padding-bottom: 48px; }
@@ -307,7 +307,7 @@ themeColor(Kit.theme()); Kit.onTheme(themeColor);
   addEventListener('pagereveal', function (e) {
     if (!e.viewTransition) return; lift(null);
     var from = window.navigation && navigation.activation && navigation.activation.from, m = from && from.url && /\/([a-z0-9-]+)\/(?:[?#].*)?$/.exec(from.url), g = m && document.querySelector('.game[href="' + m[1] + '/"] img');
-    if (g) { var r = g.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { lift(g); e.viewTransition.finished.then(function () { lift(null); }); } }
+    if (g) { var r = g.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { lift(g); e.viewTransition.finished.then(function () { lift(null); }, function () { lift(null); }); } }
   });
   /* --- categorie e ricerca --- */
   var links = [].slice.call(tabs.children), cur = null;

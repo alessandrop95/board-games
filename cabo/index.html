@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Cabo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="7673768d83e6" data-game="cabo">
+<meta name="pp-build" content="9f99e25ab28b" data-game="cabo">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -2034,6 +2034,7 @@ var Net = (function () {
       });
     });
     if (!reached) throw new Error('offline');
+    setTimeout(emit, 2000);   // nessun tavolo aperto = nessun messaggio: dopo un attimo si dice che la lista è vuota
     // richiesta periodica: chi è collegato richiede la lista; chi non lo era ci riprova
     var sweepT = null;
     function refresh() {
@@ -2401,6 +2402,10 @@ var Net = (function () {
       disegna al massimo 30 fotogrammi al secondo invece di 60: li misuriamo. Dove il livello si può leggere
       (Android) si usa quello. Scelta manuale nelle impostazioni: automatico, sempre, mai (pp-eco).
    3. Si tolgono i pezzi di animazione rimasti appesi alla pagina per errore: con il tempo rallenterebbero tutto. */
+// Passaggio animato tra due pagine (look.js, home): se viene annullato non è un errore, si cambia pagina e basta.
+['pageswap', 'pagereveal'].forEach(function (ev) {
+  window.addEventListener(ev, function (e) { var v = e.viewTransition; if (v) [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); }); });
+});
 var Calm = (function () {
   var IDLE = 12000, STALE = 12000, last = Date.now(), calm = false, seen = typeof WeakMap !== 'undefined' ? new WeakMap() : null, root = document.documentElement;
   var LEFTOVERS = 'body > .flyer, body > .burst, body > .floatxt, body > .banner, body > .confetti, body > .ball, body > .popcard';

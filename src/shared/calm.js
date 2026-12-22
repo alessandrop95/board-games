@@ -9,6 +9,10 @@
       disegna al massimo 30 fotogrammi al secondo invece di 60: li misuriamo. Dove il livello si può leggere
       (Android) si usa quello. Scelta manuale nelle impostazioni: automatico, sempre, mai (pp-eco).
    3. Si tolgono i pezzi di animazione rimasti appesi alla pagina per errore: con il tempo rallenterebbero tutto. */
+// Passaggio animato tra due pagine (look.js, home): se viene annullato non è un errore, si cambia pagina e basta.
+['pageswap', 'pagereveal'].forEach(function (ev) {
+  window.addEventListener(ev, function (e) { var v = e.viewTransition; if (v) [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); }); });
+});
 var Calm = (function () {
   var IDLE = 12000, STALE = 12000, last = Date.now(), calm = false, seen = typeof WeakMap !== 'undefined' ? new WeakMap() : null, root = document.documentElement;
   var LEFTOVERS = 'body > .flyer, body > .burst, body > .floatxt, body > .banner, body > .confetti, body > .ball, body > .popcard';

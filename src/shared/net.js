@@ -790,6 +790,7 @@ var Net = (function () {
       });
     });
     if (!reached) throw new Error('offline');
+    setTimeout(emit, 2000);   // nessun tavolo aperto = nessun messaggio: dopo un attimo si dice che la lista è vuota
     // richiesta periodica: chi è collegato richiede la lista; chi non lo era ci riprova
     var sweepT = null;
     function refresh() {
