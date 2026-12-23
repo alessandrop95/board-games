@@ -193,7 +193,7 @@ var Game = (function () {
     if (g.fake && g.drawer !== me && cur) cur = null;   // tempo scaduto a metà tratto
     sync(g, me);
     var where = g.phase === 'over' ? 'Partita finita' : g.phase === 'chain' ? E.MODE_NAME.chain + ' · passo ' + (g.chain.k + 1) + ' di ' + g.chain.steps : g.phase === 'show' ? 'Le catene' : g.fake ? E.MODE_NAME.fake + ' · parola ' + (g.turn + 1) + ' di ' + g.order.length : (g.opts.mode !== 'teams' ? E.MODE_NAME[g.opts.mode] + ' · ' : '') + 'giro ' + g.round + ' di ' + g.opts.rounds + ' · disegno ' + (g.turn + 1) + ' di ' + g.order.length;
-    setHTML('gv-info', '<b>Disegna e indovina</b> <span class="muted">· ' + connInfo(where + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Disegna<span class="hide-s"> e indovina</span></b><span class="muted">' + connInfo(where + ' · ' + esc(App.code)) + '</span>');
     setHTML('gv-teams', teams(g, me));
     var keep = Array.prototype.map.call(document.querySelectorAll('.clue'), function (x) { return x.value; }), focus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('clue') ? Array.prototype.indexOf.call(document.querySelectorAll('.clue'), document.activeElement) : -1;
     setHTML('gv-mid', mid(g, me));

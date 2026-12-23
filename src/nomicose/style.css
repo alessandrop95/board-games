@@ -325,3 +325,46 @@ select.field { color: #13284f; }
 .hero::before { display: none; }
 .hero .kicker { color: #ffe08a; } .hero .tag { color: #eaf3ff; display: block; font: 700 16px/1.45 var(--f-body); text-transform: none; letter-spacing: 0; background: none; padding: 0; border-radius: 0; }
 .hero h1 { font-size: clamp(42px, 11vw, 80px); text-shadow: 0 4px 0 #10294a, 0 10px 26px rgba(6, 18, 40, .5); }
+
+/* ===== Veste nuova: lavagna di scuola, foglio a righe e parole scritte a mano ===== */
+:root { --bg: #1c5a4a; --deep: #0e3a30; --panel: #2a7360; --panel-2: #2a7360; --ink: #fffaf0; --muted: #c4e3d6; --dim: #97c4b3; --gold: #ffd35c; --gold-2: #efaf2a; --line: rgba(255, 255, 255, .2); --line-2: rgba(255, 255, 255, .14);
+  --f-disp: "Patrick Hand", "Nunito", system-ui, sans-serif; --f-body: "Nunito", "Segoe UI", system-ui, sans-serif; --bar: #0e3a30; --chip: rgba(255, 255, 255, .14); --say: #0e3a30; --title: #fffaf0; }
+body { background: radial-gradient(60% 40% at 24% 18%, rgba(255, 255, 255, .07), transparent), radial-gradient(50% 36% at 82% 70%, rgba(255, 255, 255, .06), transparent), #1c5a4a; }
+.kicker { text-transform: none; letter-spacing: 0; font-size: 15px; }
+.btn { border-radius: 16px; background: var(--gold); color: #2f2100; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn:active { box-shadow: 0 1px 0 rgba(0, 0, 0, .24); }
+.btn.red { background: #e8573f; color: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn.ghost { background: var(--chip); color: var(--ink); box-shadow: none; }
+.iconbtn { border: 0; border-radius: 13px; background: var(--chip); } .chip { border: 0; background: var(--chip); } .chip.on { background: var(--gold); color: #2f2100; }
+.field { border-radius: 16px; background: #fffaf0; color: #231a2e; }
+.panel, .card { border: 0; border-radius: 24px; background: var(--panel); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; } .panel { padding: 20px; }
+.topbar { background: var(--bar); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; } .codebig { text-shadow: none; } .back-link { text-shadow: none; }
+.seat { border: 0; border-radius: 16px; box-shadow: inset 0 0 0 2px var(--line-2); } .seat.full { box-shadow: none; background: rgba(255, 255, 255, .09); } .seat .ava, .pv { box-shadow: none; }
+.notice, .rbox, .gc { border: 0; } .rpick { border: 0; border-radius: 16px; background: rgba(255, 255, 255, .08); }
+.hero { border: 0; border-radius: 30px; padding: 26px 22px; background: radial-gradient(60% 46% at 20% 20%, rgba(255, 255, 255, .1), transparent), linear-gradient(160deg, #2f8a70, #164a3d); box-shadow: 0 30px 46px -36px #000; }
+.hero h1 { text-shadow: none; letter-spacing: -.03em; line-height: .95; color: #fff; } .hero .kicker { color: #ffe39a; } .hero .tag, .hero p.tag { color: #fffaf0; font-weight: 600; }
+.sky, .felt { background: none; } .sky .lines, .sky .margin { display: none; }
+.tbox { border: 0; border-radius: 20px; background: color-mix(in srgb, var(--tc) 34%, var(--bar)); }
+.gv-teams { padding-top: 4px; padding-bottom: 9px; background: var(--bar); }
+.gv .team { border: 0; border-radius: 16px; padding: 7px 12px; background: color-mix(in srgb, var(--tc) 40%, var(--bar)); box-shadow: none; } .gv .team .tm-h b { font-size: 16px; } .gv .team .tm-s { font-size: 24px; line-height: 1; color: #fff; }
+.gv .team.turn, .gv .team.on { background: color-mix(in srgb, var(--tc) 72%, var(--bar)); box-shadow: 0 0 0 3px var(--gold); } .team.mine .tm-h b::after { content: " · voi"; font: 700 12px var(--f-body); opacity: .85; }
+@media (min-width: 900px) { .gv-teams { background: none; } }
+.pv.sm.dr, .pv.dir { box-shadow: 0 0 0 2px var(--gold); }
+.tbar2 { height: 10px; background: rgba(0, 0, 0, .25); } .tbar2 i { background: var(--gold); } .tml { text-transform: none; letter-spacing: 0; font-size: 14px; }
+.gv-mid.low .tmv, .tag.wait, .clue.empty, .stealb, .stopb, .gv-prompt .stopb, .hero-pen, .hero-clue span, .over-tile, .over-balloon { animation: none; }
+.gv > .gv-prompt { border-radius: 18px; }
+.sheet { border: 0; border-radius: 28px 28px 0 0; background: #215f4f; } @media (min-width: 700px) { .sheet { border: 0; border-radius: 28px; } } .rsec { border-left: 0; padding-left: 0; } .rr-row { border-radius: 16px; }
+.toast { border: 0; border-radius: 16px; background: #fffaf0; color: #231a2e; font-weight: 700; } .toast.bad { background: #ffd9d2; }
+.banner span { text-shadow: 0 4px 0 var(--bar); } .banner small { text-shadow: none; } .floatxt, .floatxt.col { text-shadow: 0 2px 0 var(--bar); }
+.awards .aw, .alb { border-radius: 18px; } .pod-b { border-radius: 14px 14px 0 0; }
+
+/* titoli in gessetto, parole scritte a penna blu */
+h1, h2, h3, h4 { font-weight: 400; } h2 { font-size: 30px; } h3 { font-size: 24px; } .hero h1 { font-size: clamp(56px, 16vw, 100px); letter-spacing: -.02em; line-height: .9; }
+.gv .gv-info b { font-weight: 400; font-size: 21px; } .gv .team .tm-h b { font-weight: 400; font-size: 20px; } .gv .team .tm-s { font-weight: 400; font-size: 30px; }
+.dots i { width: 10px; height: 10px; background: rgba(255, 255, 255, .28); } .dots i.on { box-shadow: none; background: var(--gold); }
+.gv-mid { padding-block: 12px 10px; } .lt { width: clamp(70px, 19vw, 96px); } .tmv { font-weight: 400; font-size: 44px; line-height: .9; min-height: 40px; }
+.paper { border-radius: 20px; padding: 16px 12px 16px 40px; gap: 10px; background: #fffdf5 repeating-linear-gradient(180deg, transparent 0 33px, #dbe8f2 33px 34px); box-shadow: 0 8px 0 #0e3a30; }
+.paper::before { left: 30px; background: #f29a93; } .paper::after { content: ""; position: absolute; left: 9px; top: 18px; bottom: 18px; width: 13px; background: radial-gradient(circle, #1c5a4a 0 5.500px, transparent 6px) 0 0 / 13px 62px repeat-y; }
+.cl { font-size: 15.5px; color: #33415f; } .cin { font: 400 25px/1.1 "Patrick Hand", var(--f-body); color: #1b46b0; background: #fff; border: 0; border-bottom: 3px solid #a9c3df; border-radius: 10px 10px 4px 4px; min-height: 50px; padding: 6px 12px; }
+.cin:focus { box-shadow: none; border-color: #ffb52e; background: #fff8e0; } .cell.ok .cin { border-color: #35b07a; } .cell.bad .cin { border-color: #e8573f; }
+.rw { font: 400 23px/1.1 "Patrick Hand", var(--f-body); color: #1b46b0; } .rcat h4 { font-size: 24px; color: #1c5a4a; } .rw .wby, .why { font-size: 12.5px; color: #5d6c8a; } .rw.none { color: #6b7894; } .pt.p20 { background: #ffc93c; color: #2f2100; } .pt.p5 { background: #2f6fd8; } .pt.p0 { background: #5d6c8a; }
+.gv-prompt .stopb { background: #e8573f; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); }
+.hero-sheet { border-radius: 14px; box-shadow: 0 8px 0 rgba(6, 40, 32, .35); } .hero-sheet i { font: 400 20px/22px "Patrick Hand", var(--f-body); color: #1b46b0; } .ht { filter: none; }

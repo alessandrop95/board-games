@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Disegna e indovina</title>
 <meta name="description" content="A squadre: uno disegna col dito sul telefono e i compagni indovinano la parola, mentre gli avversari guardano pronti a rubarla. Anche a distanza. Da 4 a 12 giocatori.">
-<meta name="theme-color" content="#c2364a">
+<meta name="theme-color" content="#171c47">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="Disegna">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="3c6eba804742" data-game="disegna">
+<meta name="pp-build" content="024bb2a31a4c" data-game="disegna">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
 /* ===== Disegna e indovina — la lavagna: pennarelli, scarabocchi, squadre che indovinano ===== */
 :root {
@@ -380,6 +380,72 @@ select.field { color: #13284f; }
 .alb-t { display: grid; min-width: 0; } .alb-t b { font-size: 14px; overflow-wrap: anywhere; } .alb-t small { font-size: 12px; color: var(--muted); }
 .like { min-height: 38px; } .like:disabled { opacity: .55; cursor: default; }
 .pp { white-space: nowrap; }
+
+/* ===== Veste nuova: studio d'inchiostro e pennarelli ===== */
+:root { --bg: #232a63; --deep: #171c47; --panel: #313a80; --panel-2: #313a80; --ink: #fffaf0; --muted: #c9cff0; --dim: #a4acdc; --gold: #ffd23e; --gold-2: #f2b01e; --line: rgba(255, 255, 255, .2); --line-2: rgba(255, 255, 255, .14);
+  --f-disp: "Grandstander", "Nunito", system-ui, sans-serif; --f-body: "Nunito", "Segoe UI", system-ui, sans-serif; --bar: #171c47; --chip: rgba(255, 255, 255, .14); --say: #171c47; --title: #fffaf0; }
+body { background: linear-gradient(180deg, #2d3679, #1c2252 70%) fixed, #232a63; }
+.kicker { text-transform: none; letter-spacing: 0; font-size: 15px; }
+.btn { border-radius: 16px; background: var(--gold); color: #2a2200; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn:active { box-shadow: 0 1px 0 rgba(0, 0, 0, .24); }
+.btn.red { background: #ff5b4d; color: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn.ghost { background: var(--chip); color: var(--ink); box-shadow: none; }
+.iconbtn { border: 0; border-radius: 13px; background: var(--chip); } .chip { border: 0; background: var(--chip); } .chip.on { background: var(--gold); color: #2a2200; }
+.field { border-radius: 16px; background: #fffaf0; color: #231a2e; }
+.panel, .card { border: 0; border-radius: 24px; background: var(--panel); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; } .panel { padding: 20px; }
+.topbar { background: var(--bar); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; } .codebig { text-shadow: none; } .back-link { text-shadow: none; }
+.seat { border: 0; border-radius: 16px; box-shadow: inset 0 0 0 2px var(--line-2); } .seat.full { box-shadow: none; background: rgba(255, 255, 255, .09); } .seat .ava, .pv { box-shadow: none; }
+.notice, .rbox, .gc { border: 0; } .rpick { border: 0; border-radius: 16px; background: rgba(255, 255, 255, .08); }
+.hero { border: 0; border-radius: 30px; padding: 26px 22px; background: linear-gradient(150deg, #ff7a4d, #f0486b 52%, #7b3fd0); box-shadow: 0 30px 46px -36px #000; }
+.hero h1 { text-shadow: none; letter-spacing: -.03em; line-height: .95; color: #fff; } .hero .kicker { color: #fff0b8; } .hero .tag, .hero p.tag { color: #fffaf0; font-weight: 600; }
+.sky, .felt { background: none; } .sky .lines, .sky .margin { display: none; }
+.tbox { border: 0; border-radius: 20px; background: color-mix(in srgb, var(--tc) 34%, var(--bar)); }
+.gv-teams { padding-top: 4px; padding-bottom: 9px; background: var(--bar); }
+.gv .team { border: 0; border-radius: 16px; padding: 7px 12px; background: color-mix(in srgb, var(--tc) 40%, var(--bar)); box-shadow: none; } .gv .team .tm-h b { font-size: 16px; } .gv .team .tm-s { font-size: 24px; line-height: 1; color: #fff; }
+.gv .team.turn, .gv .team.on { background: color-mix(in srgb, var(--tc) 72%, var(--bar)); box-shadow: 0 0 0 3px var(--gold); } .team.mine .tm-h b::after { content: " · voi"; font: 700 12px var(--f-body); opacity: .85; }
+@media (min-width: 900px) { .gv-teams { background: none; } }
+.pv.sm.dr, .pv.dir { box-shadow: 0 0 0 2px var(--gold); }
+.tbar2 { height: 10px; background: rgba(0, 0, 0, .25); } .tbar2 i { background: var(--gold); } .tml { text-transform: none; letter-spacing: 0; font-size: 14px; }
+.gv-mid.low .tmv, .tag.wait, .clue.empty, .stealb, .stopb, .gv-prompt .stopb, .hero-pen, .hero-clue span, .over-tile, .over-balloon { animation: none; }
+.gv > .gv-prompt { border-radius: 18px; }
+.sheet { border: 0; border-radius: 28px 28px 0 0; background: #2b3373; } @media (min-width: 700px) { .sheet { border: 0; border-radius: 28px; } } .rsec { border-left: 0; padding-left: 0; } .rr-row { border-radius: 16px; }
+.toast { border: 0; border-radius: 16px; background: #fffaf0; color: #231a2e; font-weight: 700; } .toast.bad { background: #ffd9d2; }
+.banner span { text-shadow: 0 4px 0 var(--bar); } .banner small { text-shadow: none; } .floatxt, .floatxt.col { text-shadow: 0 2px 0 var(--bar); }
+.awards .aw, .alb { border-radius: 18px; } .pod-b { border-radius: 14px 14px 0 0; }
+
+@media (max-width: 559px) { .gv .gv-info b { font-size: 15px; letter-spacing: -.02em; } }
+/* la lavagna occupa tutta la larghezza, con un bordo da blocco da disegno e i pennarelli sotto */
+.board-wrap { border-radius: 20px; background: #fffef9; box-shadow: 0 8px 0 #12163a; } .gv.drawing .board-wrap { box-shadow: 0 0 0 4px var(--gold), 0 10px 0 #12163a; }
+.gv-board { padding-bottom: 14px; } .gv-mid { padding-block: 10px 6px; } .st { font-size: 16px; font-weight: 600; } .st .word { font-size: 28px; }
+.pal { border-radius: 18px; padding: 6px; background: #171c47; gap: 5px; } .sw { width: 31px; height: 31px; border: 0; } .sw.on { box-shadow: 0 0 0 3px #171c47, 0 0 0 6px #fff; transform: none; } .sz, .tb { width: 38px; height: 38px; border-radius: 13px; background: #171c47; } .sz.on { background: var(--gold); } .sz.on i { background: #2a2200; }
+.mask i { width: 17px; height: 5px; } .mask b { color: var(--gold); } .mask i.lt { width: auto; height: auto; }
+.btn.ch { border-radius: 20px; padding: 12px 18px; background: #3ecf8e; color: #04291a; } .btn.ch.hard { background: #d13c2b; color: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn.ch.devil { background: #8a5cf0; color: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn.ch.on { box-shadow: 0 0 0 4px #fff; } .btn.ch small { font-size: 13px; opacity: 1; }
+.gs { background: #313a80; border-left: 0; border-radius: 12px; padding: 4px 11px; font-size: 14px; } .gs.near { background: #6a5a1c; } .bo.big { color: #e0405f; background: #fffef9; }
+.gin { min-height: 50px; } .gsend { border-radius: 16px; } .hero-board { border-radius: 20px; box-shadow: 0 10px 0 rgba(30, 10, 50, .28); } .hero-guess.g2 { background: #1f8a55; } .hero-guess { box-shadow: none; border-radius: 14px 14px 14px 4px; }
+
+
+/* ===== Schermata di partita rinnovata (i giochi più giocati) =====
+   Barra in alto su due righe (titolo e stato, mai tagliati), pulsanti tondi tutti uguali, istruzioni ben visibili.
+   I colori li decide ogni gioco: --bar (barra), --chip (pulsanti e targhette), --gold (accento). */
+.gv .gv-top { background: var(--bar, rgba(0, 0, 0, .28)); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; gap: 5px; padding-block: 7px; }
+.gv .gv-top .iconbtn, .gv .gv-top .snd-btn { min-width: 38px; min-height: 38px; padding: 0 8px; justify-content: center; border: 0; border-radius: 13px; background: var(--chip, rgba(255, 255, 255, .12)); color: var(--ink); }
+.gv .gv-info { display: grid; grid-template-columns: minmax(0, 1fr); line-height: 1.15; padding-left: 4px; }
+.gv .gv-info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv .gv-info b { font-size: 17px; letter-spacing: -.01em; color: var(--title, var(--ink)); }
+.gv .gv-info .muted { font-size: 12px; font-weight: 700; color: var(--muted); }
+.gv .gv-info .muted b { font-size: inherit; }
+.gv .gv-info .tt { margin: 0; font-size: 12px; font-weight: 800; } .gv .gv-info .tt:empty { display: none; }
+.gv #gv-chat { display: inline-flex; gap: 5px; }
+@media (max-width: 559px) {
+  .gv .gv-top [data-chat="open"] { font-size: 0; position: relative; gap: 0; }
+  .gv .gv-top [data-chat="open"]::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--chat-ic) center / contain no-repeat; mask: var(--chat-ic) center / contain no-repeat; }
+  .gv .gv-top .chat-n { position: absolute; top: -4px; right: -4px; font-size: 11px; }
+}
+:root { --chat-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 5.500h16v11H11l-5 4v-4H4zM8.500 11h.01M12 11h.01M15.500 11h.01'/%3E%3C/svg%3E"); }
+.gv .gv-prompt { border: 0; background: var(--say, rgba(0, 0, 0, .34)); box-shadow: none; padding: 8px 8px 8px 16px; min-height: 54px; }
+.gv .pr-txt { font-size: 15.5px; font-weight: 600; } .gv .pr-txt b { color: var(--gold); }
+.gv .gv-prompt .help { border: 0; background: var(--chip, rgba(255, 255, 255, .12)); color: var(--ink); }
+/* iniziali leggibili su ogni colore di giocatore (anche giallo e verde) */
+.gv .pv, .sheet .pv, .seat .ava:not(.empty) { color: #1c1330; text-shadow: none; }
+.gv .tag.wait { animation: none; }
 
 </style>
 </head>
@@ -2751,7 +2817,7 @@ var Calm = (function () {
   var css = document.createElement('style'); css.id = 'eco-css';
   css.textContent = 'html.eco *,html.eco *::before,html.eco *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important;text-shadow:none!important}' +
     'html.eco :is(svg,img,button,span,div,i,g){filter:none!important}html.eco body{background-attachment:scroll!important}' +
-    'html.eco :is(.confetti,.burst){display:none!important}html.eco :is(.top,.tabs,.topbar,.gv-top){background-color:var(--bg,#101217)!important}' +
+    'html.eco :is(.confetti,.burst){display:none!important}html.eco :is(.top:not(.seat),.tabs,.topbar,.gv-top){background-color:var(--bg,#101217)!important}' +
     // telefoni: uno sfondo «fisso» si ridisegna tutto a ogni scorrimento
     '@media(hover:none){body{background-attachment:scroll!important}}';
   document.head.appendChild(css);
@@ -6303,7 +6369,7 @@ var Game = (function () {
     if (g.fake && g.drawer !== me && cur) cur = null;   // tempo scaduto a metà tratto
     sync(g, me);
     var where = g.phase === 'over' ? 'Partita finita' : g.phase === 'chain' ? E.MODE_NAME.chain + ' · passo ' + (g.chain.k + 1) + ' di ' + g.chain.steps : g.phase === 'show' ? 'Le catene' : g.fake ? E.MODE_NAME.fake + ' · parola ' + (g.turn + 1) + ' di ' + g.order.length : (g.opts.mode !== 'teams' ? E.MODE_NAME[g.opts.mode] + ' · ' : '') + 'giro ' + g.round + ' di ' + g.opts.rounds + ' · disegno ' + (g.turn + 1) + ' di ' + g.order.length;
-    setHTML('gv-info', '<b>Disegna e indovina</b> <span class="muted">· ' + connInfo(where + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Disegna<span class="hide-s"> e indovina</span></b><span class="muted">' + connInfo(where + ' · ' + esc(App.code)) + '</span>');
     setHTML('gv-teams', teams(g, me));
     var keep = Array.prototype.map.call(document.querySelectorAll('.clue'), function (x) { return x.value; }), focus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('clue') ? Array.prototype.indexOf.call(document.querySelectorAll('.clue'), document.activeElement) : -1;
     setHTML('gv-mid', mid(g, me));

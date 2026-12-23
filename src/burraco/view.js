@@ -18,7 +18,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>Burraco</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Mano ' + g.hand) + ' · ' + g.totals[0] + ' a ' + g.totals[1] + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Burraco</b><span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Mano ' + g.hand) + ' · ' + g.totals[0] + ' a ' + g.totals[1] + ' · ' + esc(App.code)) + '</span>');
     setHTML('gv-opp', others(g, me));
     setHTML('melds', melds(g, me));
     setHTML('piles', piles(g, me));

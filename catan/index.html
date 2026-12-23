@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Catan</title>
 <meta name="description" content="Coloni su un’isola da scoprire: raccogli risorse, commercia, costruisci strade, colonie e città. Da 3 a 4 giocatori, ognuno dal proprio telefono.">
-<meta name="theme-color" content="#1d1610">
+<meta name="theme-color" content="#0a2b39">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Catan">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="aef1c116a494" data-game="catan">
+<meta name="pp-build" content="2dc3df1dae58" data-game="catan">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700;800;900&display=swap">
 <style>
@@ -352,6 +352,70 @@ html { overflow-x: clip; }
   .topbar .wrap::after { content: ""; order: 1; flex-basis: 100%; height: 6px; }
   .topbar .info { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ===== Veste nuova: laguna. Mare turchese intorno all'isola, pannelli blu profondo, sabbia e corallo ===== */
+:root { --bg: #0d3445; --bg-2: #0f3d50; --panel: #124659; --panel-2: #17536a; --panel-3: #1e6580; --ink: #fff6e3; --muted: #b5d3da; --dim: #8db4be; --gold: #ffc857; --gold-2: #e39a24; --red: #e4573d; --sea: #1f9aa8; --paper: #fff1d4; --line: rgba(255, 246, 227, .16); --line-2: rgba(255, 246, 227, .12);
+  --bar: #0a2b39; --chip: rgba(255, 246, 227, .13); --say: #17536a; }
+body { background: linear-gradient(180deg, #146079, #0d3445 60%) fixed, #0d3445; }
+h4, .kicker { text-transform: none; letter-spacing: 0; font-size: 15px; }
+.btn { border-radius: 14px; background: var(--gold); color: #2c1b04; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn:active { box-shadow: 0 1px 0 rgba(0, 0, 0, .24); }
+.btn.red { background: var(--red); color: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn.ghost { background: var(--chip); box-shadow: none; }
+.iconbtn { border: 0; border-radius: 13px; background: var(--chip); } .chip { border: 0; background: var(--chip); } .chip.on { background: var(--gold); color: #2c1b04; }
+.field { border-radius: 14px; background: var(--paper); }
+.panel { border: 0; border-radius: 24px; padding: 20px; background: rgba(255, 246, 227, .08); box-shadow: none; }
+.seat, .trow, .bl, .dv, .bk, .fr { border: 0; border-radius: 16px; background: rgba(255, 246, 227, .07); } .seat:not(.full) { background: none; box-shadow: inset 0 0 0 2px var(--line); } .bl.no { background: none; box-shadow: inset 0 0 0 2px var(--line-2); }
+.fr, .trow.rt { border-left: 6px solid var(--pc, var(--line)); } .fr.win { background: rgba(255, 200, 87, .18); } .bk.on { background: rgba(255, 200, 87, .24); box-shadow: inset 0 0 0 2px var(--gold); }
+.notice, .why { border: 0; border-radius: 14px; }
+.topbar { background: var(--bar); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero { border: 0; border-radius: 30px; padding: 26px 22px; background: linear-gradient(165deg, #35c0bd, #1784a0 48%, #125272); box-shadow: 0 30px 46px -36px #000; }
+.hero::before { background: radial-gradient(circle at 88% 6%, #ffd98a 0 62px, rgba(255, 217, 138, .28) 63px 92px, transparent 93px); }
+.hero h1 { text-shadow: none; letter-spacing: -.03em; color: #fff; } .hero .tag { color: #f2fbfa; } .hero .kicker { color: #fff1d4; }
+.hero-cards .hc { filter: none; } .die { filter: none; }
+/* barra, giocatori e isola */
+.gv-players { background: var(--bar); border-bottom: 0; padding-bottom: 9px; }
+.pchip { border: 0; border-radius: 14px; background: rgba(255, 246, 227, .08); box-shadow: inset 4px 0 0 var(--pc); padding: 5px 11px 5px 11px; }
+.pchip.on { background: color-mix(in srgb, var(--pc) 34%, #0a2b39); box-shadow: inset 0 0 0 2px var(--pc); } .pchip .aw i { border: 0; }
+.gv-map { background: radial-gradient(90% 62% at 50% 46%, #48cfc7, #1fa0b0 48%, #12708c); }
+.gv-feed .fl { background: rgba(10, 43, 57, .86); border-left: 0; border-radius: 10px; padding: 4px 10px; font-weight: 600; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.zb { border: 0; border-radius: 13px; background: rgba(10, 43, 57, .86); } .gv-legend .lg { border: 0; background: rgba(10, 43, 57, .92); }
+.bd-rob-in, .bd-hothex { filter: none; } .bd-spot-v, .bd-spot-e, .bd-spot-h, .bd-ghost { animation-iteration-count: 4; filter: none; }
+/* parte bassa: istruzioni, azioni e mano su un pannello arrotondato */
+.gv-side { background: #0d3445; border-top: 0; }
+.gv .gv-prompt { border-radius: 0; } .pr-txt b { color: var(--gold); }
+.tr { background: #1b6a80; border-bottom: 0; } .tr.in { background: #22754f; } .tr-p { border-radius: 12px; }
+.ab { border: 0; border-radius: 15px; background: var(--chip); min-height: 54px; font-size: 13px; } .ab.pri { background: var(--gold); box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .ab.off { opacity: .5; }
+.hd-c .n, .hd-dev .n { background: #fff6e3; color: #0a2b39; border: 0; } .hd-c .rt { background: #1f7f92; font-size: 11px; } .hd-c.zero { opacity: .45; }
+.sheet { border: 0; border-radius: 28px 28px 0 0; background: #124659; } @media (min-width: 700px) { .sheet { border: 0; border-radius: 28px; } }
+.toast { border: 0; border-radius: 14px; background: #fff1d4; color: #2c1b04; font-weight: 700; } .toast.bad { background: #ffd9cf; }
+.banner span { text-shadow: 0 4px 0 #0a2b39; } .over .crown { filter: none; } .tile-img { filter: none; } .ch.ok { filter: none; }
+.rsec { border-left: 0; padding-left: 0; }
+@media (min-width: 1000px) and (min-height: 600px) { .gv-side { border-left: 0; } }
+
+
+/* ===== Schermata di partita rinnovata (i giochi più giocati) =====
+   Barra in alto su due righe (titolo e stato, mai tagliati), pulsanti tondi tutti uguali, istruzioni ben visibili.
+   I colori li decide ogni gioco: --bar (barra), --chip (pulsanti e targhette), --gold (accento). */
+.gv .gv-top { background: var(--bar, rgba(0, 0, 0, .28)); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; gap: 5px; padding-block: 7px; }
+.gv .gv-top .iconbtn, .gv .gv-top .snd-btn { min-width: 38px; min-height: 38px; padding: 0 8px; justify-content: center; border: 0; border-radius: 13px; background: var(--chip, rgba(255, 255, 255, .12)); color: var(--ink); }
+.gv .gv-info { display: grid; grid-template-columns: minmax(0, 1fr); line-height: 1.15; padding-left: 4px; }
+.gv .gv-info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv .gv-info b { font-size: 17px; letter-spacing: -.01em; color: var(--title, var(--ink)); }
+.gv .gv-info .muted { font-size: 12px; font-weight: 700; color: var(--muted); }
+.gv .gv-info .muted b { font-size: inherit; }
+.gv .gv-info .tt { margin: 0; font-size: 12px; font-weight: 800; } .gv .gv-info .tt:empty { display: none; }
+.gv #gv-chat { display: inline-flex; gap: 5px; }
+@media (max-width: 559px) {
+  .gv .gv-top [data-chat="open"] { font-size: 0; position: relative; gap: 0; }
+  .gv .gv-top [data-chat="open"]::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--chat-ic) center / contain no-repeat; mask: var(--chat-ic) center / contain no-repeat; }
+  .gv .gv-top .chat-n { position: absolute; top: -4px; right: -4px; font-size: 11px; }
+}
+:root { --chat-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 5.500h16v11H11l-5 4v-4H4zM8.500 11h.01M12 11h.01M15.500 11h.01'/%3E%3C/svg%3E"); }
+.gv .gv-prompt { border: 0; background: var(--say, rgba(0, 0, 0, .34)); box-shadow: none; padding: 8px 8px 8px 16px; min-height: 54px; }
+.gv .pr-txt { font-size: 15.5px; font-weight: 600; } .gv .pr-txt b { color: var(--gold); }
+.gv .gv-prompt .help { border: 0; background: var(--chip, rgba(255, 255, 255, .12)); color: var(--ink); }
+/* iniziali leggibili su ogni colore di giocatore (anche giallo e verde) */
+.gv .pv, .sheet .pv, .seat .ava:not(.empty) { color: #1c1330; text-shadow: none; }
+.gv .tag.wait { animation: none; }
 
 </style>
 </head>
@@ -1269,7 +1333,7 @@ var CTPainter = (function () {
     var R = rng(hex.map(function (h) { return h.t.length + (h.n || 0); }).join('').length * 7919 + 20261028);
     // mare
     var sea = c.createRadialGradient(D.CX, D.CY, 60, D.CX, D.CY, Math.max(W, H) * .72);
-    sea.addColorStop(0, '#3d93b4'); sea.addColorStop(.6, '#246f95'); sea.addColorStop(1, '#123f5c');
+    sea.addColorStop(0, '#48cfc7'); sea.addColorStop(.6, '#1fa0b0'); sea.addColorStop(1, '#12708c');
     c.fillStyle = sea; c.fillRect(0, 0, W, H);
     for (var i = 0; i < 40; i++) { var x = R() * W, y = R() * H, r = 30 + R() * 90, gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(5,30,50,.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); }
     c.strokeStyle = 'rgba(210,240,250,.22)'; c.lineWidth = 1.1; c.lineCap = 'round';
@@ -3168,7 +3232,7 @@ var Calm = (function () {
   var css = document.createElement('style'); css.id = 'eco-css';
   css.textContent = 'html.eco *,html.eco *::before,html.eco *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important;text-shadow:none!important}' +
     'html.eco :is(svg,img,button,span,div,i,g){filter:none!important}html.eco body{background-attachment:scroll!important}' +
-    'html.eco :is(.confetti,.burst){display:none!important}html.eco :is(.top,.tabs,.topbar,.gv-top){background-color:var(--bg,#101217)!important}' +
+    'html.eco :is(.confetti,.burst){display:none!important}html.eco :is(.top:not(.seat),.tabs,.topbar,.gv-top){background-color:var(--bg,#101217)!important}' +
     // telefoni: uno sfondo «fisso» si ridisegna tutto a ogni scorrimento
     '@media(hover:none){body{background-attachment:scroll!important}}';
   document.head.appendChild(css);
@@ -6550,7 +6614,7 @@ var Game = (function () {
   }
   function info(g) {
     var t = g.phase === 'over' ? 'Partita finita' : g.stage === 'setup' ? 'Fondazione' : 'Giro ' + g.round;
-    return '<b>Catan</b> <span class="muted">· ' + connInfo(t + ' · ' + g.opts.vp + ' punti · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>';
+    return '<b>Catan</b><span class="muted">' + connInfo(t + ' · ' + g.opts.vp + ' punti · ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>';
   }
 
   /* ---------- posti da scegliere sull'isola ---------- */

@@ -1,0 +1,25 @@
+
+/* ===== Schermata di partita rinnovata (i giochi più giocati) =====
+   Barra in alto su due righe (titolo e stato, mai tagliati), pulsanti tondi tutti uguali, istruzioni ben visibili.
+   I colori li decide ogni gioco: --bar (barra), --chip (pulsanti e targhette), --gold (accento). */
+.gv .gv-top { background: var(--bar, rgba(0, 0, 0, .28)); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; gap: 5px; padding-block: 7px; }
+.gv .gv-top .iconbtn, .gv .gv-top .snd-btn { min-width: 38px; min-height: 38px; padding: 0 8px; justify-content: center; border: 0; border-radius: 13px; background: var(--chip, rgba(255, 255, 255, .12)); color: var(--ink); }
+.gv .gv-info { display: grid; grid-template-columns: minmax(0, 1fr); line-height: 1.15; padding-left: 4px; }
+.gv .gv-info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv .gv-info b { font-size: 17px; letter-spacing: -.01em; color: var(--title, var(--ink)); }
+.gv .gv-info .muted { font-size: 12px; font-weight: 700; color: var(--muted); }
+.gv .gv-info .muted b { font-size: inherit; }
+.gv .gv-info .tt { margin: 0; font-size: 12px; font-weight: 800; } .gv .gv-info .tt:empty { display: none; }
+.gv #gv-chat { display: inline-flex; gap: 5px; }
+@media (max-width: 559px) {
+  .gv .gv-top [data-chat="open"] { font-size: 0; position: relative; gap: 0; }
+  .gv .gv-top [data-chat="open"]::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--chat-ic) center / contain no-repeat; mask: var(--chat-ic) center / contain no-repeat; }
+  .gv .gv-top .chat-n { position: absolute; top: -4px; right: -4px; font-size: 11px; }
+}
+:root { --chat-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 5.500h16v11H11l-5 4v-4H4zM8.500 11h.01M12 11h.01M15.500 11h.01'/%3E%3C/svg%3E"); }
+.gv .gv-prompt { border: 0; background: var(--say, rgba(0, 0, 0, .34)); box-shadow: none; padding: 8px 8px 8px 16px; min-height: 54px; }
+.gv .pr-txt { font-size: 15.5px; font-weight: 600; } .gv .pr-txt b { color: var(--gold); }
+.gv .gv-prompt .help { border: 0; background: var(--chip, rgba(255, 255, 255, .12)); color: var(--ink); }
+/* iniziali leggibili su ogni colore di giocatore (anche giallo e verde) */
+.gv .pv, .sheet .pv, .seat .ava:not(.empty) { color: #1c1330; text-shadow: none; }
+.gv .tag.wait { animation: none; }

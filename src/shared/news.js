@@ -6,6 +6,9 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-23-veste-nuova', d: '2026-12-23', t: 'Veste nuova per i dodici giochi più giocati',
+      x: 'Ogni gioco adesso ha un aspetto tutto suo. <b>Carte ridisegnate</b> per Briscola, Scopa, Tressette, Burraco, Skyjo ed Exploding Kittens, con una famiglia di gatti nuova che trovi anche al posto dei giocatori. <b>Tavoli nuovi</b> per Bang!, al tramonto, e Catan, in mezzo a una laguna. Disegna e indovina, Emoji in scena, Nomi, cose, città e Sintonia non si somigliano più: uno studio con i pennarelli, un teatro, la lavagna di scuola e le onde. Sul telefono la barra in alto è più ordinata e le scritte si leggono meglio.',
+      g: [['skyjo', 'Skyjo'], ['gattomina', 'Exploding Kittens'], ['briscola', 'Briscola'], ['scopa', 'Scopa'], ['tressette', 'Tressette'], ['burraco', 'Burraco'], ['catan', 'Catan'], ['polvere-e-piombo', 'Bang!'], ['disegna', 'Disegna e indovina'], ['emoji', 'Emoji in scena'], ['nomicose', 'Nomi, cose, città'], ['sintonia', 'Sintonia']] },
     { id: '2026-12-23-giochi-di-gruppo', d: '2026-12-23', t: 'Cinque giochi nuovi per le feste',
       x: 'Per le serate in tanti arrivano <b>Tombola</b> (i numeri li estrae il computer, uno di voi con il tabellone, oppure il vostro sacchetto vero: sul telefono restano le cartelle), <b>Senza eco</b> (scrivi un indizio, ma se un altro ha scritto lo stesso spariscono tutti e due), <b>Costellazioni</b> (un indizio solo per collegare più parole, a squadre o tutti insieme), <b>Sussurri</b> (il fantasma della tua squadra risponde una lettera alla volta, e leggono anche gli altri) e <b>Giradischi</b> (metti le canzoni nell’anno giusto, con un DJ a turno o senza audio).',
       g: [['tombola', 'Tombola'], ['eco', 'Senza eco'], ['costellazioni', 'Costellazioni'], ['sussurri', 'Sussurri'], ['giradischi', 'Giradischi']] },

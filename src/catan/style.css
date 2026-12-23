@@ -332,3 +332,41 @@ html { overflow-x: clip; }
   .topbar .wrap::after { content: ""; order: 1; flex-basis: 100%; height: 6px; }
   .topbar .info { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ===== Veste nuova: laguna. Mare turchese intorno all'isola, pannelli blu profondo, sabbia e corallo ===== */
+:root { --bg: #0d3445; --bg-2: #0f3d50; --panel: #124659; --panel-2: #17536a; --panel-3: #1e6580; --ink: #fff6e3; --muted: #b5d3da; --dim: #8db4be; --gold: #ffc857; --gold-2: #e39a24; --red: #e4573d; --sea: #1f9aa8; --paper: #fff1d4; --line: rgba(255, 246, 227, .16); --line-2: rgba(255, 246, 227, .12);
+  --bar: #0a2b39; --chip: rgba(255, 246, 227, .13); --say: #17536a; }
+body { background: linear-gradient(180deg, #146079, #0d3445 60%) fixed, #0d3445; }
+h4, .kicker { text-transform: none; letter-spacing: 0; font-size: 15px; }
+.btn { border-radius: 14px; background: var(--gold); color: #2c1b04; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn:active { box-shadow: 0 1px 0 rgba(0, 0, 0, .24); }
+.btn.red { background: var(--red); color: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .btn.ghost { background: var(--chip); box-shadow: none; }
+.iconbtn { border: 0; border-radius: 13px; background: var(--chip); } .chip { border: 0; background: var(--chip); } .chip.on { background: var(--gold); color: #2c1b04; }
+.field { border-radius: 14px; background: var(--paper); }
+.panel { border: 0; border-radius: 24px; padding: 20px; background: rgba(255, 246, 227, .08); box-shadow: none; }
+.seat, .trow, .bl, .dv, .bk, .fr { border: 0; border-radius: 16px; background: rgba(255, 246, 227, .07); } .seat:not(.full) { background: none; box-shadow: inset 0 0 0 2px var(--line); } .bl.no { background: none; box-shadow: inset 0 0 0 2px var(--line-2); }
+.fr, .trow.rt { border-left: 6px solid var(--pc, var(--line)); } .fr.win { background: rgba(255, 200, 87, .18); } .bk.on { background: rgba(255, 200, 87, .24); box-shadow: inset 0 0 0 2px var(--gold); }
+.notice, .why { border: 0; border-radius: 14px; }
+.topbar { background: var(--bar); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero { border: 0; border-radius: 30px; padding: 26px 22px; background: linear-gradient(165deg, #35c0bd, #1784a0 48%, #125272); box-shadow: 0 30px 46px -36px #000; }
+.hero::before { background: radial-gradient(circle at 88% 6%, #ffd98a 0 62px, rgba(255, 217, 138, .28) 63px 92px, transparent 93px); }
+.hero h1 { text-shadow: none; letter-spacing: -.03em; color: #fff; } .hero .tag { color: #f2fbfa; } .hero .kicker { color: #fff1d4; }
+.hero-cards .hc { filter: none; } .die { filter: none; }
+/* barra, giocatori e isola */
+.gv-players { background: var(--bar); border-bottom: 0; padding-bottom: 9px; }
+.pchip { border: 0; border-radius: 14px; background: rgba(255, 246, 227, .08); box-shadow: inset 4px 0 0 var(--pc); padding: 5px 11px 5px 11px; }
+.pchip.on { background: color-mix(in srgb, var(--pc) 34%, #0a2b39); box-shadow: inset 0 0 0 2px var(--pc); } .pchip .aw i { border: 0; }
+.gv-map { background: radial-gradient(90% 62% at 50% 46%, #48cfc7, #1fa0b0 48%, #12708c); }
+.gv-feed .fl { background: rgba(10, 43, 57, .86); border-left: 0; border-radius: 10px; padding: 4px 10px; font-weight: 600; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.zb { border: 0; border-radius: 13px; background: rgba(10, 43, 57, .86); } .gv-legend .lg { border: 0; background: rgba(10, 43, 57, .92); }
+.bd-rob-in, .bd-hothex { filter: none; } .bd-spot-v, .bd-spot-e, .bd-spot-h, .bd-ghost { animation-iteration-count: 4; filter: none; }
+/* parte bassa: istruzioni, azioni e mano su un pannello arrotondato */
+.gv-side { background: #0d3445; border-top: 0; }
+.gv .gv-prompt { border-radius: 0; } .pr-txt b { color: var(--gold); }
+.tr { background: #1b6a80; border-bottom: 0; } .tr.in { background: #22754f; } .tr-p { border-radius: 12px; }
+.ab { border: 0; border-radius: 15px; background: var(--chip); min-height: 54px; font-size: 13px; } .ab.pri { background: var(--gold); box-shadow: 0 4px 0 rgba(0, 0, 0, .24); } .ab.off { opacity: .5; }
+.hd-c .n, .hd-dev .n { background: #fff6e3; color: #0a2b39; border: 0; } .hd-c .rt { background: #1f7f92; font-size: 11px; } .hd-c.zero { opacity: .45; }
+.sheet { border: 0; border-radius: 28px 28px 0 0; background: #124659; } @media (min-width: 700px) { .sheet { border: 0; border-radius: 28px; } }
+.toast { border: 0; border-radius: 14px; background: #fff1d4; color: #2c1b04; font-weight: 700; } .toast.bad { background: #ffd9cf; }
+.banner span { text-shadow: 0 4px 0 #0a2b39; } .over .crown { filter: none; } .tile-img { filter: none; } .ch.ok { filter: none; }
+.rsec { border-left: 0; padding-left: 0; }
+@media (min-width: 1000px) and (min-height: 600px) { .gv-side { border-left: 0; } }

@@ -3,7 +3,7 @@
   --bg: #0f2c63; --deep: #0b1f4a; --panel: rgba(16, 40, 92, .78); --panel-2: rgba(30, 64, 132, .7);
   --ink: #f4f8ff; --muted: #c5d4ef; --dim: #8ea6cf; --gold: #ffd75e; --gold-2: #f0a91c; --coral: #ff7a59; --good: #8ff0a4; --bad: #ff8f80;
   --line: rgba(255, 215, 94, .38); --line-2: rgba(255, 255, 255, .16);
-  --f-disp: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --f-disp: "Lexend", system-ui, sans-serif;
   --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: dark;
@@ -415,3 +415,34 @@ select.field { color: #13284f; }
 @media (prefers-reduced-motion: reduce) { .cl, .st, .hand.full .hc-card, .tag.wait, .lastbar, .board.big .slot.can, .pile.can .skc, .banner span, .sheet, .toast, .rr-row, .tbar i, .stamp, .played, .played .pl-card, .arc.can .skc, .hero-balloon, .over-balloon, .hero::before { animation: none !important; } .skc-in { transition: none; } }
 /* la descrizione nella presentazione non è un’etichetta: testo normale */
 .hero p.tag { display: block; font: 700 16px/1.45 var(--f-body); text-transform: none; letter-spacing: 0; background: none; padding: 0; border-radius: 0; color: #12305f; }
+
+/* ===== Veste nuova: cielo limpido, carte piatte ===== */
+:root { --bg: #1b4fa8; --deep: #12306e; --panel: rgba(18, 48, 110, .95); --panel-2: rgba(30, 72, 150, .95); --ink: #fff; --muted: rgba(255, 255, 255, .82); --dim: rgba(255, 255, 255, .68); --gold: #ffd84a; --line: rgba(255, 255, 255, .22);
+  --bar: rgba(12, 32, 78, .5); --chip: rgba(255, 255, 255, .16); --say: rgba(12, 32, 78, .82); }
+body { background: linear-gradient(180deg, #1b4fa8, #3f8fe0 60%, #9ad4f7) fixed, #1b4fa8; }
+.topbar { background: #12306e; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero { background: linear-gradient(165deg, #ff8a5c 0%, #ff6a4d 40%, #7a3fc0 100%); }
+.hero::before { animation: none; opacity: .28; }
+.hero h1 { color: #fff; text-shadow: none; letter-spacing: -.05em; font-size: clamp(56px, 17vw, 108px); } .hero .kicker { color: #ffe9a8; } .hero .tag { color: #fff; }
+.hero-balloon { animation: none; filter: none; } .hero-art .skc { --cw: 76px; }
+.banner span { text-shadow: 0 3px 0 rgba(12, 32, 78, .55); letter-spacing: -.03em; }
+/* cielo fermo: quattro momenti del giorno, nuvole piatte che non si muovono */
+.sky { background: linear-gradient(180deg, #ff8d72, #ffc48f 38%, #8fc9f3 78%); }
+.gv[data-sky="2"] .sky { background: linear-gradient(180deg, #2a78dc, #62b2f2 55%, #b3e0fb); } .gv[data-sky="3"] .sky { background: linear-gradient(180deg, #5b3796, #cc4d7c 45%, #ff9a63 85%); } .gv[data-sky="4"] .sky { background: linear-gradient(180deg, #0c1440, #1f2f7a 60%, #3a4fa6); }
+.gv .cl { animation: none; filter: none; opacity: .5; } .gv .cl:nth-of-type(1) { left: -12%; } .gv .cl:nth-of-type(2) { left: 62%; } .gv .cl:nth-of-type(3) { left: 18%; } .gv .cl:nth-of-type(4) { left: 74%; } .gv .cl:nth-of-type(5) { left: -20%; } .gv .cl:nth-of-type(6) { left: 46%; } .gv .cl:nth-of-type(7) { left: 4%; }
+.gv[data-sky="4"] .st { animation: none; }
+.skc-f { filter: none; } .board.big .skc, .piles .skc, .hand .skc { filter: drop-shadow(0 3px 3px rgba(8, 24, 64, .32)); }
+.opp { border: 0; background: rgba(12, 32, 78, .62); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 18px; padding: 9px 10px 10px; gap: 6px; }
+.opp.on { box-shadow: 0 0 0 3px var(--gold); }
+.opp-h .pv { width: 24px; height: 24px; font-size: 13px; box-shadow: none; } .opp-h b { font-size: 14px; max-width: 80px; }
+.opp-s { font-size: 13px; } .board { gap: 3px; }
+.tag { border-radius: 999px; padding: 2px 7px; letter-spacing: 0; text-transform: none; font-size: 11px; } .tag.bot { background: rgba(255, 255, 255, .18); }
+.mine { border: 0; background: none; padding: 4px; --cw: min(calc((100cqw - 34px) / 4), calc((100cqh - 60px) / 3 * .714)); } .mine.on { box-shadow: none; }
+.mine-h { background: rgba(12, 32, 78, .62); border-radius: 999px; padding: 5px 14px 5px 6px; font-size: 15px; } .mine.on .mine-h { box-shadow: 0 0 0 3px var(--gold); }
+.mine-h .pv { box-shadow: none; } .mine-s { font-size: 14px; } .mine-s .sc-vis { font-size: 21px; font-family: var(--f-disp); }
+.board.big { gap: 7px; }
+.board.big .slot.gone { border: 2px dashed rgba(255, 255, 255, .5); background: none; border-radius: 13%/9.5%; }
+.board.big .slot.can { animation: none; } .board.big .slot.can .skc { box-shadow: 0 0 0 3px var(--gold); border-radius: 13%/9.5%; }
+.pile.can .skc, .pile.can .dempty, .pile.deck.can .stk:last-child .skc { animation: none; box-shadow: 0 0 0 4px var(--gold); border-radius: 13%/9.5%; }
+.pile.deck.can .stk:not(:last-child) .skc { box-shadow: none; }
+.sheet { background: #17408c; }

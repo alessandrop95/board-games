@@ -283,7 +283,7 @@ function lobbyHTML() {
   var fan = ids.map(function (id, i) { return GMCards.html(id).replace('class="card', 'style="transform:translateX(-50%) rotate(' + ((i - 1) * 13) + 'deg) translateX(' + ((i - 1) * 24) + 'px)" class="card'); }).join('');
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div style="display:grid;gap:10px"><h1>Exploding Kittens</h1><p class="tag">Pesca una carta alla volta e spera che non sia una Gattomina. L’ultimo che resta intero vince! Da 2 a 5 giocatori, ognuno dal proprio telefono.</p><p class="credit">Grafica: emoji 3D Noto di Google (licenza Apache 2.0)</p></div><div class="fan" aria-hidden="true">' + fan + '</div></section>' + inv +
+    '<section class="hero"><div style="display:grid;gap:10px"><h1>Exploding Kittens</h1><p class="tag">Pesca una carta alla volta e spera che non sia una Gattomina. L’ultimo che resta intero vince! Da 2 a 5 giocatori, ognuno dal proprio telefono.</p><p class="credit">Carte disegnate per questo gioco. Effetti: emoji Noto di Google (licenza Apache 2.0)</p></div><div class="fan" aria-hidden="true">' + fan + '</div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
@@ -317,7 +317,7 @@ function nopeOptHTML(d, isHost) {
 function galleryHTML() {
   return '<div class="topbar"><div class="wrap"><span class="brand">Exploding Kittens</span><span class="info">Le 56 carte</span><button class="iconbtn" data-act="tolobby">Indietro</button></div></div><div class="wrap gallery"><div class="ggrid">' +
     D.ORDER.map(function (t) { return '<div class="gitem">' + GMCards.typeHTML(t) + '<span class="cnt">× ' + D.TYPES[t].count + '</span></div>'; }).join('') +
-    '<div class="gitem">' + GMCards.back() + '<span class="cnt">dorso</span></div></div><p class="muted">Grafica: emoji 3D di Noto Emoji (Google), licenza Apache 2.0, composte in carte originali.</p></div>';
+    '<div class="gitem">' + GMCards.back() + '<span class="cnt">dorso</span></div></div><p class="muted">Carte disegnate per questo gioco. Effetti: Noto Emoji di Google, licenza Apache 2.0.</p></div>';
 }
 
 function statusLine(g, me) {
@@ -404,7 +404,7 @@ var RULES = '<p>Nel mazzo si nascondono le <b>Gattomine</b>: chi ne pesca una es
   '<h3>I mici</h3><ul><li>Da soli non fanno nulla.</li><li><b>Due uguali</b>: rubi una carta a caso a un giocatore.</li><li><b>Tre uguali</b>: chiedi una carta precisa; se ce l’ha, te la deve dare.</li><li><b>Cinque carte diverse</b>: prendi la carta che vuoi dagli scarti.</li></ul>' +
   '<h3>All’inizio</h3><p>Ognuno riceve 7 carte e 1 Scatoletta. Nel mazzo ci sono tante Gattomine quanti i giocatori meno uno, più le Scatolette avanzate (solo 2 se siete in 2 o 3).</p>' +
   '<h3>Giocare online</h3><p>Chi apre il tavolo è l’host: il suo telefono tiene la partita e muove i giocatori automatici. Se si disconnette, gli altri possono prendere il comando dopo qualche secondo.</p>' +
-  '<h3>Grafica</h3><p>Le illustrazioni sono emoji 3D di Noto Emoji di Google (licenza Apache 2.0), combinate in carte originali.</p>' +
+  '<h3>Grafica</h3><p>Le carte e i gatti sono disegnati per questo gioco. Gli effetti usano Noto Emoji di Google (licenza Apache 2.0).</p>' +
   '<h3>Musica e suoni</h3><p>«Monkeys Spinning Monkeys» e «Sneaky Snitch» di Kevin MacLeod (incompetech.com), licenza CC BY 3.0. Miagolii: Dcrosby (CC BY-SA 3.0) e Heismark (pubblico dominio); fusa di jim_mowatt (pubblico dominio); soffio di Zabuhailo (CC0); esplosione di pubblico dominio, tutti da Wikimedia Commons. Gli altri effetti sono sintetizzati.</p>';
 
 /* ---------- eventi ---------- */

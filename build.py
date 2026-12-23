@@ -46,8 +46,8 @@ def build_pp():
     pp_css = 'html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}\n' + r(pp, 'style.css')
     pp_js = "window.GAME_PREFIX = 'polvere-piombo/v1/';\n" + '\n'.join(r(pp, f) for f in ['data.js', 'engine.js', 'bot.js', 'cards.js', 'fx.js']) + '\n' + net + '\n' + r(pp, 'sound.js') + '\n' + r(pp, 'table.js') + '\n' + r(pp, 'ui.js')
     open(os.path.join(ROOT, 'polvere-e-piombo', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        'Bang!', 'Gioco di carte western a ruoli segreti, da 4 a 8 giocatori con le espansioni, ognuno dal proprio telefono.', '#1d140e',
-        'family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Rye', pp_css, pp_js, 'Polvere&amp;Piombo'))
+        'Bang!', 'Gioco di carte western a ruoli segreti, da 4 a 8 giocatori con le espansioni, ognuno dal proprio telefono.', '#0c1920',
+        'family=Rye&family=Zilla+Slab:wght@500;600;700', pp_css, pp_js, 'Polvere&amp;Piombo'))
 
 def build_pr():
     pr = 'src/presagio/'
@@ -60,8 +60,8 @@ def build_gm():
     gm = 'src/gattomina/'
     gm_js = "window.GAME_PREFIX = 'gattomina/v1/';\n" + net + '\n' + '\n'.join(r(gm, f) for f in ['engine.js', 'bot.js', 'cards.js', 'table.js', 'sound.js', 'ui.js'])
     open(os.path.join(ROOT, 'gattomina', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        'Exploding Kittens', 'Gioco di carte esplosivo con i gatti, da 2 a 5 giocatori, ognuno dal proprio telefono.', '#2a1446',
-        'family=Fredoka:wght@400;500;600;700&family=Luckiest+Guy', r(gm, 'style.css'), gm_js, 'Gattomina'))
+        'Exploding Kittens', 'Gioco di carte esplosivo con i gatti, da 2 a 5 giocatori, ognuno dal proprio telefono.', '#3a2050',
+        'family=Fredoka:wght@400;500;600;700', r(gm, 'style.css'), gm_js, 'Gattomina'))
 
 def build_ca():
     ca = 'src/campi-acciaio/'
@@ -81,8 +81,8 @@ def build_ct():
     ct = 'src/catan/'
     ct_js = "window.GAME_PREFIX = 'catan/v1/';\n" + '\n'.join(r(ct, f) for f in ['data.js', 'engine.js', 'bot.js', 'painter.js', 'art.js', 'board.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(ct, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     open(os.path.join(ROOT, 'catan', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        'Catan', 'Coloni su un’isola da scoprire: raccogli risorse, commercia, costruisci strade, colonie e città. Da 3 a 4 giocatori, ognuno dal proprio telefono.', '#1d1610',
-        'family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700;800;900', r(ct, 'style.css'), ct_js, 'Catan'))
+        'Catan', 'Coloni su un’isola da scoprire: raccogli risorse, commercia, costruisci strade, colonie e città. Da 3 a 4 giocatori, ognuno dal proprio telefono.', '#0a2b39',
+        'family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700;800;900', r(ct, 'style.css') + '\n' + r('src', 'shared', 'partita.css'), ct_js, 'Catan'))
 
 def build_mc():
     mc = 'src/machiavelli/'
@@ -104,8 +104,8 @@ def build_sk():
     sk_js = "window.GAME_PREFIX = 'skyjo/v1/';\n" + '\n'.join(r(sk, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(sk, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'skyjo'), exist_ok=True)
     open(os.path.join(ROOT, 'skyjo', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        'Skyjo', 'Il gioco di carte delle griglie: scambia, scopri, fai sparire le colonne uguali e chiudi la manche con meno punti di tutti. Da 2 a 8 giocatori, ognuno dal proprio telefono.', '#1c4ea8',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(sk, 'style.css'), sk_js, 'Skyjo'))
+        'Skyjo', 'Il gioco di carte delle griglie: scambia, scopri, fai sparire le colonne uguali e chiudi la manche con meno punti di tutti. Da 2 a 8 giocatori, ognuno dal proprio telefono.', '#12306e',
+        'family=Lexend:wght@700;800&family=Nunito:wght@400;600;700;800;900', r(sk, 'style.css') + r('src', 'shared', 'partita.css'), sk_js, 'Skyjo'))
 
 def build_f7():
     f7 = 'src/flip7/'
@@ -160,48 +160,48 @@ def build_nc():
     js = "window.GAME_PREFIX = 'nomicose/v1/';\n" + '\n'.join(r(d, f) for f in ['data.js', 'engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'nomicose'), exist_ok=True)
     open(os.path.join(ROOT, 'nomicose', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        "Nomi, cose, città", "Il gioco di carta e penna a squadre: esce una lettera e con i compagni riempite il foglio prima degli altri, ognuno dal proprio telefono, anche a distanza. Da 2 a 12 giocatori.", '#1b3f63',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Nomi cose città"))
+        "Nomi, cose, città", "Il gioco di carta e penna a squadre: esce una lettera e con i compagni riempite il foglio prima degli altri, ognuno dal proprio telefono, anche a distanza. Da 2 a 12 giocatori.", '#0e3a30',
+        'family=Nunito:wght@400;600;700;800;900&family=Patrick+Hand', r(d, 'style.css') + '\n' + r('src', 'shared', 'partita.css'), js, "Nomi cose città"))
 
 def build_dg():
     d = 'src/disegna/'
     js = "window.GAME_PREFIX = 'disegna/v1/';\n" + '\n'.join(r(d, f) for f in ['data.js', 'engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'disegna'), exist_ok=True)
     open(os.path.join(ROOT, 'disegna', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        "Disegna e indovina", "A squadre: uno disegna col dito sul telefono e i compagni indovinano la parola, mentre gli avversari guardano pronti a rubarla. Anche a distanza. Da 4 a 12 giocatori.", '#c2364a',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Disegna"))
+        "Disegna e indovina", "A squadre: uno disegna col dito sul telefono e i compagni indovinano la parola, mentre gli avversari guardano pronti a rubarla. Anche a distanza. Da 4 a 12 giocatori.", '#171c47',
+        'family=Grandstander:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css') + '\n' + r('src', 'shared', 'partita.css'), js, "Disegna"))
 
 def build_br():
     d = 'src/briscola/'
     js = "window.GAME_PREFIX = 'briscola/v1/';\n" + '\n'.join(r(d, f) for f in ['../carte/art.js', 'engine.js', 'bot.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'briscola'), exist_ok=True)
     open(os.path.join(ROOT, 'briscola', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        "Briscola", "La briscola con le carte italiane, uno contro uno o due contro due con i segni al compagno, ognuno dal proprio telefono anche a distanza.", '#1b5e36',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Briscola"))
+        "Briscola", "La briscola con le carte italiane, uno contro uno o due contro due con i segni al compagno, ognuno dal proprio telefono anche a distanza.", '#0a3a2c',
+        'family=Bitter:wght@700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css') + r('src', 'shared', 'partita.css') + r('src', 'carte', 'tavolo.css'), js, "Briscola"))
 
 def build_sc():
     d = 'src/scopa/'
     js = "window.GAME_PREFIX = 'scopa/v1/';\n" + '\n'.join(r(d, f) for f in ['../carte/art.js', 'engine.js', 'bot.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'scopa'), exist_ok=True)
     open(os.path.join(ROOT, 'scopa', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        "Scopa", "La scopa con le carte italiane, uno contro uno o due contro due, anche a Scopone scientifico, ognuno dal proprio telefono anche a distanza.", '#1b4f86',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Scopa"))
+        "Scopa", "La scopa con le carte italiane, uno contro uno o due contro due, anche a Scopone scientifico, ognuno dal proprio telefono anche a distanza.", '#0d3564',
+        'family=Bitter:wght@700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css') + r('src', 'shared', 'partita.css') + r('src', 'carte', 'tavolo.css'), js, "Scopa"))
 
 def build_bu():
     d = 'src/burraco/'
     js = "window.GAME_PREFIX = 'burraco/v1/';\n" + '\n'.join(r(d, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'burraco'), exist_ok=True)
     open(os.path.join(ROOT, 'burraco', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        "Burraco", "Il burraco a coppie con due mazzi e i jolly: scale, tris, pinelle, pozzetto e chiusura, uno contro uno o due contro due, ognuno dal proprio telefono anche a distanza.", '#6a1f2a',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Burraco"))
+        "Burraco", "Il burraco a coppie con due mazzi e i jolly: scale, tris, pinelle, pozzetto e chiusura, uno contro uno o due contro due, ognuno dal proprio telefono anche a distanza.", '#083a44',
+        'family=Bricolage+Grotesque:wght@700;800&family=Nunito:wght@400;600;700;800;900', r('src', 'shared', 'partita.css') + r(d, 'style.css'), js, "Burraco"))
 
 def build_st():
     d = 'src/sintonia/'
     js = "window.GAME_PREFIX = 'sintonia/v1/';\n" + '\n'.join(r(d, f) for f in ['data.js', 'engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'sintonia'), exist_ok=True)
     open(os.path.join(ROOT, 'sintonia', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        "Sintonia", "Esce un tema e ognuno scrive di nascosto la prima cosa che gli viene in mente: la squadra fa punti quando i compagni scrivono la stessa parola. Da 3 a 12 giocatori, anche a distanza.", '#5a2fa0',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Sintonia"))
+        "Sintonia", "Esce un tema e ognuno scrive di nascosto la prima cosa che gli viene in mente: la squadra fa punti quando i compagni scrivono la stessa parola. Da 3 a 12 giocatori, anche a distanza.", '#6b1245',
+        'family=Outfit:wght@400;500;600;700;800', r(d, 'style.css') + '\n' + r('src', 'shared', 'partita.css'), js, "Sintonia"))
 
 def build_fn():
     d = 'src/fune/'
@@ -248,8 +248,8 @@ def build_ts():
     js = "window.GAME_PREFIX = 'tressette/v1/';\n" + '\n'.join(r(d, f) for f in ['../carte/art.js', 'engine.js', 'bot.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'tressette'), exist_ok=True)
     open(os.path.join(ROOT, 'tressette', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        "Tressette", "Il tressette con le carte italiane, a vincere in coppia con busso, striscio e volo o a perdere fino a 6 giocatori, ognuno dal proprio telefono anche a distanza.", '#1f4d3a',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Tressette"))
+        "Tressette", "Il tressette con le carte italiane, a vincere in coppia con busso, striscio e volo o a perdere fino a 6 giocatori, ognuno dal proprio telefono anche a distanza.", '#4a1024',
+        'family=Bitter:wght@700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css') + r('src', 'shared', 'partita.css') + r('src', 'carte', 'tavolo.css'), js, "Tressette"))
 
 def build_dr():
     d = 'src/rischio/'
@@ -280,8 +280,8 @@ def build_es():
     js = "window.GAME_PREFIX = 'emoji/v1/';\n" + '\n'.join(r(d, f) for f in ['data.js', 'engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(d, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'emoji'), exist_ok=True)
     open(os.path.join(ROOT, 'emoji', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        "Emoji in scena", "A squadre: a turno uno fa il regista e racconta un film, un modo di dire o un personaggio usando solo emoji; i compagni indovinano, se no gli avversari rubano. Da 4 a 12 giocatori, anche a distanza.", '#4a1040',
-        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(d, 'style.css'), js, "Emoji in scena"))
+        "Emoji in scena", "A squadre: a turno uno fa il regista e racconta un film, un modo di dire o un personaggio usando solo emoji; i compagni indovinano, se no gli avversari rubano. Da 4 a 12 giocatori, anche a distanza.", '#4d0a1e',
+        'family=Rubik:wght@400;500;600;700;800;900', r(d, 'style.css') + '\n' + r('src', 'shared', 'partita.css'), js, "Emoji in scena"))
 
 def build_cs():
     d = 'src/castelli/'
