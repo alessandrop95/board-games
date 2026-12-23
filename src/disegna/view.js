@@ -81,7 +81,7 @@ var Game = (function () {
     // la torcia: chi guarda vede solo un cerchio di luce attorno alla penna
     if (g && E.on(g, 'torch') && !drawing(g, me) && (g.phase === 'draw' || g.phase === 'steal')) {
       var l = S.filter(function (s) { return s && s.length >= 4; }).pop(), x = l ? l[l.length - 2] * sx : W / 2, y = l ? l[l.length - 1] * sy : H / 2;
-      ctx.fillStyle = '#0b0d14'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(x + W * .19, y); ctx.arc(x, y, W * .19, 0, 7, true); ctx.fill('evenodd');
+      ctx.fillStyle = '#0b0d14'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(x + W * .19, y); ctx.arc(x, y, W * .19, 0, 2 * Math.PI); ctx.fill('evenodd');
     }
   }
   // inchiostro che svanisce: ogni tratto dura qualche secondo da quando è finito (l'età si conta su ogni telefono)
