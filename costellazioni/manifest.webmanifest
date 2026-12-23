@@ -1,0 +1,39 @@
+{
+ "id": "./",
+ "name": "Costellazioni",
+ "short_name": "Costellazioni",
+ "description": "Venticinque parole in cielo e un solo indizio per collegarne più di una: a squadre, con l’Astronomo che conosce la mappa, oppure tutti insieme anche in 2. Da 2 a 12 giocatori.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0a0c2c",
+ "theme_color": "#0a0c2c",
+ "lang": "it",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

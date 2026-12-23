@@ -325,6 +325,51 @@ Da 2 a 6 giocatori, a round simultanei: regata a vela su una mappa a esagoni. St
 - Al traverso 3 passi, in poppa 2, di bolina 1, controvento fermi; il vento può girare dopo ogni round. Carte Raffica, Spinnaker e Virata.
 - Si girano la boa 1 e la boa 2 e si torna alla linea: la regata finisce alla fine del round in cui qualcuno arriva.
 
+## Tombola
+
+Da 2 a 20 giocatori: la tombola delle feste con le cartelle sul telefono.
+
+**Gioca:** https://alessandrop95.github.io/board-games/tombola/
+
+- Tre modi di estrarre: il computer (quando chi ospita tocca il pulsante, o da solo ogni tot secondi), una persona che tiene il tabellone, oppure i numeri veri estratti sul tavolo e segnati da chi ospita.
+- Premi da ambo a tombola, con monete finte e montepremi oppure solo con l’elenco di chi ha vinto. La smorfia accompagna ogni numero.
+
+## Senza eco
+
+Da 3 a 10 giocatori: indizi scritti di nascosto per far indovinare una parola.
+
+**Gioca:** https://alessandrop95.github.io/board-games/eco/
+
+- Gli indizi uguali, o della stessa famiglia, si annullano a vicenda prima che chi indovina li veda.
+- Tutti insieme per il punteggio più alto, oppure in gara.
+
+## Costellazioni
+
+Da 2 a 12 giocatori: 25 parole e un indizio con un numero per collegarne più di una.
+
+**Gioca:** https://alessandrop95.github.io/board-games/costellazioni/
+
+- A squadre: l’Astronomo conosce la mappa e dà l’indizio, gli altri scelgono le stelle. Il buco nero fa perdere subito.
+- Tutti insieme, anche in 2: un numero limitato di indizi per accendere tutte le stelle.
+
+## Sussurri
+
+Da 2 a 10 giocatori: domande segrete al fantasma della propria squadra per scoprire un oggetto.
+
+**Gioca:** https://alessandrop95.github.io/board-games/sussurri/
+
+- Il fantasma risponde con una parola, una lettera alla volta, e la vedono tutti: la squadra lo ferma appena ha capito.
+- Due squadre (vince chi scopre prima 1, 2 o 3 oggetti) oppure una squadra sola con il fiato contato.
+
+## Giradischi
+
+Da 2 a 10 giocatori: canzoni italiane e internazionali da mettere in ordine di anno.
+
+**Gioca:** https://alessandrop95.github.io/board-games/giradischi/
+
+- DJ a turno: solo il DJ vede titolo e artista e apre la canzone su Spotify, YouTube o Apple Music dal suo telefono. Senza audio: titolo e artista si leggono.
+- Il gioco contiene solo titolo, artista e anno: niente musica, testi o copertine. Con un gettone si sfida chi gioca o si cambia canzone.
+
 ## Musica e suoni
 
 - Ogni gioco ha la sua musica di sottofondo e i suoi effetti (spari e cavalli nel western, cristalli e arpe in Presagio, miagolii ed esplosioni in Gattomina).

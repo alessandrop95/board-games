@@ -151,6 +151,7 @@ o = admin("select _game_ok('tressette')"); t('Tressette è tra i giochi riconosc
 o = admin("select _game_ok('vocabolario'), _game_ok('emoji'), _game_ok('rischio'), _game_ok('asta')"); t('Vocabolario bugiardo, Emoji in scena, Dadi e rischio e Asta lampo sono tra i giochi riconosciuti', o == 't|t|t|t', o)
 o = admin("select _game_ok('castelli')"); t('Castelli di sabbia è tra i giochi riconosciuti', o == 't', o)
 o = admin("select " + ', '.join("_game_ok('%s')" % x for x in ('porto', 'alveare', 'carovane', 'villaggio', 'rotte'))); t('Il Porto, Alveare, Carovane, Villaggio e Rotte di vento sono tra i giochi riconosciuti', o == '|'.join(['t'] * 5), o)
+o = admin("select " + ', '.join("_game_ok('%s')" % x for x in ('tombola', 'eco', 'costellazioni', 'sussurri', 'giradischi'))); t('Tombola, Senza eco, Costellazioni, Sussurri e Giradischi sono tra i giochi riconosciuti', o == '|'.join(['t'] * 5), o)
 
 # ---------- codice di recupero ----------
 import re

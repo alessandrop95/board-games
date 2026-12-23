@@ -6,6 +6,9 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-23-giochi-di-gruppo', d: '2026-12-23', t: 'Cinque giochi nuovi per le feste',
+      x: 'Per le serate in tanti arrivano <b>Tombola</b> (i numeri li estrae il computer, uno di voi con il tabellone, oppure il vostro sacchetto vero: sul telefono restano le cartelle), <b>Senza eco</b> (scrivi un indizio, ma se un altro ha scritto lo stesso spariscono tutti e due), <b>Costellazioni</b> (un indizio solo per collegare più parole, a squadre o tutti insieme), <b>Sussurri</b> (il fantasma della tua squadra risponde una lettera alla volta, e leggono anche gli altri) e <b>Giradischi</b> (metti le canzoni nell’anno giusto, con un DJ a turno o senza audio).',
+      g: [['tombola', 'Tombola'], ['eco', 'Senza eco'], ['costellazioni', 'Costellazioni'], ['sussurri', 'Sussurri'], ['giradischi', 'Giradischi']] },
     { id: '2026-12-23-disegna-emoji', d: '2026-12-23', t: 'Disegna e indovina ed Emoji in scena: più parole, più modi di giocare',
       x: '<b>Disegna e indovina</b>: oltre 3.200 parole, anche <b>diaboliche</b> da 3 punti e divise per <b>tema</b>; la modalità nuova <b>L’impostore</b> (uno di voi non sa la parola!), 6 regole a sorpresa in più e, alla fine, premi e galleria dei disegni da votare. <b>Emoji in scena</b>: oltre 1.500 titoli, con «Fiaba e libro» e «Gioco e sport», e tre modalità nuove: <b>Tutti contro tutti</b>, <b>Raffica</b> e <b>Concorso</b>, più 8 regole a sorpresa. In tutti e due arrivano le <b>lettere in aiuto</b> e il <b>gran finale</b> che vale doppio.',
       g: [['disegna', 'Disegna e indovina'], ['emoji', 'Emoji in scena']] },
