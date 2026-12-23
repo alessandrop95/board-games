@@ -23,7 +23,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>Emoji in scena</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : (gara(g) ? 'Titolo ' : 'Turno ') + (g.turn + 1) + ' di ' + g.order.length) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Emoji<span class="hide-s"> in scena</span></b><span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : (gara(g) ? 'Titolo ' : 'Turno ') + (g.turn + 1) + ' di ' + g.order.length) + ' · ' + esc(App.code)) + '</span>');
     setHTML('gv-teams', teams(g, me));
     setHTML('gv-mid', stage(g, me));
     controls(g, me);

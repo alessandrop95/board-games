@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Giradischi">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="1e24cbb77c9a" data-game="giradischi">
+<meta name="pp-build" content="86444a05fa22" data-game="giradischi">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -2008,7 +2008,7 @@ var Calm = (function () {
   var css = document.createElement('style'); css.id = 'eco-css';
   css.textContent = 'html.eco *,html.eco *::before,html.eco *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important;text-shadow:none!important}' +
     'html.eco :is(svg,img,button,span,div,i,g){filter:none!important}html.eco body{background-attachment:scroll!important}' +
-    'html.eco :is(.confetti,.burst){display:none!important}html.eco :is(.top,.tabs,.topbar,.gv-top){background-color:var(--bg,#101217)!important}' +
+    'html.eco :is(.confetti,.burst){display:none!important}html.eco :is(.top:not(.seat),.tabs,.topbar,.gv-top){background-color:var(--bg,#101217)!important}' +
     // telefoni: uno sfondo «fisso» si ridisegna tutto a ogni scorrimento
     '@media(hover:none){body{background-attachment:scroll!important}}';
   document.head.appendChild(css);

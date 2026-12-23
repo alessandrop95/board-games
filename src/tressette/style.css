@@ -3,7 +3,7 @@
   --bg: #12301e; --deep: #0b2014; --panel: rgba(14, 50, 30, .86); --panel-2: rgba(30, 90, 54, .72);
   --ink: #f4f8ff; --muted: #c5d4ef; --dim: #8ea6cf; --gold: #ffd75e; --gold-2: #f0a91c; --coral: #ff7a59; --good: #8ff0a4; --bad: #ff8f80;
   --line: rgba(255, 215, 94, .38); --line-2: rgba(255, 255, 255, .16);
-  --f-disp: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --f-disp: "Bitter", Georgia, system-ui, sans-serif;
   --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: dark;
@@ -337,3 +337,15 @@ select.field { color: #13284f; }
 .rr-row { grid-template-columns: minmax(0, 1fr) auto; }
 .rr-n { display: grid; gap: 2px; min-width: 0; } .rr-n b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rr-w small { display: block; }
+
+/* ===== Veste nuova: vino e ottone ===== */
+:root { --bg: #741f36; --deep: #4a1024; --panel: rgba(88,20,42,.94); --panel-2: rgba(122,36,60,.94); --ink: #fff; --muted: rgba(255, 255, 255, .78); --dim: rgba(255, 255, 255, .62); --gold: #ffc27a; --line: rgba(255, 255, 255, .2);
+  --felt1: #a5314a; --felt2: #741f36; --felt3: #4a1024; --filo: rgba(255, 255, 255, .9); --targa: rgba(48,8,22,.6); --foglio: #5c162b; --bar: transparent;
+  --ricamo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='%23fff'%3E%3Cpath d='M100 14l13 46-13 26-13-26z' transform='rotate(0 100 100)'/%3E%3Cpath d='M100 14l13 46-13 26-13-26z' transform='rotate(45 100 100)'/%3E%3Cpath d='M100 14l13 46-13 26-13-26z' transform='rotate(90 100 100)'/%3E%3Cpath d='M100 14l13 46-13 26-13-26z' transform='rotate(135 100 100)'/%3E%3Cpath d='M100 14l13 46-13 26-13-26z' transform='rotate(180 100 100)'/%3E%3Cpath d='M100 14l13 46-13 26-13-26z' transform='rotate(225 100 100)'/%3E%3Cpath d='M100 14l13 46-13 26-13-26z' transform='rotate(270 100 100)'/%3E%3Cpath d='M100 14l13 46-13 26-13-26z' transform='rotate(315 100 100)'/%3E%3Cpath d='M100 44l7 24-7 14-7-14z' transform='rotate(22.5 100 100)'/%3E%3Cpath d='M100 44l7 24-7 14-7-14z' transform='rotate(67.5 100 100)'/%3E%3Cpath d='M100 44l7 24-7 14-7-14z' transform='rotate(112.5 100 100)'/%3E%3Cpath d='M100 44l7 24-7 14-7-14z' transform='rotate(157.5 100 100)'/%3E%3Cpath d='M100 44l7 24-7 14-7-14z' transform='rotate(202.5 100 100)'/%3E%3Cpath d='M100 44l7 24-7 14-7-14z' transform='rotate(247.5 100 100)'/%3E%3Cpath d='M100 44l7 24-7 14-7-14z' transform='rotate(292.5 100 100)'/%3E%3Cpath d='M100 44l7 24-7 14-7-14z' transform='rotate(337.5 100 100)'/%3E%3Ccircle cx='100' cy='100' r='96' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='100' cy='100' r='9'/%3E%3C/svg%3E"); }
+body { background: linear-gradient(180deg,#4a1024,#741f36 60%,#a5314a) fixed, #741f36; }
+.topbar { background: #4a1024; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero { background: linear-gradient(155deg,#2a7d6c 0%,#17594f 50%,#0b3833 100%); }
+.hero h1 { color: #fff; text-shadow: none; font-size: clamp(50px, 14vw, 96px); } .hero .kicker { color: #ffe6c4; } .hero .tag { color: #fff; }
+.gv .oh i { background: #fff; color: #4a1024; box-shadow: none; }
+.gv .felt::after { height: calc(100% - 300px); }
+.handrow .hcard .skc-svg { display: block; }

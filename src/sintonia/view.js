@@ -19,7 +19,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>Sintonia</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Tema ' + g.round + ' di ' + g.opts.rounds) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Sintonia</b><span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Tema ' + g.round + ' di ' + g.opts.rounds) + ' · ' + esc(App.code)) + '</span>');
     setHTML('gv-teams', teams(g, me));
     setHTML('gv-mid', '<div class="theme">' + esc(D.LIST[g.theme].q) + '</div>' + ruleBox(g, me) + '<div class="tm"><span class="tmv" id="tmv"></span><span class="tbar2"><i id="tbar"></i></span></div>');
     if (g.phase === 'write') write(g, me); else setHTML('gv-main', show(g, me));

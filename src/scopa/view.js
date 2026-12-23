@@ -22,7 +22,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>' + CFG.title + '</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Mano ' + g.hand) + ' · ' + g.totals[0] + ' a ' + g.totals[1] + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
+    setHTML('gv-info', '<b>' + CFG.title + '</b><span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Mano ' + g.hand) + ' · ' + g.totals[0] + ' a ' + g.totals[1] + ' · ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
     setHTML('table', table(g, me));
     setHTML('gv-prompt', prompt(g, me));
     setHTML('gv-me', hand(g, me));

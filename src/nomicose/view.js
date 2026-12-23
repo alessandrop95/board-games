@@ -21,7 +21,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>Nomi, cose, città</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Manche ' + g.round + ' di ' + g.opts.rounds) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Nomi, cose, città</b><span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Manche ' + g.round + ' di ' + g.opts.rounds) + ' · ' + esc(App.code)) + '</span>');
     setHTML('gv-teams', teams(g, me));
     setHTML('gv-mid', mid(g, me));
     if (g.phase === 'write') write(g, me); else setHTML('gv-main', review(g, me));

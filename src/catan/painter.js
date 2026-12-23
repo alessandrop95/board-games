@@ -168,7 +168,7 @@ var CTPainter = (function () {
     var R = rng(hex.map(function (h) { return h.t.length + (h.n || 0); }).join('').length * 7919 + 20261028);
     // mare
     var sea = c.createRadialGradient(D.CX, D.CY, 60, D.CX, D.CY, Math.max(W, H) * .72);
-    sea.addColorStop(0, '#3d93b4'); sea.addColorStop(.6, '#246f95'); sea.addColorStop(1, '#123f5c');
+    sea.addColorStop(0, '#48cfc7'); sea.addColorStop(.6, '#1fa0b0'); sea.addColorStop(1, '#12708c');
     c.fillStyle = sea; c.fillRect(0, 0, W, H);
     for (var i = 0; i < 40; i++) { var x = R() * W, y = R() * H, r = 30 + R() * 90, gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(5,30,50,.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); }
     c.strokeStyle = 'rgba(210,240,250,.22)'; c.lineWidth = 1.1; c.lineCap = 'round';

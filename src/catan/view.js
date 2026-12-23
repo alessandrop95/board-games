@@ -41,7 +41,7 @@ var Game = (function () {
   }
   function info(g) {
     var t = g.phase === 'over' ? 'Partita finita' : g.stage === 'setup' ? 'Fondazione' : 'Giro ' + g.round;
-    return '<b>Catan</b> <span class="muted">· ' + connInfo(t + ' · ' + g.opts.vp + ' punti · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>';
+    return '<b>Catan</b><span class="muted">' + connInfo(t + ' · ' + g.opts.vp + ' punti · ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>';
   }
 
   /* ---------- posti da scegliere sull'isola ---------- */
