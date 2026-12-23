@@ -71,7 +71,8 @@ with sync_playwright() as p:
     t('Bea perde un barile', js(B, 'G().players[myIdx()].bar') == 2 and 'Bordata' in js(A, "G().log.slice(-3).map(function(l){return l.t}).join(' ')"))
 
     # risposta fuori turno: Bea ha una Virata
-    host(A, "g.shots=0;give(%d,'bordata',1);give(%d,'virata',0)" % (a, b))
+    # (rimasta senza carte Bea è «alla deriva» e ne ha pescata una a caso: si toglie, potrebbe essere un'altra difesa)
+    host(A, "g.shots=0;clear(%d);give(%d,'bordata',1);give(%d,'virata',0)" % (b, a, b))
     A.wait_for_function('G().players[myIdx()].hand.length === 1', timeout=10000); idle(A)
     click(A, '.hand .hc'); A.wait_for_selector('.sh-card .tgtb', timeout=5000); click(A, '.sh-card .tgtb[data-p="%d"]' % b)
     B.wait_for_selector('.sh-resp [data-act=resp]', timeout=10000)
