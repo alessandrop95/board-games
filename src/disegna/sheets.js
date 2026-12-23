@@ -51,11 +51,25 @@ function overBody(g, me) {
   var W = g.winners, order = g.final.order, place = g.final.place, mt = me >= 0 ? g.players[me].team : -1, iw = W.indexOf(mt) >= 0;
   var podium = order.slice(0, 3).map(function (t, k) { var T = g.teams[t]; return '<div class="pod p' + (k + 1) + '" style="--pc:' + tcol(g, t) + '"><span class="pv big">' + esc(T.name.charAt(0)) + '</span><b>' + esc(T.name) + '</b><span class="pod-s">' + T.total + '</span><span class="pod-b">' + place[t] + '</span></div>'; }).join('');
   var solo = !!g.teams[0].pc, title = iw ? (solo ? 'Hai vinto!' : 'Avete vinto!') : W.length > 1 ? 'Pari tra ' + W.map(function (t) { return esc(g.teams[t].name); }).join(' e ') : (solo ? 'Vince ' : 'Vincono i ') + esc(g.teams[W[0]].name);
-  var hits = g.log.filter(function (l) { return l.k === 'hit' || l.k === 'steal'; }).length;
+  var hits = g.log.filter(function (l) { return g.opts.mode === 'fake' ? / è stato scoperto/.test(l.t) : l.k === 'hit' || l.k === 'steal'; }).length;
   if (g.chain) return '<div class="over"><span class="over-pen">' + ART.pencil() + '</span><h2>' + title + '</h2><p class="lead">' + g.chain.list.length + ' catene, ' + g.chain.list.reduce(function (n, c) { return n + c.it.filter(function (x) { return x.ok && x.w; }).length; }, 0) + ' parole arrivate giuste.</p>' + chainsHTML(g) + Score.endHTML(App.doc) + (App.doc.host === Net.uid ? '<button class="btn block" data-act="rematch">Nuova partita con lo stesso tavolo</button>' : '<p class="lead">L’host può avviare una nuova partita.</p>') + closeBtn('Guarda il tavolo') + '</div>';
-  return '<div class="over"><span class="over-pen">' + ART.pencil() + '</span><h2>' + title + '</h2><p class="lead">' + g.order.length + ' disegni, ' + hits + ' indovinati.</p>' +
-    '<div class="podium">' + podium + '</div>' +
+  return '<div class="over"><span class="over-pen">' + ART.pencil() + '</span><h2>' + title + '</h2><p class="lead">' + g.order.length + (g.opts.mode === 'fake' ? ' parole, ' : ' disegni, ') + hits + (g.opts.mode === 'fake' ? (hits === 1 ? ' impostore scoperto' : ' impostori scoperti') : ' indovinati') + '.</p>' +
+    '<div class="podium">' + podium + '</div>' + awardsHTML(g) + albumHTML(g, me) +
     Score.endHTML(App.doc) + (App.doc.host === Net.uid ? '<button class="btn block" data-act="rematch">Nuova partita con lo stesso tavolo</button>' : '<p class="lead">L’host può avviare una nuova partita.</p>') + closeBtn('Guarda il tavolo') + '</div>';
+}
+function awardsHTML(g) {
+  var A = E.awards(g); if (!A.length) return '';
+  return '<h3 class="ovh">I premi della partita</h3><div class="awards">' + A.map(function (a) { return '<div class="aw"><span class="aw-i">' + a.ic + '</span><span><small>' + esc(a.t) + '</small><b>' + (a.w.length ? a.w.map(function (p) { return pname(g, p); }).join(' e ') : 'Tutti insieme') + '</b><small>' + esc(a.sub) + '</small></span></div>'; }).join('') + '</div>';
+}
+// la galleria: ogni giocatore dà un cuore al disegno che gli è piaciuto di più
+function albumHTML(g, me) {
+  if (!g.album || !g.album.length) return '';
+  var c = {}; Object.keys(g.likes || {}).forEach(function (p) { c[g.likes[p]] = (c[g.likes[p]] || 0) + 1; });
+  return '<h3 class="ovh">La galleria</h3>' + (me >= 0 ? '<p class="lead">Dai un cuore al disegno più bello (non al tuo).</p>' : '') + '<div class="album">' + g.album.map(function (a, i) {
+    var mine = a.p === me && me >= 0, on = me >= 0 && g.likes[me] === i;
+    return '<div class="alb' + (on ? ' on' : '') + '">' + ART.mini(E.unpack(a.s)) + '<span class="alb-t"><b>' + esc(a.w) + '</b><small>' + (a.p == null ? 'tutti insieme' : 'di ' + esc(g.players[a.p].nick)) + (a.p != null && !a.ok ? ' · non capito' : '') + '</small></span>' +
+      '<button class="chip like" data-act="like" data-i="' + i + '"' + (me < 0 || mine ? ' disabled' : '') + ' aria-label="Vota questo disegno" aria-pressed="' + on + '">' + (on ? '❤️' : '🤍') + ' ' + (c[i] || 0) + '</button></div>';
+  }).join('') + '</div>';
 }
 // tutte le catene del telefono senza fili, dalla parola di partenza all'ultima scritta
 function chainsHTML(g) {
@@ -134,6 +148,8 @@ document.addEventListener('click', function (ev) {
     case 'hintgo': { var cl = Array.prototype.map.call(document.querySelectorAll('.clue'), function (x) { return x.value.trim(); }).filter(Boolean); act({ a: 'hint', i: App.hintI || 0, c: cl }); break; }
     case 'consegna': Game.submitChain(); break;
     case 'skip': act({ a: 'skip' }); break;
+    case 'vote': Sound.play('guess'); quiet({ a: 'vote', p: +el.getAttribute('data-p') }); break;
+    case 'like': Sound.play('guess'); quiet({ a: 'like', i: +el.getAttribute('data-i') }); break;
     case 'pen': App.pen.c = el.getAttribute('data-c'); Game.render(); break;
     case 'size': App.pen.w = +el.getAttribute('data-w'); if (App.pen.c === '#fffdf6') App.pen.c = '#1d2333'; Game.render(); break;
     case 'undo': Game.undo(); break;
@@ -147,6 +163,9 @@ document.addEventListener('change', function (ev) {
   if (id === 'opt-time') send({ t: 'opt', time: +ev.target.value });
   if (id === 'opt-teams') send({ t: 'opt', teams: +ev.target.value });
   if (id === 'opt-mode') send({ t: 'opt', mode: ev.target.value });
+  if (id === 'opt-theme') send({ t: 'opt', theme: ev.target.value });
+  if (id === 'opt-aid') send({ t: 'opt', aid: ev.target.value === '1' });
+  if (id === 'opt-finale') send({ t: 'opt', finale: ev.target.value === '1' });
   if (id === 'opt-extra') send({ t: 'opt', extra: ev.target.value === '1' });
   if (ev.target.getAttribute && ev.target.getAttribute('data-rule')) send({ t: 'opt', rule: ev.target.getAttribute('data-rule'), on: ev.target.checked });
 });

@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Emoji in scena">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="ac3ab0cea9ef" data-game="emoji">
+<meta name="pp-build" content="d7051384b48d" data-game="emoji">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -356,6 +356,30 @@ body { background: radial-gradient(120% 70% at 50% 0%, #a8304e 0%, #4a1040 48%, 
 .tt { display: block; color: var(--bad); font-size: 13px; margin: 2px 0 0; }
 @media (min-width: 760px) { .gv-ctl, .gv-main, .gv-mid { max-width: 680px; width: calc(100% - 16px); margin-inline: auto; } }
 
+/* titoli diabolici, regole a sorpresa, lettere in aiuto, raffica, concorso e premi */
+.lv.devil { background: #6a35c9; } .choice .lv { align-self: center; } .choice.devil { border-color: #9a6bff; background: rgba(122, 76, 224, .22); grid-column: 1 / -1; }
+.rnote { font-size: 13.5px; text-align: center; color: #ffd7a0; } .rnote.fin { color: var(--gold); }
+.team.one { min-width: 92px; } .team.one .tm-h b { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptab:disabled { opacity: .25; cursor: not-allowed; } .padname .cnt { float: right; }
+#aid:empty { display: none; }
+.mask { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+.mw { display: inline-flex; gap: 3px; align-items: flex-end; height: 20px; } .mw i { width: 9px; height: 3px; border-radius: 2px; background: var(--gold); } .mw b { font: 800 17px/18px var(--f-disp); color: var(--gold); }
+.run { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; font-size: 13.5px; } .run span { padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .08); } .run .ok { background: rgba(47, 154, 88, .4); } .run > b { width: 100%; text-align: center; color: var(--gold); }
+.run.all { font-size: 15px; }
+.entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px; width: 100%; }
+.entry { appearance: none; display: grid; gap: 2px; justify-items: center; padding: 8px; border-radius: 14px; border: 2px solid var(--line-2); background: rgba(255, 255, 255, .08); color: var(--ink); font: inherit; cursor: pointer; animation: up .3s var(--ease) both; }
+.entry.on { border-color: var(--gold); background: rgba(255, 210, 63, .2); } .entry:disabled { cursor: default; opacity: .65; } .entry.res { cursor: default; }
+.en-c { font-size: 29px; line-height: 1.25; } .entry small { font-size: 13.5px; color: var(--muted); }
+.ovh { margin: 10px 0 0; font: 800 18px var(--f-disp); }
+.awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; }
+.aw { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+.aw-i { font-size: 28px; } .aw > span:last-child { display: grid; min-width: 0; } .aw small { font-size: 12.5px; color: var(--muted); }
+.over .turns { width: 100%; } .like { grid-column: 1 / -1; justify-self: end; min-height: 36px; } .like:disabled { opacity: .55; cursor: default; }
+.rules-pick { display: grid; gap: 6px; }
+.rpick { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); cursor: pointer; }
+.rpick input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--gold); }
+.rpick span { display: grid; gap: 1px; } .rpick small { font-size: 13.5px; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -364,7 +388,7 @@ body { background: radial-gradient(120% 70% at 50% 0%, #a8304e 0%, #4a1040 48%, 
 <script>
 window.GAME_PREFIX = 'emoji/v1/';
 /* ===== Emoji in scena: cosa far indovinare, con l'indizio già pronto per i giocatori automatici =====
-   Ogni voce: [risposta, categoria, livello (1 facile, 2 difficile), indizio di emoji separate da spazi, altre risposte giuste].
+   Ogni voce: [risposta, categoria, livello (1 facile, 2 difficile, 3 diabolico), indizio di emoji separate da spazi, altre risposte giuste].
    La tastiera delle emoji per le persone è divisa in gruppi (PAD). */
 var ESData = (function () {
   var ITEMS = [
@@ -848,36 +872,1095 @@ var ESData = (function () {
     ['Mal di mare', 'Cosa', 1, '🚢 🌊 🤢', []],
     ['Incubo', 'Cosa', 1, '😴 💭 👻 😱', []],
     ['Cena romantica', 'Cosa', 1, '🕯️ 🍷 💑 🍝', []],
-    ['Blackout', 'Cosa', 2, '💡 ❌ 🌑 🕯️', ['black out']]
+    ['Blackout', 'Cosa', 2, '💡 ❌ 🌑 🕯️', ['black out']],
+    // film (altri)
+    ['Spirited Away', 'Film', 3, '👧 🐉 🛁 👻', ['la città incantata']],
+    ['Balto', 'Film', 1, '🐺 ❄️ 🛷 💉', []],
+    ['Spirit Cavallo selvaggio', 'Film', 2, '🐎 🌬️ 🏜️', ['spirit']],
+    ['Il principe d’Egitto', 'Film', 2, '🤴 🇪🇬 🌊 🔥', ['principe d’egitto']],
+    ['Robin Hood principe dei ladri', 'Film', 3, '🏹 🤴 💰 🌳', []],
+    ['Lego Movie', 'Film', 2, '🧱 🧱 🎬 👷', ['the lego movie']],
+    ['Trolls', 'Film', 1, '🌈 🎤 💇 🎶', []],
+    ['Minions', 'Film', 1, '🟡 👓 🍌 👖', ['i minions']],
+    ['Ice Age', 'Film', 3, '🧊 📅 🐿️ 🌰', []],
+    ['Babe maialino coraggioso', 'Film', 2, '🐷 💪 🐑 🏆', ['babe']],
+    ['Beethoven', 'Film', 1, '🐶 🎹 🏠', []],
+    ['Stuart Little', 'Film', 2, '🐭 👕 🚗 🏠', []],
+    ['Paddington', 'Film', 2, '🐻 🎩 🧳 🇬🇧', []],
+    ['Barbie', 'Film', 1, '👱 👗 👠 💗', []],
+    ['Oppenheimer', 'Film', 2, '👨‍🔬 ⚛️ 💣 🎩', []],
+    ['Dune', 'Film', 2, '🏜️ 🪱 👁️ 🔵', []],
+    ['Alien', 'Film', 1, '👽 🚀 🥚 😱', []],
+    ['Predator', 'Film', 2, '👽 🌴 🔫 🩸', []],
+    ['Terminator', 'Film', 1, '🤖 🕶️ 🔫 🏍️', []],
+    ['Robocop', 'Film', 1, '🤖 👮 🔫', []],
+    ['Blade Runner', 'Film', 3, '🔪 🏃 🤖 🌧️', []],
+    ['Il quinto elemento', 'Film', 3, '5️⃣ 🧪 👽 🚕', ['quinto elemento']],
+    ['Armageddon', 'Film', 2, '☄️ 🌍 🚀 💥', []],
+    ['Apollo 13', 'Film', 2, '🚀 1️⃣ 3️⃣ 🌕 🆘', []],
+    ['Gravity', 'Film', 2, '👩‍🚀 🌍 😱 🛰️', []],
+    ['The Martian', 'Film', 2, '👨‍🚀 🔴 🥔 🌱', ['sopravvissuto']],
+    ['Forrest Gump', 'Film', 2, '🏃 🪑 🍫 🪶', []],
+    ['Cast Away', 'Film', 2, '🏝️ 🏐 ✈️ 🧔', []],
+    ['Il miglio verde', 'Film', 2, '🟢 🛣️ ⛓️ 🐭', ['miglio verde']],
+    ['Rain Man', 'Film', 3, '🌧️ 👨 🔢 🃏', []],
+    ['Kill Bill', 'Film', 2, '👩 ⚔️ 🟡 🩸', []],
+    ['Pulp Fiction', 'Film', 3, '🍊 📖 🔫 💃 🕺', []],
+    ['Le iene', 'Film', 2, '🐕 🕶️ 👔 🔫', ['iene']],
+    ['Bastardi senza gloria', 'Film', 3, '😡 🚫 🏆 🪖', []],
+    ['Il buono il brutto il cattivo', 'Film', 2, '😇 👹 😈 🤠', ['buono brutto cattivo']],
+    ['Per un pugno di dollari', 'Film', 2, '👊 💵 🤠 🔫', []],
+    ['C’era una volta il West', 'Film', 3, '📖 🤠 🚂 🏜️', ['c’era una volta il west']],
+    ['Lo chiamavano Trinità', 'Film', 2, '🤠 3️⃣ 🐴 🍳', ['trinità']],
+    ['Altrimenti ci arrabbiamo', 'Film', 2, '😡 🚗 🎈 👊', []],
+    ['Amici miei', 'Film', 2, '👬 👬 🤣 🚂', []],
+    ['La dolce vita', 'Film', 3, '🍬 ⛲ 👱 🛵', ['dolce vita']],
+    ['Ladri di biciclette', 'Film', 1, '🥷 🚲 😢', []],
+    ['Il sorpasso', 'Film', 2, '🚗 💨 🚙 ☀️', ['sorpasso']],
+    ['Il ciclone', 'Film', 2, '🌪️ 💃 🌻', ['ciclone']],
+    ['Tre uomini e una gamba', 'Film', 1, '3️⃣ 👨 🦵 🚗', []],
+    ['Così è la vita', 'Film', 3, '👮 🚗 🤷 ❤️', []],
+    ['Chiedimi se sono felice', 'Film', 2, '❓ 😊 🎭 🚴', []],
+    ['La leggenda del pianista sull’oceano', 'Film', 3, '🎹 👨 🚢 🌊', []],
+    ['Perfetti sconosciuti', 'Film', 2, '📱 🍽️ 🌑 😱', []],
+    ['Le pagine della nostra vita', 'Film', 3, '📖 👴 👵 ❤️', []],
+    ['Notting Hill', 'Film', 2, '📚 🚪 👩 ❤️ 🇬🇧', []],
+    ['Quattro matrimoni e un funerale', 'Film', 1, '4️⃣ 💒 1️⃣ ⚰️', []],
+    ['Sister Act', 'Film', 1, '🎤 🙏 👩 🎶', []],
+    ['School of Rock', 'Film', 1, '🏫 🎸 🤘', []],
+    ['Flashdance', 'Film', 2, '⚡ 💃 🔥', []],
+    ['Dirty Dancing', 'Film', 2, '💃 🕺 🍉 🎶', []],
+    ['Footloose', 'Film', 3, '🦶 🔓 💃 🕺', []],
+    ['Billy Elliot', 'Film', 2, '👦 🩰 🥊 🇬🇧', []],
+    ['Bohemian Rhapsody', 'Film', 2, '👑 🎤 🎹 🎸', []],
+    ['Whiplash', 'Film', 3, '🥁 😡 🩸 👨‍🏫', []],
+    ['Il cigno nero', 'Film', 1, '🦢 ⚫ 🩰', ['cigno nero']],
+    ['The Artist', 'Film', 3, '🎩 🔇 🎬 🐶', []],
+    ['Moulin Rouge', 'Film', 2, '🔴 💃 🎡 🇫🇷', []],
+    ['Chicago', 'Film', 3, '💃 🔫 ⚖️ 🎷', []],
+    ['Il fantasma dell’opera', 'Film', 2, '👻 🎭 🎶 🌹', ['fantasma dell’opera']],
+    ['Edward mani di forbice', 'Film', 1, '👨 🙌 ✂️ ✂️', ['mani di forbice']],
+    ['La fabbrica di cioccolato', 'Film', 1, '🏭 🍫 🎩 🎫', ['fabbrica di cioccolato']],
+    ['Beetlejuice', 'Film', 2, '🪲 🧃 👻', ['spiritello porcello']],
+    ['Nightmare Before Christmas', 'Film', 2, '💀 🎃 🎄 🎁', []],
+    ['La sposa cadavere', 'Film', 2, '👰 💀 💍 🦋', ['sposa cadavere']],
+    ['La famiglia Addams', 'Film', 2, '👪 🖤 🙌 🕸️', ['famiglia addams']],
+    ['Casper', 'Film', 1, '👻 😊 🏠', []],
+    ['Gremlins', 'Film', 2, '👹 💧 🌃 🎄', []],
+    ['La storia infinita', 'Film', 2, '📖 ♾️ 🐉 👦', ['storia infinita']],
+    ['Labyrinth', 'Film', 3, '🌀 👶 👺 🔮', []],
+    ['Karate Kid', 'Film', 1, '🥋 👦 🏆 🚗', []],
+    ['Hook capitan Uncino', 'Film', 2, '🪝 🏴‍☠️ 🐊 🧚', ['hook']],
+    ['Hugo Cabret', 'Film', 3, '👦 🕰️ 🤖 🚉', []],
+    ['Free Willy', 'Film', 1, '🐋 👦 🌊 🆓', []],
+    ['Zanna bianca', 'Film', 1, '🦷 ⚪ 🐺 ❄️', []],
+    ['Il cavaliere oscuro', 'Film', 2, '🐎 ⚫ 🦇 🃏', ['cavaliere oscuro']],
+    ['Iron Man', 'Film', 1, '🤖 👨 🔴 ⚡', []],
+    ['Ant-Man', 'Film', 1, '🐜 👨 🤏', ['antman']],
+    ['Black Panther', 'Film', 2, '⚫ 🐆 👑 🌍', []],
+    ['Guardiani della Galassia', 'Film', 2, '🌌 🦝 🌳 🎧', []],
+    ['Capitan America', 'Film', 1, '🇺🇸 🛡️ 🦸', []],
+    ['Aquaman', 'Film', 1, '💧 👨 🔱 🐟', []],
+    ['Transformers', 'Film', 1, '🚗 🔄 🤖', []],
+    ['Pacific Rim', 'Film', 3, '🌊 🤖 👊 👹', []],
+    ['Inception', 'Film', 3, '😴 💭 😴 💭 🌀', []],
+    ['Memento', 'Film', 3, '🧠 ❌ 📸 🔙', []],
+    ['Il sesto senso', 'Film', 2, '6️⃣ 👃 👻 👦', ['sesto senso']],
+    ['The Truman Show', 'Film', 3, '📺 👨 🎥 🌍', ['truman show']],
+    ['Se mi lasci ti cancello', 'Film', 3, '💔 🧠 🗑️', []],
+    ['Seven', 'Film', 2, '7️⃣ 📦 😱 👮', []],
+    ['Fight Club', 'Film', 2, '👊 🧼 🤫 👥', []],
+    ['L’uomo invisibile', 'Film', 2, '👨 🕶️ 🧥 👻', ['uomo invisibile']],
+    ['L’esorcista', 'Film', 2, '😈 👧 ✝️ 🤮', ['esorcista']],
+    ['It', 'Film', 1, '🤡 🎈 😱 🔴', []],
+    ['Scream', 'Film', 1, '😱 👻 🔪 📞', []],
+    ['Saw', 'Film', 2, '🪚 🧩 😱 ⛓️', []],
+    ['La mummia', 'Film', 1, '🧻 🧟 🇪🇬 🏺', ['mummia']],
+    ['L’attimo fuggente', 'Film', 3, '⏱️ 🏃 👨‍🏫 🪑', ['attimo fuggente']],
+    ['Will Hunting', 'Film', 3, '🧠 🧹 ➗ 🏫', []],
+    ['A Beautiful Mind', 'Film', 3, '😍 🧠 🔢 👨‍🏫', []],
+    ['Rocky Horror Picture Show', 'Film', 3, '💋 🏰 ⚡ 👠', []],
+    ['Il favoloso mondo di Amélie', 'Film', 3, '👧 🌍 ✨ 🇫🇷 🥄', ['amelie']],
+    ['Quasi amici', 'Film', 1, '🦽 👨 👨 😂 🇫🇷', []],
+    ['Asterix e Obelix', 'Film', 1, '🇫🇷 🧪 💪 🐗', ['asterix']],
+    ['Wild Wild West', 'Film', 3, '🤠 🕷️ 🤖 🐎', []],
+    ['Balla coi lupi', 'Film', 1, '💃 🐺 🐺 🤠', []],
+    ['L’ultimo samurai', 'Film', 2, '🔚 ⚔️ 🇯🇵', ['ultimo samurai']],
+    ['La tigre e il dragone', 'Film', 1, '🐯 🐉 ⚔️ 🇨🇳', ['tigre e il dragone']],
+    ['Vita di Pi', 'Film', 2, '🚣 🐯 🌊 👦', []],
+    ['L’uomo che sussurrava ai cavalli', 'Film', 2, '👨 🤫 🐎', ['uomo che sussurrava ai cavalli']],
+    ['Ben Hur', 'Film', 3, '🐎 🏟️ 🏁 ✝️', []],
+    ['I dieci comandamenti', 'Film', 2, '🔟 📜 ⛰️ 🌊', ['dieci comandamenti']],
+    ['Gli uccelli', 'Film', 1, '🐦 🐦 🐦 😱', ['uccelli']],
+    ['La finestra sul cortile', 'Film', 3, '🪟 🔭 🦽 🔪', ['finestra sul cortile']],
+    ['Kramer contro Kramer', 'Film', 3, '👨 🆚 👩 👦 ⚖️', []],
+    // serie e cartoni (altri)
+    ['Bluey', 'Serie e cartoni', 1, '🔵 🐶 👪 🎈', []],
+    ['Teletubbies', 'Serie e cartoni', 1, '📺 👶 🌞 🐰', []],
+    ['Barbapapà', 'Serie e cartoni', 1, '💗 👪 🔄 🇫🇷', []],
+    ['La pantera rosa', 'Serie e cartoni', 1, '🐆 💗 💎', ['pantera rosa']],
+    ['Topo Gigio', 'Serie e cartoni', 1, '🐭 📺 🇮🇹 😘', []],
+    ['Lady Oscar', 'Serie e cartoni', 2, '👩 🗡️ 🌹 🇫🇷', []],
+    ['Mazinga Zeta', 'Serie e cartoni', 2, '🤖 👊 🚀 🇯🇵', ['mazinga']],
+    ['Goldrake', 'Serie e cartoni', 2, '🤖 🛸 🐂 🇯🇵', ['ufo robot']],
+    ['Capitan Harlock', 'Serie e cartoni', 3, '🏴‍☠️ 🚀 🌌 💀', []],
+    ['Naruto', 'Serie e cartoni', 1, '🥷 🦊 🍜 👦', []],
+    ['One Piece', 'Serie e cartoni', 1, '🏴‍☠️ 👒 🚢 1️⃣', []],
+    ['Detective Conan', 'Serie e cartoni', 1, '🔍 👦 👓 🎀', ['conan']],
+    ['Occhi di gatto', 'Serie e cartoni', 1, '👀 🐈 👩 👩 👩 🖼️', []],
+    ['Kiss me Licia', 'Serie e cartoni', 2, '💋 👩 🎤 🇯🇵', []],
+    ['Mila e Shiro', 'Serie e cartoni', 2, '🏐 👧 👦 🇯🇵', []],
+    ['Yu-Gi-Oh', 'Serie e cartoni', 2, '🃏 🐉 🔺 👦', ['yugioh']],
+    ['Beyblade', 'Serie e cartoni', 2, '🌀 🏟️ 👦 🐉', []],
+    ['Miraculous', 'Serie e cartoni', 1, '🐞 🐈‍⬛ 🇫🇷 🦸', ['ladybug']],
+    ['PJ Masks', 'Serie e cartoni', 2, '🦸 🌙 🦉 🦎 🐱', ['superpigiamini']],
+    ['Bob aggiustatutto', 'Serie e cartoni', 1, '👷 🔧 🚜 🏠', []],
+    ['Curioso come George', 'Serie e cartoni', 2, '🐒 🟡 🎩 ❓', []],
+    ['Shaun vita da pecora', 'Serie e cartoni', 1, '🐑 🐑 👨‍🌾 😂', ['shaun the sheep']],
+    ['I Griffin', 'Serie e cartoni', 2, '👨 🐶 👶 📺', ['griffin']],
+    ['Futurama', 'Serie e cartoni', 3, '🔜 🤖 🍺 📦', []],
+    ['Rick and Morty', 'Serie e cartoni', 2, '👴 👦 🧪 🌀', []],
+    ['South Park', 'Serie e cartoni', 2, '⬇️ 🏞️ 👦 👦 ⛄', []],
+    ['Ben 10', 'Serie e cartoni', 2, '👦 ⌚ 👽 🔟', []],
+    ['Avatar la leggenda di Aang', 'Serie e cartoni', 3, '🌬️ 💧 🌍 🔥 👦', []],
+    ['Mercoledì', 'Serie e cartoni', 2, '📅 👧 🖤 🎻', ['wednesday']],
+    ['Bridgerton', 'Serie e cartoni', 3, '👑 💃 📜 💌', []],
+    ['The Crown', 'Serie e cartoni', 2, '👑 👸 🇬🇧', []],
+    ['Downton Abbey', 'Serie e cartoni', 3, '🏰 🫖 🎩 🇬🇧', []],
+    ['Peaky Blinders', 'Serie e cartoni', 3, '🧢 🪒 🐎 🇬🇧', []],
+    ['Breaking Bad', 'Serie e cartoni', 2, '👨‍🔬 💊 💰 🚐', []],
+    ['Better Call Saul', 'Serie e cartoni', 3, '📞 ⚖️ 👨‍💼 💸', []],
+    ['Narcos', 'Serie e cartoni', 2, '💊 💵 🇨🇴 👮', []],
+    ['Gomorra', 'Serie e cartoni', 2, '🏙️ 🔫 💰 🇮🇹', []],
+    ['Romanzo criminale', 'Serie e cartoni', 3, '📖 🔫 💰 🏛️', []],
+    ['Suburra', 'Serie e cartoni', 3, '🏛️ 🌃 🔫 🐺', []],
+    ['I Cesaroni', 'Serie e cartoni', 2, '👪 🍷 🏛️ 😂', ['cesaroni']],
+    ['Un medico in famiglia', 'Serie e cartoni', 1, '👨‍⚕️ 👪 🏠 👴', ['medico in famiglia']],
+    ['Boris', 'Serie e cartoni', 3, '🐟 🎬 📺 😂', []],
+    ['Mare fuori', 'Serie e cartoni', 2, '🌊 🚪 ⛓️ 👦', []],
+    ['Doc nelle tue mani', 'Serie e cartoni', 3, '👨‍⚕️ 🧠 ❌ 🙌', ['doc']],
+    ['L’amica geniale', 'Serie e cartoni', 2, '👧 👧 📖 🏘️', ['amica geniale']],
+    ['Che Dio ci aiuti', 'Serie e cartoni', 2, '🙏 👼 👩 🚗', []],
+    ['Dottor House', 'Serie e cartoni', 2, '👨‍⚕️ 🦯 💊 😒', ['doctor house']],
+    ['Grey’s Anatomy', 'Serie e cartoni', 2, '👩‍⚕️ 🏥 ❤️ 💔', []],
+    ['Baywatch', 'Serie e cartoni', 1, '🏖️ 🏃 🔴 🩱', []],
+    ['Happy Days', 'Serie e cartoni', 2, '😊 📅 🧥 👍', []],
+    ['La signora in giallo', 'Serie e cartoni', 1, '👵 🟡 🔍 🔪', ['signora in giallo']],
+    ['Il tenente Colombo', 'Serie e cartoni', 2, '🕵️ 🧥 🐶 ☝️', ['tenente colombo']],
+    ['X-Files', 'Serie e cartoni', 2, '❌ 📁 👽 🔦', []],
+    ['Lost', 'Serie e cartoni', 2, '✈️ 💥 🏝️ ❓', []],
+    ['Prison Break', 'Serie e cartoni', 2, '⛓️ 🏃 🗺️ 👬', []],
+    ['Vikings', 'Serie e cartoni', 2, '🪓 🛶 🇳🇴 🛡️', []],
+    ['Black Mirror', 'Serie e cartoni', 2, '⚫ 🪞 📱 😨', []],
+    ['Emily in Paris', 'Serie e cartoni', 2, '👩 📱 👗 🇫🇷', []],
+    ['La regina degli scacchi', 'Serie e cartoni', 1, '👸 ♟️ 🏆 💊', ['regina degli scacchi']],
+    ['Il grande fratello', 'Serie e cartoni', 2, '👁️ 🏠 📺 👥', ['grande fratello']],
+    ['X Factor', 'Serie e cartoni', 2, '❌ 🎤 🌟 📺', []],
+    ['MasterChef', 'Serie e cartoni', 1, '👨‍🍳 🏆 📺 🍽️', []],
+    ['Bake Off', 'Serie e cartoni', 2, '🎂 ⛺ 👩‍🍳 🏆', []],
+    ['Ballando con le stelle', 'Serie e cartoni', 1, '💃 🕺 ⭐ 📺', []],
+    ['L’isola dei famosi', 'Serie e cartoni', 1, '🏝️ ⭐ 📺 🥥', ['isola dei famosi']],
+    ['Affari tuoi', 'Serie e cartoni', 2, '📦 📞 💰 📺', []],
+    ['L’eredità', 'Serie e cartoni', 2, '💰 👴 ❓ 📺', ['eredità']],
+    ['Striscia la notizia', 'Serie e cartoni', 2, '🐍 📰 📺 👯', []],
+    ['Geo and Geo', 'Serie e cartoni', 3, '🌍 🌍 📺 🐄', ['geo']],
+    // modo di dire (altri)
+    ['A buon intenditor poche parole', 'Modo di dire', 3, '👂 👍 🤏 💬', []],
+    ['Chi troppo vuole nulla stringe', 'Modo di dire', 2, '🤲 💰 💰 ➡️ 0️⃣', []],
+    ['La gatta frettolosa fa i gattini ciechi', 'Modo di dire', 2, '🐈 ⏩ 🐱 🐱 🙈', []],
+    ['Tanto va la gatta al lardo che ci lascia lo zampino', 'Modo di dire', 2, '🐈 🔁 🥓 🐾', []],
+    ['Occhio per occhio dente per dente', 'Modo di dire', 1, '👁️ ✖️ 👁️ 🦷 ✖️ 🦷', []],
+    ['Lontano dagli occhi lontano dal cuore', 'Modo di dire', 1, '↔️ 👀 ↔️ ❤️', []],
+    ['Non è tutto oro quel che luccica', 'Modo di dire', 1, '✨ ❌ 🥇', []],
+    ['Chi ha tempo non aspetti tempo', 'Modo di dire', 2, '⏰ ✅ 🚫 ⏳', []],
+    ['Il buongiorno si vede dal mattino', 'Modo di dire', 1, '☀️ 👋 👀 🌅', []],
+    ['Moglie e buoi dei paesi tuoi', 'Modo di dire', 3, '👰 🐂 🏘️ 👈', []],
+    ['Tra moglie e marito non mettere il dito', 'Modo di dire', 1, '👰 🤵 🚫 👆', []],
+    ['Morto un papa se ne fa un altro', 'Modo di dire', 2, '⚰️ 🇻🇦 ➡️ 🆕', []],
+    ['Patti chiari amicizia lunga', 'Modo di dire', 3, '🤝 📝 👬 📏', []],
+    ['A mali estremi estremi rimedi', 'Modo di dire', 3, '🤒 🔝 💊 🔝', []],
+    ['La notte porta consiglio', 'Modo di dire', 2, '🌙 ➡️ 💡', []],
+    ['L’appetito vien mangiando', 'Modo di dire', 2, '😋 ⬅️ 🍽️', ['lappetito vien mangiando']],
+    ['Il cane è il migliore amico dell’uomo', 'Modo di dire', 1, '🐶 ❤️ 👨 🥇', []],
+    ['Finché c’è vita c’è speranza', 'Modo di dire', 2, '❤️ ⏳ 🙏', ['finche ce vita ce speranza']],
+    ['Chi non risica non rosica', 'Modo di dire', 3, '🎲 🚫 🐀 🚫', []],
+    ['Impara l’arte e mettila da parte', 'Modo di dire', 3, '📚 🎨 ➡️ 📦', []],
+    ['Aiutati che il ciel t’aiuta', 'Modo di dire', 3, '💪 ☁️ 🤝', []],
+    ['Chi fa da sé fa per tre', 'Modo di dire', 2, '🙋 🔨 🟰 3️⃣', []],
+    ['Due è meglio di uno', 'Modo di dire', 1, '2️⃣ 👍 1️⃣', []],
+    ['Non c’è due senza tre', 'Modo di dire', 1, '2️⃣ ➡️ 3️⃣', []],
+    ['Il troppo stroppia', 'Modo di dire', 2, '📈 📈 💥', []],
+    ['Una rondine non fa primavera', 'Modo di dire', 1, '1️⃣ 🐦 🚫 🌸', []],
+    ['Cane non mangia cane', 'Modo di dire', 1, '🐕 🚫 🍽️ 🐕', []],
+    ['La volpe e l’uva', 'Modo di dire', 1, '🦊 🍇 🙄', ['volpe e uva']],
+    ['Il bue che dice cornuto all’asino', 'Modo di dire', 2, '🐂 🗣️ 🐴', []],
+    ['Chi di spada ferisce di spada perisce', 'Modo di dire', 2, '⚔️ 🩸 ⚔️ ⚰️', []],
+    ['Le bugie hanno le gambe corte', 'Modo di dire', 1, '🤥 🦵 🤏', []],
+    ['La verità viene sempre a galla', 'Modo di dire', 2, '✅ 💬 ⬆️ 🌊', []],
+    ['Chi va a Roma perde la poltrona', 'Modo di dire', 2, '🚶 🏛️ ❌ 🛋️', []],
+    ['Tutte le strade portano a Roma', 'Modo di dire', 1, '🛣️ 🛣️ ➡️ 🏛️', []],
+    ['Roma non fu fatta in un giorno', 'Modo di dire', 2, '🏛️ 🏗️ 🚫 1️⃣ 📅', []],
+    ['Vedi Napoli e poi muori', 'Modo di dire', 2, '👀 🌋 🍕 ⚰️', []],
+    ['Paese che vai usanza che trovi', 'Modo di dire', 3, '🌍 🧳 🎎 👀', []],
+    ['Botte piccola vino buono', 'Modo di dire', 3, '🛢️ 🤏 🍷 👍', ['nella botte piccola ce il vino buono']],
+    ['Buon vino fa buon sangue', 'Modo di dire', 2, '🍷 👍 🩸 👍', []],
+    ['Uomo avvisato mezzo salvato', 'Modo di dire', 2, '👨 📢 ➗ 2️⃣ 🩹', []],
+    ['Sbagliando si impara', 'Modo di dire', 1, '❌ ➡️ 📚 💡', []],
+    ['Passata la festa gabbato lo santo', 'Modo di dire', 3, '🎉 🔚 😇 🤷', []],
+    ['Anno nuovo vita nuova', 'Modo di dire', 1, '🎆 📅 🆕 ❤️ 🆕', []],
+    ['L’Epifania tutte le feste porta via', 'Modo di dire', 2, '🧹 👵 🎉 👋', []],
+    ['Aprile dolce dormire', 'Modo di dire', 1, '🌸 📅 😴 🍬', []],
+    ['Marzo pazzerello guarda il sole e prendi l’ombrello', 'Modo di dire', 2, '📅 🤪 ☀️ ☂️', []],
+    ['Sposa bagnata sposa fortunata', 'Modo di dire', 1, '👰 🌧️ 🍀', []],
+    ['Al cuore non si comanda', 'Modo di dire', 2, '❤️ 🚫 👮', []],
+    ['L’amore è cieco', 'Modo di dire', 1, '❤️ 🙈', []],
+    ['Sfortunato al gioco fortunato in amore', 'Modo di dire', 2, '🎲 👎 ❤️ 👍', []],
+    ['Avere un cuore d’oro', 'Modo di dire', 1, '❤️ 🥇', []],
+    ['Avere la pelle d’oca', 'Modo di dire', 1, '🥶 🦢 💪', ['pelle d’oca']],
+    ['Avere le mani d’oro', 'Modo di dire', 2, '🙌 🥇', []],
+    ['Avere fegato', 'Modo di dire', 3, '🫀 💪 🦁', []],
+    ['Avere sale in zucca', 'Modo di dire', 2, '🧂 🎃 🧠', ['sale in zucca']],
+    ['Avere le ore contate', 'Modo di dire', 2, '⏰ 🔢 ⚰️', []],
+    ['Avere un asso nella manica', 'Modo di dire', 1, '🃏 👕 🤫', ['asso nella manica']],
+    ['Avere la coda di paglia', 'Modo di dire', 2, '🐕 🌾 😳', ['coda di paglia']],
+    ['Avere la memoria di un elefante', 'Modo di dire', 1, '🧠 🐘 💾', ['memoria di elefante']],
+    ['Avere grilli per la testa', 'Modo di dire', 2, '🦗 🦗 🧠', ['grilli per la testa']],
+    ['Avere gli scheletri nell’armadio', 'Modo di dire', 1, '💀 🚪 🤫', ['scheletri nell’armadio']],
+    ['Avere l’acqua alla gola', 'Modo di dire', 2, '💧 ⬆️ 😰', ['acqua alla gola']],
+    ['Avere la luna storta', 'Modo di dire', 1, '🌙 ↩️ 😠', ['luna storta']],
+    ['Avere una fame da lupo', 'Modo di dire', 1, '😋 🐺 🍖', ['fame da lupo']],
+    ['Avere una febbre da cavallo', 'Modo di dire', 1, '🤒 🌡️ 🐴', ['febbre da cavallo']],
+    ['Avere occhi di lince', 'Modo di dire', 2, '👀 🐆 🔍', []],
+    ['Avere il pollice verde', 'Modo di dire', 1, '👍 🟢 🪴', ['pollice verde']],
+    ['Avere il braccino corto', 'Modo di dire', 2, '💪 🤏 💸', ['braccino corto']],
+    ['Avere la faccia tosta', 'Modo di dire', 3, '😐 🪨', ['faccia tosta']],
+    ['Avere peli sulla lingua', 'Modo di dire', 3, '👅 🧔 🤐', ['non avere peli sulla lingua']],
+    ['Essere al fresco', 'Modo di dire', 3, '🥶 ⛓️ 🔒', []],
+    ['Essere in gamba', 'Modo di dire', 2, '🦵 👍 🌟', []],
+    ['Essere una testa calda', 'Modo di dire', 2, '🧠 🔥 😡', ['testa calda']],
+    ['Essere un topo di biblioteca', 'Modo di dire', 1, '🐭 📚 👓', ['topo di biblioteca']],
+    ['Essere una mosca bianca', 'Modo di dire', 2, '🪰 ⚪', ['mosca bianca']],
+    ['Essere la pecora nera', 'Modo di dire', 1, '🐑 ⚫', ['pecora nera']],
+    ['Essere sano come un pesce', 'Modo di dire', 1, '💪 🐟 ✅', ['sano come un pesce']],
+    ['Essere furbo come una volpe', 'Modo di dire', 1, '🧠 🦊', ['furbo come una volpe']],
+    ['Essere lento come una lumaca', 'Modo di dire', 1, '🐌 ⏳', ['lento come una lumaca']],
+    ['Essere cieco come una talpa', 'Modo di dire', 2, '🙈 🕳️ 🐀', ['cieco come una talpa']],
+    ['Essere rosso come un peperone', 'Modo di dire', 1, '😳 🔴 🌶️', ['rosso come un peperone']],
+    ['Essere bianco come un lenzuolo', 'Modo di dire', 2, '😨 ⚪ 🛏️', ['bianco come un lenzuolo']],
+    ['Essere pieno come un uovo', 'Modo di dire', 2, '😋 🍽️ 🥚', ['pieno come un uovo']],
+    ['Essere tra l’incudine e il martello', 'Modo di dire', 2, '🧍 🔨 ⬇️ ⬆️', ['tra l’incudine e il martello']],
+    ['Essere tra due fuochi', 'Modo di dire', 1, '🔥 🧍 🔥', ['tra due fuochi']],
+    ['Essere culo e camicia', 'Modo di dire', 3, '🍑 👔', ['culo e camicia']],
+    ['Essere come il prezzemolo', 'Modo di dire', 3, '🌿 🌍 📍', ['prezzemolo']],
+    ['Essere nella stessa barca', 'Modo di dire', 1, '👥 ⛵ 🤝', ['sulla stessa barca']],
+    ['Essere il braccio destro', 'Modo di dire', 2, '💪 ➡️ 👤', ['braccio destro']],
+    ['Essere l’ultima ruota del carro', 'Modo di dire', 2, '🔚 ⭕ 🛒 😞', ['ultima ruota del carro']],
+    ['Essere una palla al piede', 'Modo di dire', 1, '⚫ ⛓️ 🦶', ['palla al piede']],
+    ['Essere un pozzo senza fondo', 'Modo di dire', 2, '🕳️ ♾️ 🍽️', ['pozzo senza fondo']],
+    ['Stare in campana', 'Modo di dire', 3, '🧍 🔔 👀', []],
+    ['Stare con il fiato sospeso', 'Modo di dire', 2, '😮 ⏸️ 😰', ['fiato sospeso']],
+    ['Stare al gioco', 'Modo di dire', 2, '🎲 👍 😉', []],
+    ['Stare fresco come una rosa', 'Modo di dire', 2, '🧊 🌹 😊', ['fresco come una rosa']],
+    ['Dormire sugli allori', 'Modo di dire', 2, '😴 🌿 🏆', []],
+    ['Dormire con un occhio aperto', 'Modo di dire', 1, '😴 👁️', []],
+    ['Dormire in piedi', 'Modo di dire', 1, '😴 🧍', []],
+    ['Fare il bagno di folla', 'Modo di dire', 3, '🛁 👥 👥', []],
+    ['Fare i conti senza l’oste', 'Modo di dire', 3, '🧮 🚫 🍷 👨‍🍳', []],
+    ['Fare di tutta l’erba un fascio', 'Modo di dire', 3, '🌿 🌿 🌾 1️⃣', []],
+    ['Fare le scarpe a qualcuno', 'Modo di dire', 3, '👞 🔨 😏', ['fare le scarpe']],
+    ['Fare il doppio gioco', 'Modo di dire', 2, '2️⃣ 🎲 😈', ['doppio gioco']],
+    ['Fare il bastian contrario', 'Modo di dire', 3, '🙅 ↩️ 😤', ['bastian contrario']],
+    ['Fare la gavetta', 'Modo di dire', 3, '🥣 📈 💼', ['gavetta']],
+    ['Fare la parte del leone', 'Modo di dire', 2, '🦁 🎭 🍖', ['parte del leone']],
+    ['Fare buon viso a cattivo gioco', 'Modo di dire', 2, '🙂 👎 🎲', []],
+    ['Fare due passi', 'Modo di dire', 1, '2️⃣ 👣', []],
+    ['Fare quattro chiacchiere', 'Modo di dire', 1, '4️⃣ 💬', []],
+    ['Fare una vita da cani', 'Modo di dire', 1, '❤️ 🐕 😞', ['vita da cani']],
+    ['Fare l’avvocato del diavolo', 'Modo di dire', 2, '👨‍⚖️ 😈', ['avvocato del diavolo']],
+    ['Fare acqua da tutte le parti', 'Modo di dire', 2, '💧 ⬅️ ➡️ ⬆️ ⬇️', []],
+    ['Fare il punto della situazione', 'Modo di dire', 3, '⚫ 📊 🗣️', ['punto della situazione']],
+    ['Fare un salto nel buio', 'Modo di dire', 2, '🤸 🌑', ['salto nel buio']],
+    ['Fare uno strappo alla regola', 'Modo di dire', 3, '📜 ✂️ 😏', ['strappo alla regola']],
+    ['Prendere il toro per le corna', 'Modo di dire', 1, '🐂 💪 🤘', ['toro per le corna']],
+    ['Prendere due di picche', 'Modo di dire', 2, '2️⃣ ♠️ 💔', ['due di picche']],
+    ['Prendere lucciole per lanterne', 'Modo di dire', 3, '🪲 ✨ ➡️ 🏮', []],
+    ['Prendere per il naso', 'Modo di dire', 2, '🤏 👃 😏', []],
+    ['Prendere una cotta', 'Modo di dire', 2, '😍 🔥 ❤️', ['cotta']],
+    ['Prendere la palla al balzo', 'Modo di dire', 2, '✋ ⚽ ⬆️', ['palla al balzo']],
+    ['Prendere con le pinze', 'Modo di dire', 3, '🗜️ 👌 🤔', []],
+    ['Perdere la bussola', 'Modo di dire', 1, '❌ 🧭 😵', []],
+    ['Perdere le staffe', 'Modo di dire', 3, '❌ 🐎 😡', []],
+    ['Perdere il filo', 'Modo di dire', 1, '❌ 🧵 🤔', []],
+    ['Perdere un treno', 'Modo di dire', 2, '🏃 🚂 💨 😞', ['perdere il treno']],
+    ['Perdersi in un bicchier d’acqua', 'Modo di dire', 2, '😵 🥛 💧', ['perdersi in un bicchiere d’acqua']],
+    ['Cercare un ago in un pagliaio', 'Modo di dire', 1, '🔍 🪡 🌾', ['un ago nel pagliaio']],
+    ['Cercare il pelo nell’uovo', 'Modo di dire', 2, '🔍 🧔 🥚', ['pelo nell’uovo']],
+    ['Cavarsela per il rotto della cuffia', 'Modo di dire', 3, '😅 💥 🎧', ['rotto della cuffia']],
+    ['Chiudere un occhio', 'Modo di dire', 1, '😉 🤫', []],
+    ['Chiudere in bellezza', 'Modo di dire', 2, '🔚 💅 ✨', []],
+    ['Chiudere la stalla quando i buoi sono scappati', 'Modo di dire', 2, '🚪 🔒 🐂 🏃', []],
+    ['Non chiudere occhio', 'Modo di dire', 2, '🚫 😴 👁️', []],
+    ['Non avere né capo né coda', 'Modo di dire', 3, '🚫 🧠 🚫 🐕', ['senza capo né coda']],
+    ['Non sapere che pesci pigliare', 'Modo di dire', 2, '🤷 🐟 🐠 🎣', []],
+    ['Non stare più nella pelle', 'Modo di dire', 3, '🤩 💃 🦓', []],
+    ['Non muovere un dito', 'Modo di dire', 1, '🚫 👆 🛋️', []],
+    ['Mettere le mani avanti', 'Modo di dire', 2, '👐 ➡️ 🛑', []],
+    ['Mettere una pulce nell’orecchio', 'Modo di dire', 2, '🐜 👂 🤔', ['pulce nell’orecchio']],
+    ['Mettere la mano sul fuoco', 'Modo di dire', 1, '✋ 🔥 ✅', ['mano sul fuoco']],
+    ['Mettere il dito nella piaga', 'Modo di dire', 2, '👆 🩸 😖', ['dito nella piaga']],
+    ['Mettere i bastoni tra le ruote', 'Modo di dire', 2, '🪵 🚲 🛑', ['bastoni tra le ruote']],
+    ['Mettere la testa a posto', 'Modo di dire', 2, '🧠 ✅ 📦', ['testa a posto']],
+    ['Mettere zizzania', 'Modo di dire', 3, '🌾 😈 👥 💥', []],
+    ['Mettersi il cuore in pace', 'Modo di dire', 3, '❤️ ☮️', ['cuore in pace']],
+    ['Mettersi nei panni di qualcun altro', 'Modo di dire', 2, '👕 🔄 👤', ['mettersi nei panni degli altri']],
+    ['Mandare a quel paese', 'Modo di dire', 1, '👉 🏘️ 😡', ['quel paese']],
+    ['Mandare in fumo', 'Modo di dire', 2, '📤 💨 😞', []],
+    ['Tirare i remi in barca', 'Modo di dire', 2, '🚣 🛑', ['remi in barca']],
+    ['Tirare la carretta', 'Modo di dire', 3, '💪 🛒 😓', []],
+    ['Tirare le cuoia', 'Modo di dire', 3, '⚰️ 👢 💀', []],
+    ['Tirare acqua al proprio mulino', 'Modo di dire', 2, '💧 ➡️ 🏠 🌾', ['acqua al proprio mulino']],
+    ['Tirare un sospiro di sollievo', 'Modo di dire', 2, '😌 💨', ['sospiro di sollievo']],
+    ['Tirare troppo la corda', 'Modo di dire', 2, '💪 🪢 💥', []],
+    ['Darsi la zappa sui piedi', 'Modo di dire', 2, '⛏️ 🦶 😖', ['zappa sui piedi']],
+    ['Darsi delle arie', 'Modo di dire', 2, '💨 😌 👑', []],
+    ['Darsi una mossa', 'Modo di dire', 3, '⏩ ♟️ 😤', []],
+    ['Dare i numeri', 'Modo di dire', 1, '🗣️ 1️⃣ 7️⃣ 3️⃣ 🤪', []],
+    ['Dare buca', 'Modo di dire', 2, '🕳️ 📅 😞', []],
+    ['Dare carta bianca', 'Modo di dire', 2, '📄 ⚪ 👍', ['carta bianca']],
+    ['Dare un colpo al cerchio e uno alla botte', 'Modo di dire', 3, '🔨 ⭕ 🔨 🛢️', []],
+    ['Dare perle ai porci', 'Modo di dire', 1, '📿 ➡️ 🐷 🐷', ['perle ai porci']],
+    ['Rendere pan per focaccia', 'Modo di dire', 2, '🍞 🔄 🫓', ['pan per focaccia']],
+    ['Restare a bocca aperta', 'Modo di dire', 1, '😮 👄', []],
+    ['Restare con un pugno di mosche', 'Modo di dire', 2, '👊 🪰 🪰', ['pugno di mosche']],
+    ['Restare al palo', 'Modo di dire', 3, '🧍 🚏 😞', []],
+    ['Ingoiare il rospo', 'Modo di dire', 1, '👄 🐸 😖', []],
+    ['Sputare il rospo', 'Modo di dire', 1, '🗣️ 🐸', []],
+    ['Scoprire l’acqua calda', 'Modo di dire', 1, '💡 💧 🔥 😒', []],
+    ['Scoppiare di salute', 'Modo di dire', 3, '💥 💪 ❤️', []],
+    ['Saltare di palo in frasca', 'Modo di dire', 3, '🤸 🪵 🌿', []],
+    ['Saltare nel vuoto', 'Modo di dire', 2, '🤸 🕳️', []],
+    ['Vendere la pelle dell’orso prima di averlo ucciso', 'Modo di dire', 2, '💰 🐻 🔜 🏹', ['vendere la pelle dell’orso']],
+    ['Vedere tutto nero', 'Modo di dire', 1, '👀 ⚫ 😞', []],
+    ['Vedere tutto rosa', 'Modo di dire', 1, '👀 💗 😊', ['vedere la vita in rosa']],
+    ['Vedere le stelle', 'Modo di dire', 1, '👀 ⭐ 🤕', []],
+    ['Trovare l’anima gemella', 'Modo di dire', 1, '🔍 👻 👯 ❤️', ['anima gemella']],
+    ['Trovarsi al posto giusto al momento giusto', 'Modo di dire', 2, '📍 ✅ ⏰ ✅', []],
+    ['Toccare il cielo con un dito', 'Modo di dire', 1, '👆 ☁️ 😊', []],
+    ['Toccare il fondo', 'Modo di dire', 2, '👇 🌊 😞', []],
+    ['Tenere il piede in due scarpe', 'Modo di dire', 1, '🦶 👞 👟 😏', ['piede in due scarpe']],
+    ['Tenere banco', 'Modo di dire', 3, '🪑 🗣️ 👥', []],
+    ['Tagliare i ponti', 'Modo di dire', 2, '✂️ 🌉', []],
+    ['Tagliare la testa al toro', 'Modo di dire', 2, '🔪 🧠 🐂', []],
+    ['Buttare i soldi dalla finestra', 'Modo di dire', 1, '💸 🪟', []],
+    ['Buttare il bambino con l’acqua sporca', 'Modo di dire', 3, '👶 💧 🗑️', []],
+    ['Bere come una spugna', 'Modo di dire', 1, '🍺 🧽', []],
+    ['Piovere a catinelle', 'Modo di dire', 1, '🌧️ 🪣 🪣', []],
+    ['Una tempesta in un bicchier d’acqua', 'Modo di dire', 2, '⛈️ 🥛', ['tempesta in un bicchiere d’acqua']],
+    ['La quiete dopo la tempesta', 'Modo di dire', 2, '⛈️ ➡️ 😌 ☀️', []],
+    ['La goccia che fa traboccare il vaso', 'Modo di dire', 1, '💧 ⚱️ 🌊', []],
+    ['La punta dell’iceberg', 'Modo di dire', 1, '🔺 🧊 🌊', ['punta dell’iceberg']],
+    ['La ciliegina sulla torta', 'Modo di dire', 1, '🍒 ⬇️ 🎂', ['ciliegina sulla torta']],
+    ['La gallina dalle uova d’oro', 'Modo di dire', 1, '🐔 🥚 🥇', ['gallina dalle uova d’oro']],
+    ['La legge della giungla', 'Modo di dire', 2, '⚖️ 🌴 🦁', []],
+    ['Il gioco è fatto', 'Modo di dire', 2, '🎲 ✅', []],
+    ['Il dado è tratto', 'Modo di dire', 2, '🎲 🌊 🏛️', []],
+    ['Il cane che si morde la coda', 'Modo di dire', 1, '🐕 🦷 🔄', ['cane che si morde la coda']],
+    ['Il canto del cigno', 'Modo di dire', 2, '🎤 🦢 🔚', ['canto del cigno']],
+    ['Il tallone d’Achille', 'Modo di dire', 2, '🦶 🏹 🛡️', ['tallone d’achille']],
+    ['Il vaso di Pandora', 'Modo di dire', 2, '🏺 🔓 😈', ['vaso di pandora']],
+    ['Il pomo della discordia', 'Modo di dire', 3, '🍎 👩 👩 👩 😡', ['pomo della discordia']],
+    ['Il filo di Arianna', 'Modo di dire', 3, '🧵 👩 🐂 🌀', ['filo di arianna']],
+    ['Una spada di Damocle', 'Modo di dire', 3, '🗡️ ⬆️ 👑 😰', ['spada di damocle']],
+    ['Una vittoria di Pirro', 'Modo di dire', 3, '🏆 😞 🐘 🪖', ['vittoria di pirro']],
+    ['Un cavallo di battaglia', 'Modo di dire', 2, '🐎 ⚔️ 🌟', ['cavallo di battaglia']],
+    ['Un pesce fuor d’acqua', 'Modo di dire', 2, '🐟 🏜️ 😵', ['pesce fuor d’acqua']],
+    ['Un gatto nero attraversa la strada', 'Modo di dire', 1, '🐈‍⬛ 🛣️ 😨', ['gatto nero']],
+    ['Un fulmine a ciel sereno', 'Modo di dire', 1, '⚡ ☀️ 😮', ['fulmine a ciel sereno']],
+    ['Un elefante in un negozio di cristalli', 'Modo di dire', 1, '🐘 🏪 🥂 💥', ['elefante in una cristalleria']],
+    ['Un terno al lotto', 'Modo di dire', 3, '3️⃣ 🔢 🍀 💰', ['terno al lotto']],
+    ['Pietra dello scandalo', 'Modo di dire', 3, '🪨 📰 😱', []],
+    ['Specchietto per le allodole', 'Modo di dire', 3, '🪞 🐦 🪤', []],
+    ['Lupo in fabula', 'Modo di dire', 3, '🐺 📖 🚪', []],
+    ['Mal comune mezzo gaudio', 'Modo di dire', 3, '😞 👥 ➗ 😊', []],
+    ['Campa cavallo che l’erba cresce', 'Modo di dire', 2, '🐎 ⏳ 🌿 📈', []],
+    ['Acqua passata non macina più', 'Modo di dire', 3, '💧 🔙 🚫 🌾', ['acqua passata']],
+    ['Acqua cheta rompe i ponti', 'Modo di dire', 3, '💧 🤫 💥 🌉', []],
+    ['Fuori uno avanti un altro', 'Modo di dire', 2, '🚪 👋 ➡️ 🧍', []],
+    ['Fuori dal comune', 'Modo di dire', 3, '🚪 🏛️ 🌟', []],
+    ['Carta canta', 'Modo di dire', 2, '📄 🎤', []],
+    ['Batti il ferro finché è caldo', 'Modo di dire', 2, '🔨 🔩 🔥', ['battere il ferro finché è caldo']],
+    ['Gallina vecchia fa buon brodo', 'Modo di dire', 1, '🐔 👵 🍲 👍', []],
+    ['Pancia mia fatti capanna', 'Modo di dire', 2, '😋 🍝 🛖', []],
+    ['Sogni d’oro', 'Modo di dire', 1, '😴 💭 🥇', []],
+    ['Tale padre tale figlio', 'Modo di dire', 1, '👨 🟰 👦', []],
+    ['Tutto è bene quel che finisce bene', 'Modo di dire', 2, '🔚 👍 😊', []],
+    ['Vivi e lascia vivere', 'Modo di dire', 2, '❤️ 🕊️ ☮️', []],
+    // personaggio (altri)
+    ['Biancaneve e il cacciatore', 'Personaggio', 3, '👸 🍎 🏹 🌲', []],
+    ['Capitan Uncino', 'Personaggio', 1, '🪝 🏴‍☠️ 🐊', []],
+    ['Campanellino', 'Personaggio', 1, '🧚 ✨ 🔔', ['trilli']],
+    ['Pluto', 'Personaggio', 1, '🐶 🟡 🐭', []],
+    ['Pippo', 'Personaggio', 1, '🐶 🎩 🤪 🥜', []],
+    ['Minnie', 'Personaggio', 1, '🐭 🎀 👗', []],
+    ['Paperina', 'Personaggio', 1, '🦆 🎀 👠', []],
+    ['Qui Quo Qua', 'Personaggio', 1, '🦆 🦆 🦆 🧢', []],
+    ['Archimede Pitagorico', 'Personaggio', 2, '🦆 💡 ⚙️ 🎩', []],
+    ['Eta Beta', 'Personaggio', 3, '👽 👖 📦 🐭', []],
+    ['Winnie the Pooh', 'Personaggio', 1, '🐻 🍯 🎈 👕', ['winnie pooh']],
+    ['Hello Kitty', 'Personaggio', 1, '🐱 🎀 🇯🇵 👋', []],
+    ['Garfield', 'Personaggio', 1, '🐱 🟠 🍝 😴', []],
+    ['Snoopy', 'Personaggio', 1, '🐶 🏠 🔴 ✈️', []],
+    ['Calimero', 'Personaggio', 1, '🐤 ⚫ 🥚 😢', []],
+    ['Diabolik', 'Personaggio', 2, '🥷 🚗 💎 🗡️', []],
+    ['Tex Willer', 'Personaggio', 2, '🤠 🔫 🟡 🐎', ['tex']],
+    ['Dylan Dog', 'Personaggio', 3, '🕵️ 🔴 👻 🐶', []],
+    ['Corto Maltese', 'Personaggio', 3, '⚓ 🧢 🚬 🌊', []],
+    ['La Pimpa', 'Personaggio', 2, '🐶 🔴 ⚪ 🌳', ['pimpa']],
+    ['Lucky Luke', 'Personaggio', 3, '🍀 🤠 🔫 👤', []],
+    ['Mafalda', 'Personaggio', 2, '👧 🎀 🌍 🍲', []],
+    ['Sonic', 'Personaggio', 1, '🔵 🦔 💨 💍', []],
+    ['Lara Croft', 'Personaggio', 2, '👩 🔫 🏺 🗿', []],
+    ['Donkey Kong', 'Personaggio', 1, '🦍 🛢️ 🍌 👔', []],
+    ['Luigi', 'Personaggio', 2, '🧔 🟢 🧢 👻', []],
+    ['Wolverine', 'Personaggio', 2, '🐺 💪 🔪 🦸', []],
+    ['Catwoman', 'Personaggio', 1, '🐈 👩 🖤', []],
+    ['Harley Quinn', 'Personaggio', 2, '🃏 👱 🔨 💗', []],
+    ['Flash', 'Personaggio', 1, '⚡ 🏃 🔴', []],
+    ['Dottor Jekyll e mister Hyde', 'Personaggio', 2, '👨‍⚕️ 🧪 👹', ['jekyll e hyde']],
+    ['Moby Dick', 'Personaggio', 2, '🐋 ⚪ 🚢 🔱', []],
+    ['Don Chisciotte', 'Personaggio', 2, '🐴 🛡️ 🌬️ 🇪🇸', []],
+    ['D’Artagnan', 'Personaggio', 2, '🗡️ 🎩 🇫🇷 3️⃣', ['dartagnan']],
+    ['I tre moschettieri', 'Personaggio', 1, '3️⃣ 🗡️ 🎩 🇫🇷', ['tre moschettieri']],
+    ['Quasimodo', 'Personaggio', 2, '🔔 ⛪ 🇫🇷 👨', []],
+    ['Giulietta Capuleti', 'Personaggio', 3, '👩 🌹 🏠 🗡️', ['giulietta']],
+    ['Amleto', 'Personaggio', 2, '💀 🤴 🇩🇰 ❓', []],
+    ['Otello', 'Personaggio', 3, '😡 ❤️ 🧣 🗡️', []],
+    ['Polifemo', 'Personaggio', 2, '👁️ 1️⃣ 👹 🐑', []],
+    ['Ercole', 'Personaggio', 1, '💪 🦁 🏛️ 1️⃣ 2️⃣', []],
+    ['Perseo', 'Personaggio', 3, '🗡️ 🐍 👩 🪞', []],
+    ['Prometeo', 'Personaggio', 3, '🔥 ⛰️ 🦅 ⛓️', []],
+    ['Narciso', 'Personaggio', 2, '🌼 👨 💧 😍', []],
+    ['Afrodite', 'Personaggio', 2, '🐚 🌊 👩 ❤️', ['venere']],
+    ['Atlante', 'Personaggio', 2, '💪 🌍 😓', []],
+    ['La Sfinge', 'Personaggio', 2, '🦁 👩 🇪🇬 ❓', ['sfinge']],
+    ['Mosè', 'Personaggio', 2, '🌊 ↔️ 📜 👴', []],
+    ['Noè', 'Personaggio', 1, '🚢 🌧️ 🦁 🦁 🕊️', []],
+    ['Adamo ed Eva', 'Personaggio', 1, '👨 👩 🍎 🐍', []],
+    ['Davide e Golia', 'Personaggio', 2, '👦 🪨 👹 🆚', []],
+    ['San Francesco', 'Personaggio', 2, '😇 🐦 🐺 🌿', ['san francesco d’assisi']],
+    ['Santa Lucia', 'Personaggio', 3, '😇 👀 🕯️', []],
+    ['Giovanna d’Arco', 'Personaggio', 2, '👩 ⚔️ 🔥 🇫🇷', []],
+    ['Maria Antonietta', 'Personaggio', 2, '👸 🍰 🔪 🇫🇷', []],
+    ['Re Sole', 'Personaggio', 2, '👑 ☀️ 🇫🇷', ['luigi xiv']],
+    ['Nerone', 'Personaggio', 2, '👑 🔥 🏛️ 🎻', []],
+    ['Romolo e Remo', 'Personaggio', 1, '👶 👶 🐺 🏛️', []],
+    ['Annibale', 'Personaggio', 2, '🐘 🐘 ⛰️ 🪖', []],
+    ['Alessandro Magno', 'Personaggio', 3, '👑 🐎 🌍 ⚔️', []],
+    ['Gengis Khan', 'Personaggio', 3, '🐎 🏹 🏜️ 👑', []],
+    ['Isaac Newton', 'Personaggio', 1, '🍎 ⬇️ 🧠 💡', ['newton']],
+    ['Charles Darwin', 'Personaggio', 2, '🐒 ➡️ 🧍 📖 🐢', ['darwin']],
+    ['Archimede', 'Personaggio', 2, '🛁 💡 🏃 🇬🇷', []],
+    ['Pitagora', 'Personaggio', 2, '🔺 📐 🔢 🇬🇷', []],
+    ['Marie Curie', 'Personaggio', 3, '👩‍🔬 ☢️ 🧪 🏅', ['curie']],
+    ['Nikola Tesla', 'Personaggio', 2, '⚡ 👨‍🔬 💡 🚗', ['tesla']],
+    ['Guglielmo Marconi', 'Personaggio', 2, '📻 📡 🇮🇹 👨‍🔬', ['marconi']],
+    ['Neil Armstrong', 'Personaggio', 1, '👨‍🚀 🌕 👣 1️⃣', ['armstrong']],
+    ['Samantha Cristoforetti', 'Personaggio', 2, '👩‍🚀 🇮🇹 🚀', ['astrosamantha']],
+    ['Steve Jobs', 'Personaggio', 1, '🍎 💻 📱 👓', []],
+    ['Walt Disney', 'Personaggio', 2, '🐭 🏰 🎬 👨', []],
+    ['Alfred Hitchcock', 'Personaggio', 3, '🎬 🐦 🔪 🚿', ['hitchcock']],
+    ['Vincent van Gogh', 'Personaggio', 2, '🎨 👂 🌻 🌌', ['van gogh']],
+    ['Pablo Picasso', 'Personaggio', 2, '🎨 👃 👁️ 🇪🇸', ['picasso']],
+    ['Frida Kahlo', 'Personaggio', 2, '🎨 👩 🌺 🇲🇽', ['frida']],
+    ['Giuseppe Verdi', 'Personaggio', 2, '🎼 🟢 🎭 🇮🇹', ['verdi']],
+    ['Luciano Pavarotti', 'Personaggio', 2, '🎤 🧔 🎭 🍝', ['pavarotti']],
+    ['Freddie Mercury', 'Personaggio', 2, '🎤 👨 👑 🎸', []],
+    ['Michael Jackson', 'Personaggio', 1, '🕺 🌕 🧤 🎩', []],
+    ['Madonna', 'Personaggio', 2, '🎤 👩 ⛪ 💋', []],
+    ['Elton John', 'Personaggio', 2, '🎹 👓 🚀 👨', []],
+    ['Laura Pausini', 'Personaggio', 2, '🎤 👩 🇮🇹 ⏸️', ['pausini']],
+    ['Vasco Rossi', 'Personaggio', 2, '🎤 🧢 🔴 🇮🇹', ['vasco']],
+    ['Lucio Dalla', 'Personaggio', 3, '🎤 🧢 🧔 🌊', []],
+    ['Diego Armando Maradona', 'Personaggio', 2, '⚽ 🔟 🇦🇷 ✋', ['maradona']],
+    ['Francesco Totti', 'Personaggio', 2, '⚽ 🔟 🐺 🏛️', ['totti']],
+    ['Cristiano Ronaldo', 'Personaggio', 1, '⚽ 7️⃣ 🇵🇹 💪', ['ronaldo']],
+    ['Lionel Messi', 'Personaggio', 1, '⚽ 🔟 🇦🇷 🐐', ['messi']],
+    ['Valentino Rossi', 'Personaggio', 1, '🏍️ 4️⃣ 6️⃣ 🟡', []],
+    ['Jannik Sinner', 'Personaggio', 1, '🎾 🥕 🇮🇹 🏆', ['sinner']],
+    ['Federica Pellegrini', 'Personaggio', 2, '🏊 🥇 👩 🇮🇹', ['pellegrini']],
+    ['Usain Bolt', 'Personaggio', 2, '🏃 ⚡ 🇯🇲 🥇', ['bolt']],
+    ['Muhammad Ali', 'Personaggio', 2, '🥊 🦋 🐝 🏆', []],
+    ['Michael Jordan', 'Personaggio', 2, '🏀 👟 🐂 2️⃣ 3️⃣', ['jordan']],
+    ['Il coniglietto pasquale', 'Personaggio', 1, '🐰 🥚 🧺', ['coniglio pasquale']],
+    ['L’uomo nero', 'Personaggio', 2, '👤 ⚫ 🛏️ 😨', ['uomo nero']],
+    ['Il mostro di Loch Ness', 'Personaggio', 1, '🦕 🌊 📸 🇬🇧', ['nessie']],
+    ['Lo yeti', 'Personaggio', 2, '🧊 🦍 ⛰️ 👣', ['abominevole uomo delle nevi']],
+    // mestiere (altri)
+    ['Barista', 'Mestiere', 1, '☕ 🥐 🧑 🍹', []],
+    ['Gelataio', 'Mestiere', 1, '🍦 👨 ☀️', []],
+    ['Camionista', 'Mestiere', 1, '🚚 👨 🛣️ ☕', []],
+    ['Macellaio', 'Mestiere', 1, '🥩 🔪 👨', []],
+    ['Fioraio', 'Mestiere', 1, '💐 🌹 🏪', ['fiorista']],
+    ['Barbiere', 'Mestiere', 1, '💈 ✂️ 🧔', []],
+    ['Giardiniere', 'Mestiere', 1, '🌳 ✂️ 🌷 👨', []],
+    ['Meccanico', 'Mestiere', 1, '👨‍🔧 🚗 🔧', []],
+    ['Falegname', 'Mestiere', 1, '🪵 🔨 🪚 👨', []],
+    ['Pasticcere', 'Mestiere', 1, '👨‍🍳 🎂 🧁', []],
+    ['Attore', 'Mestiere', 1, '🎭 🎬 🌟', []],
+    ['Pittore', 'Mestiere', 1, '👨‍🎨 🖼️ 🖌️', []],
+    ['Scrittore', 'Mestiere', 1, '✍️ 📖 👨', []],
+    ['Infermiere', 'Mestiere', 1, '💉 🏥 👩‍⚕️', []],
+    ['Farmacista', 'Mestiere', 1, '💊 🏪 👩‍⚕️', []],
+    ['Avvocato', 'Mestiere', 1, '⚖️ 👨‍💼 📁', []],
+    ['Sindaco', 'Mestiere', 2, '🏛️ 🇮🇹 👨‍💼 🎀', []],
+    ['Presidente della Repubblica', 'Mestiere', 2, '🇮🇹 🏛️ 👴 🖊️', []],
+    ['Bibliotecario', 'Mestiere', 2, '📚 🤫 👓', []],
+    ['Archeologo', 'Mestiere', 1, '🏺 🖌️ 🦴 👨', []],
+    ['Architetto', 'Mestiere', 2, '📐 🏢 ✏️ 👷', []],
+    ['Ingegnere', 'Mestiere', 2, '📐 ⚙️ 🌉 👷', []],
+    ['Notaio', 'Mestiere', 3, '📜 🖋️ 🏠 👨‍💼', []],
+    ['Commercialista', 'Mestiere', 3, '🧮 💶 📊 😰', []],
+    ['Psicologo', 'Mestiere', 2, '🧠 🛋️ 🗣️ 📝', []],
+    ['Oculista', 'Mestiere', 2, '👁️ 👓 👨‍⚕️ 🔍', []],
+    ['Ostetrica', 'Mestiere', 2, '👶 🏥 👩‍⚕️ 🤱', []],
+    ['Pediatra', 'Mestiere', 2, '👶 🤒 👨‍⚕️ 🧸', []],
+    ['Chirurgo', 'Mestiere', 1, '👨‍⚕️ 🔪 🫀 😷', []],
+    ['Allenatore', 'Mestiere', 1, '⚽ 📋 📣 👨', []],
+    ['Arbitro', 'Mestiere', 1, '⚽ 🟨 🟥 🏃', []],
+    ['Pugile', 'Mestiere', 1, '🥊 💪 👨', []],
+    ['Fantino', 'Mestiere', 2, '🏇 🏆 🐎', []],
+    ['Torero', 'Mestiere', 1, '🐂 🔴 💃 🇪🇸', []],
+    ['Domatore', 'Mestiere', 1, '🦁 🎪 👨', []],
+    ['Acrobata', 'Mestiere', 1, '🤸 🎪 😮', []],
+    ['Clown', 'Mestiere', 1, '🤡 🎪 🎈', ['pagliaccio']],
+    ['Burattinaio', 'Mestiere', 2, '🎭 🙌 🧵 🪆', []],
+    ['Ventriloquo', 'Mestiere', 3, '🗣️ 🤐 🪆', []],
+    ['Spia', 'Mestiere', 1, '🕵️ 🤫 📸', []],
+    ['Ladro', 'Mestiere', 1, '🥷 💰 🌙 🏃', []],
+    ['Pirata informatico', 'Mestiere', 2, '👨‍💻 🏴‍☠️ 🔓', ['hacker']],
+    ['Influencer', 'Mestiere', 1, '🤳 📱 ❤️ 💸', []],
+    ['Youtuber', 'Mestiere', 1, '📹 ▶️ 👍 🔔', []],
+    ['Modella', 'Mestiere', 1, '👠 👗 📸 💃', []],
+    ['Stilista', 'Mestiere', 2, '👗 ✏️ ✂️ 🌟', []],
+    ['Truccatore', 'Mestiere', 2, '💄 🖌️ 😊', ['truccatrice']],
+    ['Tatuatore', 'Mestiere', 2, '💉 💪 🐉 🖋️', []],
+    ['Estetista', 'Mestiere', 2, '💅 🧖 👩', []],
+    ['Orologiaio', 'Mestiere', 2, '⌚ 🔧 🔍 👴', []],
+    ['Gioielliere', 'Mestiere', 2, '💍 💎 🔍 🏪', []],
+    ['Calzolaio', 'Mestiere', 2, '👞 🔨 👴', []],
+    ['Cartomante', 'Mestiere', 1, '🔮 🃏 👩 ✨', ['indovina']],
+    ['Becchino', 'Mestiere', 2, '⚰️ ⛏️ 🪦 👨', []],
+    ['Guardiano del faro', 'Mestiere', 2, '🗼 💡 🌊 👨', []],
+    ['Capitano della nave', 'Mestiere', 1, '🚢 👨‍✈️ ⚓', ['capitano']],
+    ['Marinaio', 'Mestiere', 1, '⚓ 🌊 👕 🚢', []],
+    ['Palombaro', 'Mestiere', 3, '🤿 🌊 ⬇️ 🔩', []],
+    ['Minatore', 'Mestiere', 2, '⛏️ 🪨 🔦 👷', []],
+    ['Boscaiolo', 'Mestiere', 1, '🪓 🌲 🪵 🧔', []],
+    ['Apicoltore', 'Mestiere', 1, '🐝 🍯 👨‍🌾', []],
+    ['Pastore', 'Mestiere', 1, '🐑 🐑 🐕 👨', []],
+    ['Vigile urbano', 'Mestiere', 1, '👮 🚦 📝 🚗', ['vigile']],
+    ['Controllore del treno', 'Mestiere', 2, '🚂 🎫 👮', ['controllore']],
+    ['Netturbino', 'Mestiere', 2, '🗑️ 🚛 🧹', ['spazzino']],
+    ['Traduttore', 'Mestiere', 3, '🇬🇧 ➡️ 🇮🇹 📖', []],
+    ['Astronomo', 'Mestiere', 2, '🔭 ⭐ 🌌 👨‍🔬', []],
+    ['Vulcanologo', 'Mestiere', 2, '🌋 🔬 👨‍🔬', []],
+    ['Meteorologo', 'Mestiere', 2, '☀️ 🌧️ 🌡️ 📺', []],
+    ['Paleontologo', 'Mestiere', 3, '🦖 🦴 🖌️ 👨‍🔬', []],
+    ['Doppiatore', 'Mestiere', 3, '🎙️ 🎬 🗣️ 👤', []],
+    ['Controfigura', 'Mestiere', 3, '🎬 💥 🤸 👤', ['stuntman']],
+    ['Direttore d’orchestra', 'Mestiere', 1, '🎼 🎻 🎺 👨 🪄', []],
+    ['Assaggiatore', 'Mestiere', 3, '👅 🍷 📝', []],
+    ['Dog sitter', 'Mestiere', 1, '🐕 🐩 🐶 🚶', []],
+    ['Baby sitter', 'Mestiere', 1, '👶 🧸 👩 🌃', []],
+    ['Bidello', 'Mestiere', 2, '🏫 🧹 🔔 👨', []],
+    ['Rappresentante di classe', 'Mestiere', 3, '🏫 🙋 📋 🗳️', []],
+    // canzone (altri)
+    ['Nella vecchia fattoria', 'Canzone', 1, '👴 🚜 🐄 🐷 🎶', []],
+    ['Ci vuole un fiore', 'Canzone', 1, '🌸 🪵 🌳 ⛰️', []],
+    ['Se sei felice tu lo sai batti le mani', 'Canzone', 1, '😊 👏 👏', ['se sei felice']],
+    ['Fra Martino campanaro', 'Canzone', 1, '👨 ⛪ 🔔 😴', ['fra martino']],
+    ['Giro giro tondo', 'Canzone', 1, '🔄 👧 👦 🌍', []],
+    ['Quarantaquattro gatti', 'Canzone', 1, '4️⃣ 4️⃣ 🐱', ['44 gatti']],
+    ['Il coccodrillo come fa', 'Canzone', 1, '🐊 ❓ 🗣️', []],
+    ['Il ballo del qua qua', 'Canzone', 1, '💃 🦆 🦆', ['ballo del qua qua']],
+    ['La canzone del sole', 'Canzone', 2, '🎶 ☀️ 👱 🌊', ['canzone del sole']],
+    ['Tu scendi dalle stelle', 'Canzone', 1, '👶 ⬇️ ⭐ 🎄', []],
+    ['Astro del ciel', 'Canzone', 2, '⭐ ☁️ 🎄 👶', []],
+    ['Bianco Natale', 'Canzone', 1, '⚪ ❄️ 🎄', []],
+    ['Last Christmas', 'Canzone', 2, '🔚 🎄 💔 🎁', []],
+    ['All I Want for Christmas Is You', 'Canzone', 2, '🎄 🎁 👉 ❤️', []],
+    ['Feliz Navidad', 'Canzone', 2, '😊 🎄 🇪🇸 🎶', []],
+    ['Volevo un gatto nero', 'Canzone', 1, '🙏 🐈‍⬛ 🐊', []],
+    ['Vamos a la playa', 'Canzone', 1, '🏃 🏖️ 🇪🇸 ☀️', []],
+    ['Con te partirò', 'Canzone', 2, '👫 ✈️ 👋 🎤', []],
+    ['Caruso', 'Canzone', 3, '🌊 👨 🎤 👧', []],
+    ['Quattro marzo 1943', 'Canzone', 3, '4️⃣ 📅 👶 ⚓', ['4 marzo 1943']],
+    ['Attenti al lupo', 'Canzone', 1, '⚠️ 🐺 🏠', []],
+    ['L’anno che verrà', 'Canzone', 2, '📅 🔜 ✍️ 👬', ['caro amico ti scrivo']],
+    ['La guerra di Piero', 'Canzone', 3, '🪖 🌾 🌷 💀', ['guerra di piero']],
+    ['Bocca di rosa', 'Canzone', 2, '👄 🌹 🚂', []],
+    ['Don Raffaè', 'Canzone', 3, '☕ ⛓️ 👨‍💼 📰', []],
+    ['Il gatto e la volpe', 'Canzone', 1, '🐱 🦊 🤝', ['gatto e la volpe']],
+    ['Sono solo canzonette', 'Canzone', 3, '🤷 🎵 🎶 😏', []],
+    ['Viva la mamma', 'Canzone', 1, '🎉 👩 ❤️', []],
+    ['Notti magiche', 'Canzone', 3, '🌃 ✨ ⚽ 🇮🇹', []],
+    ['Gloria', 'Canzone', 2, '👩 🎤 🙌 🌟', []],
+    ['Self Control', 'Canzone', 3, '🙋 🎮 🌃 🏃', []],
+    ['Tanti auguri', 'Canzone', 2, '🎂 🎉 💃 👱', []],
+    ['Rumore', 'Canzone', 3, '🔊 😱 💃 🌃', []],
+    ['Maledetta primavera', 'Canzone', 2, '😡 🌸 💔', []],
+    ['Almeno tu nell’universo', 'Canzone', 3, '👤 ☝️ 🌌 ❤️', []],
+    ['Vattene amore', 'Canzone', 2, '👋 ❤️ 🐱 🐱', []],
+    ['Laura non c’è', 'Canzone', 2, '👩 ❌ 😢 🎤', []],
+    ['50 Special', 'Canzone', 1, '🛵 5️⃣ 0️⃣ ⛰️ 😎', []],
+    ['Certe notti', 'Canzone', 3, '🌃 🚗 🍺 📻', []],
+    ['Urlando contro il cielo', 'Canzone', 2, '😱 ☁️ 🎤', []],
+    ['Ragazzo fortunato', 'Canzone', 2, '👦 🍀 😊', []],
+    ['L’ombelico del mondo', 'Canzone', 2, '🌍 💃 🥁 🎉', ['ombelico del mondo']],
+    ['Ciao mamma guarda come mi diverto', 'Canzone', 2, '👋 👩 👀 🥳', []],
+    ['La notte vola', 'Canzone', 2, '🌃 ✈️ 💃', []],
+    ['Sarà perché ti amo', 'Canzone', 1, '❓ ❤️ 🎶 💃', []],
+    ['Musica è', 'Canzone', 3, '🎵 🟰 ❓', []],
+    ['Bruci la città', 'Canzone', 3, '🔥 🏙️ 💔', []],
+    ['Le tagliatelle di nonna Pina', 'Canzone', 1, '🍝 👵 💪', ['tagliatelle di nonna pina']],
+    ['Una zebra a pois', 'Canzone', 1, '1️⃣ 🦓 🔴 ⚫', []],
+    ['Il valzer del moscerino', 'Canzone', 1, '💃 🦟 🎶', ['valzer del moscerino']],
+    ['Samarcanda', 'Canzone', 3, '🐎 💀 🏙️ 🏃', []],
+    ['Alla fiera dell’est', 'Canzone', 2, '🎪 ➡️ 🐭 💰', []],
+    ['Zitti e buoni', 'Canzone', 2, '🤫 😇 🎸', []],
+    ['Soldi', 'Canzone', 2, '💰 💸 👏 👏', []],
+    ['Occidentali’s Karma', 'Canzone', 2, '🦍 🧘 💃 🌍', []],
+    ['Musica leggerissima', 'Canzone', 2, '🎵 🪶 🕺', []],
+    ['Brividi', 'Canzone', 2, '🥶 🥶 👬 🚲', []],
+    ['Cenere', 'Canzone', 3, '🔥 ⚱️ 🎤', []],
+    ['La noia', 'Canzone', 2, '🥱 💃 🎤', []],
+    ['Thriller', 'Canzone', 2, '🧟 🌕 💃 😱', []],
+    ['Billie Jean', 'Canzone', 3, '🕺 👶 ❌ 👩', []],
+    ['Beat It', 'Canzone', 3, '🥊 🏃 🎸', []],
+    ['Smooth Criminal', 'Canzone', 3, '🕺 🔫 🎩', []],
+    ['Hey Jude', 'Canzone', 3, '👋 👨 🎹 🎶', []],
+    ['Let It Be', 'Canzone', 3, '🎹 🕊️ 🙏', []],
+    ['Here Comes the Sun', 'Canzone', 2, '➡️ ☀️ 🎸', []],
+    ['Stairway to Heaven', 'Canzone', 2, '🪜 ☁️ 😇 🎸', []],
+    ['Highway to Hell', 'Canzone', 1, '🛣️ 🔥 😈 🎸', []],
+    ['Wonderwall', 'Canzone', 3, '✨ 🧱 🎸', []],
+    ['Sweet Child O’ Mine', 'Canzone', 3, '🍬 👶 ⛏️ 🎸', []],
+    ['Eye of the Tiger', 'Canzone', 1, '👁️ 🐯 🥊', []],
+    ['We Will Rock You', 'Canzone', 2, '👏 🪨 👉 🎸', []],
+    ['Another Brick in the Wall', 'Canzone', 2, '🧱 🧱 🏫 🚫', []],
+    ['Purple Rain', 'Canzone', 1, '🟣 🌧️ 🎸', []],
+    ['Singin’ in the Rain', 'Canzone', 1, '🎤 🌧️ ☂️ 💃', ['cantando sotto la pioggia']],
+    ['Umbrella', 'Canzone', 1, '☂️ 🎤 👩 🌧️', []],
+    ['Diamonds', 'Canzone', 1, '💎 ✨ 🎤 ☁️', []],
+    ['Firework', 'Canzone', 1, '🎆 🎤 👩', []],
+    ['Rolling in the Deep', 'Canzone', 3, '🔄 🌊 ⬇️ 🔥', []],
+    ['Someone Like You', 'Canzone', 3, '👤 🟰 👉 💔', []],
+    ['Shape of You', 'Canzone', 2, '📐 👉 💃', []],
+    ['Happy', 'Canzone', 1, '😊 👏 🎩 🎶', []],
+    ['Bad Guy', 'Canzone', 1, '😈 👨 🎤 🟢', []],
+    ['Shake It Off', 'Canzone', 2, '💃 🤷 🎶', []],
+    ['Flowers', 'Canzone', 1, '💐 🙋 🎤', []],
+    ['YMCA', 'Canzone', 1, '👮 👷 🤠 🙆 🎶', []],
+    ['Dancing Queen', 'Canzone', 1, '💃 👸 1️⃣ 7️⃣', []],
+    ['Barbie Girl', 'Canzone', 2, '👱 💗 🚗 🎶', []],
+    ['Baby Shark', 'Canzone', 1, '👶 🦈 🎶', []],
+    ['Livin’ la vida loca', 'Canzone', 2, '❤️ 🤪 💃 🎤', []],
+    // cibo (altri)
+    ['Amatriciana', 'Cibo', 2, '🍝 🥓 🍅 🧀', []],
+    ['Cacio e pepe', 'Cibo', 2, '🧀 🍝 ⚫ 🏛️', []],
+    ['Pasta al forno', 'Cibo', 1, '🍝 🔥 🧀', []],
+    ['Gnocchi', 'Cibo', 2, '🥔 🍝 📅', []],
+    ['Tortellini in brodo', 'Cibo', 1, '🍝 🍲 🎄', ['tortellini']],
+    ['Spaghetti aglio olio e peperoncino', 'Cibo', 2, '🍝 🧄 🫒 🌶️', ['aglio e olio']],
+    ['Trofie al pesto', 'Cibo', 3, '🍝 🌿 🥜 🌊', []],
+    ['Orecchiette alle cime di rapa', 'Cibo', 3, '👂 🍝 🥦', ['orecchiette']],
+    ['Pasta e fagioli', 'Cibo', 1, '🍝 🫘 🥣', []],
+    ['Insalata di riso', 'Cibo', 1, '🥗 🍚 ☀️', []],
+    ['Paella', 'Cibo', 2, '🍚 🦐 🥘 🇪🇸', []],
+    ['Fish and chips', 'Cibo', 1, '🐟 🍟 🇬🇧', []],
+    ['Pollo arrosto', 'Cibo', 1, '🐔 🔥 🍗', []],
+    ['Uovo sodo', 'Cibo', 1, '🥚 💧 🔥', []],
+    ['Uovo al tegamino', 'Cibo', 1, '🍳 🧂', ['uovo fritto']],
+    ['Prosciutto e melone', 'Cibo', 1, '🥓 🍈 ☀️', []],
+    ['Caprese', 'Cibo', 2, '🍅 🧀 🌿 🏝️', []],
+    ['Vitello tonnato', 'Cibo', 3, '🐮 🐟 🍽️', []],
+    ['Fritto misto di pesce', 'Cibo', 2, '🦐 🦑 🐟 🔥', ['fritto misto']],
+    ['Impepata di cozze', 'Cibo', 3, '🦪 ⚫ 🥘 🌊', []],
+    ['Sarde in saor', 'Cibo', 3, '🐟 🧅 🛶', []],
+    ['Baccalà', 'Cibo', 3, '🐟 🧂 🎄', []],
+    ['Caponata', 'Cibo', 3, '🍆 🍅 🫒 🌋', []],
+    ['Parmigiana di melanzane', 'Cibo', 2, '🍆 🍅 🧀 🔥', ['parmigiana']],
+    ['Focaccia genovese', 'Cibo', 2, '🫓 🫒 🌊', ['focaccia']],
+    ['Piadina romagnola', 'Cibo', 2, '🫓 🥓 🧀 🏖️', ['piadina']],
+    ['Tramezzino', 'Cibo', 2, '🥪 🔺 🛶', []],
+    ['Toast', 'Cibo', 1, '🍞 🧀 🥓 🔥', []],
+    ['Olive all’ascolana', 'Cibo', 3, '🫒 🥩 🔥', ['olive ascolane']],
+    ['Supplì', 'Cibo', 3, '🍚 🧀 📞 🏛️', []],
+    ['Sfogliatella', 'Cibo', 3, '🥐 🐚 🌋', []],
+    ['Babà al rum', 'Cibo', 2, '🧁 🥃 🌋', ['babà']],
+    ['Panna cotta', 'Cibo', 2, '🥛 🔥 🍮', []],
+    ['Profiterole', 'Cibo', 3, '🍫 ⚪ ⚪ 🍰', []],
+    ['Zuppa inglese', 'Cibo', 2, '🥣 🇬🇧 🍰', []],
+    ['Torta della nonna', 'Cibo', 1, '🥧 👵 🌰', []],
+    ['Crostata di marmellata', 'Cibo', 1, '🥧 🍓 🍯', ['crostata']],
+    ['Pane e Nutella', 'Cibo', 1, '🍞 🍫 🌰 😋', ['nutella']],
+    ['Frittelle di Carnevale', 'Cibo', 2, '🍩 🎭 🔥', ['frittelle']],
+    ['Torrone', 'Cibo', 2, '🍯 🌰 🎄 🍫', []],
+    ['Mandorle caramellate', 'Cibo', 3, '🌰 🍬 🎪', []],
+    ['Granita siciliana', 'Cibo', 2, '🧊 🍋 🌋 🥐', ['granita']],
+    ['Affogato al caffè', 'Cibo', 2, '🍨 ☕ 🌊', ['affogato']],
+    ['Cappuccino', 'Cibo', 1, '☕ 🥛 🥐 🌅', []],
+    ['Tè freddo', 'Cibo', 1, '🍵 🧊 ☀️', []],
+    ['Latte e biscotti', 'Cibo', 1, '🥛 🍪 🌅', []],
+    ['Limonata', 'Cibo', 1, '🍋 💧 🧊', []],
+    ['Spritz', 'Cibo', 2, '🟠 🥂 🧊 🫒', []],
+    ['Vin brulé', 'Cibo', 2, '🍷 🔥 🍊 ⛄', []],
+    ['Bistecca', 'Cibo', 1, '🥩 🔥 🍴', []],
+    ['Salsiccia e friarielli', 'Cibo', 3, '🌭 🥦 🌋', []],
+    ['Fonduta', 'Cibo', 2, '🫕 🧀 ⛰️', []],
+    ['Tacos', 'Cibo', 1, '🌮 🇲🇽 🌶️', []],
+    ['Involtini primavera', 'Cibo', 2, '🥟 🌸 🇨🇳', []],
+    ['Riso alla cantonese', 'Cibo', 2, '🍚 🥚 🇨🇳', []],
+    ['Ramen', 'Cibo', 2, '🍜 🥚 🇯🇵', []],
+    ['Croissant', 'Cibo', 1, '🥐 🇫🇷 ☕', ['cornetto']],
+    ['Crêpes alla Nutella', 'Cibo', 2, '🥞 🍫 🇫🇷', ['crepes']],
+    // luogo (altri)
+    ['Torre Eiffel', 'Luogo', 1, '🗼 🇫🇷 🥖', []],
+    ['Arco di Trionfo', 'Luogo', 3, '🏛️ 🏆 🇫🇷', []],
+    ['Museo del Louvre', 'Luogo', 2, '🖼️ 🔺 🇫🇷', ['louvre']],
+    ['Big Ben', 'Luogo', 1, '🕰️ 🇬🇧 🔔', []],
+    ['Stonehenge', 'Luogo', 2, '🪨 🪨 ⭕ 🇬🇧', []],
+    ['Grand Canyon', 'Luogo', 2, '🏜️ 🕳️ 🇺🇸', []],
+    ['Cascate del Niagara', 'Luogo', 2, '🌊 ⬇️ 🇨🇦 🛥️', []],
+    ['Isola di Pasqua', 'Luogo', 1, '🏝️ 🗿 🐰', []],
+    ['Machu Picchu', 'Luogo', 2, '⛰️ 🦙 🏛️ 🇵🇪', []],
+    ['Taj Mahal', 'Luogo', 2, '🕌 🇮🇳 ❤️', []],
+    ['Monte Everest', 'Luogo', 1, '🏔️ 🧗 🔝', ['everest']],
+    ['Cappella Sistina', 'Luogo', 2, '⛪ 🎨 👆 🇻🇦', []],
+    ['Fontana di Trevi', 'Luogo', 1, '⛲ 🪙 🏛️', []],
+    ['Piazza San Pietro', 'Luogo', 2, '⛪ 🇻🇦 👥 🕊️', []],
+    ['Bocca della Verità', 'Luogo', 2, '👄 ✋ 😱 ✅', []],
+    ['Ponte di Rialto', 'Luogo', 2, '🌉 🛶 🎭', []],
+    ['Ponte Vecchio', 'Luogo', 2, '🌉 👴 💍 🌸', []],
+    ['Duomo di Milano', 'Luogo', 1, '⛪ 🏙️ 🌫️', ['duomo']],
+    ['Arena di Verona', 'Luogo', 2, '🏟️ 🎭 🌹', []],
+    ['Pompei', 'Luogo', 1, '🌋 🏚️ 💀', []],
+    ['Capri', 'Luogo', 2, '🏝️ 🔵 🍋 🥂', []],
+    ['Matera', 'Luogo', 3, '🪨 🏘️ 🕳️', []],
+    ['Alberobello', 'Luogo', 3, '🌳 😍 🛖 ⚪', ['trulli']],
+    ['Portofino', 'Luogo', 3, '⛵ 🚪 🍷 🏘️', []],
+    ['Cinque Terre', 'Luogo', 1, '5️⃣ 🌍 🌊 🏘️', []],
+    ['Lago di Garda', 'Luogo', 2, '💧 ⛵ 🏄 🍋', []],
+    ['Etna', 'Luogo', 1, '🌋 🏝️ 🔥', []],
+    ['Gardaland', 'Luogo', 1, '🎢 🐉 🎡 🇮🇹', []],
+    ['Disneyland', 'Luogo', 1, '🏰 🐭 🎆 🎢', []],
+    ['San Marino', 'Luogo', 2, '⛰️ 🏰 🤏 🏍️', []],
+    ['Montecarlo', 'Luogo', 2, '🎰 🏎️ 🛥️ 👑', []],
+    ['Svizzera', 'Luogo', 1, '🇨🇭 🍫 ⌚ 🧀', []],
+    ['Olanda', 'Luogo', 1, '🌷 🚲 🇳🇱', ['paesi bassi']],
+    ['Spagna', 'Luogo', 1, '💃 🐂 🥘 🇪🇸', []],
+    ['Grecia', 'Luogo', 1, '🏛️ 🫒 🏖️ 🇬🇷', []],
+    ['Irlanda', 'Luogo', 1, '☘️ 🍺 🌧️ 🇮🇪', []],
+    ['Scozia', 'Luogo', 2, '👨 👗 🎶 🦕', []],
+    ['Islanda', 'Luogo', 2, '🧊 🌋 🐴 🌌', []],
+    ['Norvegia', 'Luogo', 2, '🇳🇴 🐟 🌌 ❄️', []],
+    ['Lapponia', 'Luogo', 2, '🎅 🦌 ❄️ 🏠', []],
+    ['Russia', 'Luogo', 1, '🇷🇺 🪆 ❄️ 🐻', []],
+    ['Messico', 'Luogo', 1, '🇲🇽 🌮 🌵 💀', []],
+    ['Brasile', 'Luogo', 1, '🇧🇷 ⚽ 💃 🏖️', []],
+    ['Cuba', 'Luogo', 2, '🇨🇺 🚗 🚬 🏝️', []],
+    ['Hawaii', 'Luogo', 1, '🌺 🏄 🌋 🍍', []],
+    ['India', 'Luogo', 1, '🇮🇳 🐘 🍛 🧘', []],
+    ['Cina', 'Luogo', 1, '🇨🇳 🐼 🥢 🐉', []],
+    ['Marocco', 'Luogo', 2, '🇲🇦 🐪 🍵 🏜️', []],
+    ['Triangolo delle Bermuda', 'Luogo', 1, '🔺 🌊 ✈️ ❓', []],
+    ['Area 51', 'Luogo', 2, '👽 5️⃣ 1️⃣ 🚫', []],
+    ['Marte', 'Luogo', 1, '🔴 🪐 🤖 👽', []],
+    ['Buco nero', 'Luogo', 2, '🕳️ ⚫ 🌌', []],
+    ['Isola deserta', 'Luogo', 1, '🏝️ 🌴 🚫 👥', []],
+    ['Casa stregata', 'Luogo', 1, '🏚️ 👻 🦇', []],
+    ['Museo delle cere', 'Luogo', 2, '🏛️ 🕯️ 🧍 🌟', []],
+    ['Ristorante', 'Luogo', 1, '🍽️ 🍷 👨‍🍳', []],
+    ['Pizzeria', 'Luogo', 1, '🍕 🔥 🍺 🏠', []],
+    ['Pasticceria', 'Luogo', 1, '🧁 🍰 🏪', []],
+    ['Farmacia', 'Luogo', 1, '💊 🏪 ➕', []],
+    ['Banca', 'Luogo', 1, '🏦 💰 💳', []],
+    ['Tribunale', 'Luogo', 1, '⚖️ 👨‍⚖️ 🏛️', []],
+    ['Prigione', 'Luogo', 1, '⛓️ 🔒 👮 🍞', ['carcere']],
+    ['Fattoria', 'Luogo', 1, '🐄 🐔 🚜 🌾', []],
+    ['Acquario', 'Luogo', 1, '🐠 🐟 🦈 🪟', []],
+    ['Piscina', 'Luogo', 1, '🏊 💧 🩱', []],
+    ['Distributore di benzina', 'Luogo', 2, '⛽ 🚗 👨 💶', ['benzinaio']],
+    ['Autogrill', 'Luogo', 3, '🛣️ 🥪 ☕ 🚻', []],
+    ['Sala d’attesa', 'Luogo', 2, '🪑 ⏳ 📰 😒', []],
+    ['Ascensore', 'Luogo', 1, '⬆️ ⬇️ 🚪 🏢', []],
+    ['Soffitta', 'Luogo', 2, '🏠 ⬆️ 📦 🕸️', []],
+    ['Cantina', 'Luogo', 2, '🏠 ⬇️ 🍷 🕸️', []],
+    // cosa (altri)
+    ['Compiti delle vacanze', 'Cosa', 1, '📚 🏖️ 😩 ✏️', []],
+    ['Gita scolastica', 'Cosa', 1, '🏫 🚌 🎒 😄', []],
+    ['Interrogazione a sorpresa', 'Cosa', 2, '👨‍🏫 ❓ 😱 🎁', []],
+    ['Pagella', 'Cosa', 1, '📄 🔟 😰 👪', []],
+    ['Ricreazione', 'Cosa', 1, '🔔 🏃 🥪 😄', []],
+    ['Esame di maturità', 'Cosa', 2, '📝 😰 🎓 ☀️', ['maturità']],
+    ['Colloquio di lavoro', 'Cosa', 2, '👔 💼 🗣️ 😰', []],
+    ['Riunione su Zoom', 'Cosa', 2, '💻 👥 🔇 😴', ['videochiamata']],
+    ['Pausa caffè', 'Cosa', 1, '⏸️ ☕ 💬', []],
+    ['Lunedì mattina', 'Cosa', 1, '📅 😩 ⏰ ☕', ['lunedì']],
+    ['Venerdì sera', 'Cosa', 2, '📅 🎉 🍻 🌃', []],
+    ['Ferragosto', 'Cosa', 1, '☀️ 🍉 🏖️ 🎆', []],
+    ['Pranzo della domenica', 'Cosa', 1, '🍝 👪 📅 👵', []],
+    ['Cenone di Natale', 'Cosa', 1, '🎄 🍽️ 👪 🥂', []],
+    ['Calendario dell’Avvento', 'Cosa', 2, '📅 🎄 🍫 🚪', []],
+    ['Letterina a Babbo Natale', 'Cosa', 1, '✉️ ➡️ 🎅', []],
+    ['Recita di Natale', 'Cosa', 2, '🎭 👼 🎄 👪', []],
+    ['Bacio sotto il vischio', 'Cosa', 2, '💋 🌿 🎄 💏', []],
+    ['Battaglia di palle di neve', 'Cosa', 1, '⚔️ ⚪ ❄️ 😂', ['palle di neve']],
+    ['Settimana bianca', 'Cosa', 2, '7️⃣ 📅 ⚪ 🎿', []],
+    ['Ora legale', 'Cosa', 2, '⏰ ⏩ 😴 ⚖️', []],
+    ['Eclissi di Luna', 'Cosa', 2, '🌕 ➡️ 🌑 🔭', []],
+    ['Aurora boreale', 'Cosa', 2, '🌌 🟢 ❄️ 🤩', []],
+    ['Doppio arcobaleno', 'Cosa', 1, '🌈 🌈 😍', []],
+    ['Ondata di caldo', 'Cosa', 1, '🌊 🥵 🌡️ ☀️', []],
+    ['Sabbie mobili', 'Cosa', 2, '🏜️ ⬇️ 🧍 😱', []],
+    ['Caccia ai fantasmi', 'Cosa', 1, '🔦 👻 🏚️', []],
+    ['Seduta spiritica', 'Cosa', 2, '🪑 👻 🕯️ 🙌', []],
+    ['Lettura della mano', 'Cosa', 3, '📖 ✋ 🔮', []],
+    ['Venerdì 17', 'Cosa', 1, '📅 1️⃣ 7️⃣ 😨 🐈‍⬛', []],
+    ['Principe azzurro', 'Cosa', 1, '🤴 🔵 🐎 ❤️', []],
+    ['Addio al nubilato', 'Cosa', 2, '👋 👰 👯 🎉', []],
+    ['Proposta di matrimonio', 'Cosa', 1, '🧎 💍 ❓ 👩', []],
+    ['Anniversario di nozze', 'Cosa', 2, '📅 💍 ❤️ 🥂', ['anniversario']],
+    ['Appuntamento al buio', 'Cosa', 1, '❤️ 🌑 ❓ 👫', []],
+    ['Triangolo amoroso', 'Cosa', 2, '🔺 ❤️ 👨 👩 👨', []],
+    ['Suocera invadente', 'Cosa', 2, '👵 🚪 😤 👫', ['suocera']],
+    ['Vicino rumoroso', 'Cosa', 2, '🏠 🔊 😡 🏠', []],
+    ['Riunione di condominio', 'Cosa', 2, '🏢 👥 😡 📋', []],
+    ['Bolletta della luce', 'Cosa', 2, '💡 📄 💸 😱', []],
+    ['Multa per divieto di sosta', 'Cosa', 2, '🚗 🚫 📝 💸', ['multa']],
+    ['Gomma a terra', 'Cosa', 1, '🚗 ⬇️ 💨 🔧', []],
+    ['Traffico dell’ora di punta', 'Cosa', 1, '🚗 🚗 🚗 😤 ⏰', ['traffico']],
+    ['Valigia smarrita', 'Cosa', 2, '🧳 ❓ ✈️ 😫', []],
+    ['Volo cancellato', 'Cosa', 1, '✈️ ❌ 😡', []],
+    ['Giro in mongolfiera', 'Cosa', 2, '🎈 🧺 ☁️ 😍', []],
+    ['Crociera', 'Cosa', 1, '🛳️ 🌊 🍹 ☀️', []],
+    ['Notte in tenda', 'Cosa', 1, '⛺ 🌙 🔥', []],
+    ['Falò sulla spiaggia', 'Cosa', 1, '🔥 🏖️ 🎸 🌙', []],
+    ['Scottatura solare', 'Cosa', 1, '☀️ 🔴 😖 🏖️', ['scottatura']],
+    ['Castello di sabbia', 'Cosa', 1, '🏰 🏖️ 👦', []],
+    ['Gelato caduto', 'Cosa', 1, '🍦 ⬇️ 😭', []],
+    ['Pizza a domicilio', 'Cosa', 1, '🍕 🛵 🏠', []],
+    ['Dieta', 'Cosa', 1, '🥗 ⚖️ 🚫 🍰', []],
+    ['Abbuffata', 'Cosa', 2, '🍝 🍕 🍗 🤢', []],
+    ['Karaoke', 'Cosa', 1, '🎤 📺 🎶 😂', []],
+    ['Concerto rock', 'Cosa', 1, '🎸 🤘 👥 🔊', []],
+    ['Serie tv tutta la notte', 'Cosa', 2, '📺 🌃 🍿 😵', []],
+    ['Spoiler', 'Cosa', 2, '🙉 🎬 🔚 😡', []],
+    ['Selfie allo specchio', 'Cosa', 1, '🤳 🪞 😎', []],
+    ['Telefono scarico', 'Cosa', 1, '📱 🔋 ❌ 😱', ['batteria scarica']],
+    ['Password dimenticata', 'Cosa', 2, '🔑 ❓ 🧠 ❌', []],
+    ['Messaggio vocale', 'Cosa', 2, '🎙️ 📱 ⏳ 😒', ['vocale']],
+    ['Gruppo WhatsApp', 'Cosa', 2, '📱 👥 💬 🔕', []],
+    ['Virus del computer', 'Cosa', 2, '💻 🦠 😱', ['virus']],
+    ['Intelligenza artificiale', 'Cosa', 1, '🤖 🧠 💻', []],
+    ['Realtà virtuale', 'Cosa', 2, '🥽 🎮 🌍', []],
+    ['Macchina del tempo', 'Cosa', 1, '🕰️ 🚗 🔙 🔜', []],
+    ['Invasione aliena', 'Cosa', 1, '👽 🛸 🌍 😱', []],
+    ['Fine del mondo', 'Cosa', 1, '🔚 🌍 ☄️ 💥', []],
+    ['Buco nell’ozono', 'Cosa', 2, '🕳️ 🌍 ☀️ 🧴', []],
+    ['Riscaldamento globale', 'Cosa', 2, '🌍 🌡️ 🔥 🧊', []],
+    ['Raccolta differenziata', 'Cosa', 1, '♻️ 🗑️ 📦 🍾', []],
+    ['Sbarco sulla Luna', 'Cosa', 1, '🚀 🌕 👨‍🚀 🇺🇸', []],
+    ['Rivoluzione francese', 'Cosa', 2, '🇫🇷 ⚔️ 👑 🔪', []],
+    ['Scoperta dell’America', 'Cosa', 1, '⛵ 🌎 👀 1️⃣ 4️⃣ 9️⃣ 2️⃣', []],
+    ['Caduta dell’Impero romano', 'Cosa', 3, '⬇️ 👑 🏛️ 💥', []],
+    ['Guerra fredda', 'Cosa', 2, '⚔️ 🥶 🇺🇸 🇷🇺', []],
+    ['Peste nera', 'Cosa', 3, '⚫ 🐀 💀 😷', []],
+    ['Cintura di sicurezza', 'Cosa', 2, '🚗 💺 ✅ 👖', []],
+    ['Sindrome di Stoccolma', 'Cosa', 3, '🧠 🇸🇪 ⛓️ ❤️', []],
+    ['Effetto farfalla', 'Cosa', 2, '🦋 ➡️ 🌪️', []],
+    ['Déjà vu', 'Cosa', 3, '👀 🔁 🤔 🧠', []],
+    ['Colonna sonora', 'Cosa', 2, '🏛️ 🔊 🎬 🎶', []],
+    ['Natura morta', 'Cosa', 3, '🍎 🍇 💀 🖼️', []],
+    // fiaba e libro (altri)
+    ['I vestiti nuovi dell’imperatore', 'Fiaba e libro', 2, '👑 🩲 👀 😂', ['vestiti nuovi dell’imperatore']],
+    ['Il brutto anatroccolo', 'Fiaba e libro', 1, '🦆 😢 ➡️ 🦢', ['brutto anatroccolo']],
+    ['La principessa sul pisello', 'Fiaba e libro', 1, '👸 🛏️ 🟢 😖', ['principessa sul pisello']],
+    ['La piccola fiammiferaia', 'Fiaba e libro', 2, '👧 🔥 ❄️ 😢', ['piccola fiammiferaia']],
+    ['Il soldatino di stagno', 'Fiaba e libro', 2, '🪖 🦵 🔥 💃', ['soldatino di stagno']],
+    ['Hansel e Gretel', 'Fiaba e libro', 1, '👦 👧 🍬 🏠 🧙', []],
+    ['Pollicino', 'Fiaba e libro', 1, '🤏 👦 🍞 🌲', []],
+    ['Il pifferaio magico', 'Fiaba e libro', 1, '🎶 🐀 🐀 👦', ['pifferaio magico']],
+    ['Jack e il fagiolo magico', 'Fiaba e libro', 1, '👦 🫘 ⬆️ ☁️ 👹', ['fagiolo magico']],
+    ['Riccioli d’oro e i tre orsi', 'Fiaba e libro', 1, '👱 🐻 🐻 🐻 🥣', ['riccioli d’oro']],
+    ['La lepre e la tartaruga', 'Fiaba e libro', 1, '🐇 🐢 🏁', ['lepre e la tartaruga']],
+    ['La cicala e la formica', 'Fiaba e libro', 1, '🦗 🎻 🐜 🌾', ['cicala e la formica']],
+    ['Il lupo e l’agnello', 'Fiaba e libro', 2, '🐺 🐑 💧', ['lupo e l’agnello']],
+    ['Il principe ranocchio', 'Fiaba e libro', 1, '🤴 🐸 💋', ['principe ranocchio']],
+    ['Raperonzolo', 'Fiaba e libro', 2, '👱 💇 🏰 🤴', []],
+    ['Barbablù', 'Fiaba e libro', 3, '🧔 🔵 🗝️ 🚪', []],
+    ['Al lupo al lupo', 'Fiaba e libro', 1, '📢 🐺 🐺 👦 🤥', []],
+    ['Alì Babà e i quaranta ladroni', 'Fiaba e libro', 2, '👳 4️⃣ 0️⃣ 🥷 💎', ['ali baba']],
+    ['Sinbad il marinaio', 'Fiaba e libro', 2, '👳 ⛵ 🌊 🐦', ['sinbad']],
+    ['Le mille e una notte', 'Fiaba e libro', 2, '1️⃣ 0️⃣ 0️⃣ 1️⃣ 🌃 👸', ['mille e una notte']],
+    ['La Divina Commedia', 'Fiaba e libro', 2, '📖 🔥 ⛰️ 😇', ['divina commedia']],
+    ['I promessi sposi', 'Fiaba e libro', 2, '👰 🤵 ❌ 📖', ['promessi sposi']],
+    ['Il barone rampante', 'Fiaba e libro', 3, '👦 🌳 🌳 📖', ['barone rampante']],
+    ['Il fu Mattia Pascal', 'Fiaba e libro', 3, '👨 ⚰️ ❓ 📖', ['fu mattia pascal']],
+    ['Uno nessuno e centomila', 'Fiaba e libro', 3, '1️⃣ 0️⃣ 💯 👃', []],
+    ['Il nome della rosa', 'Fiaba e libro', 2, '🏷️ 🌹 📚 🔍', ['nome della rosa']],
+    ['Se questo è un uomo', 'Fiaba e libro', 3, '❓ 👨 ⛓️ 📖', []],
+    ['Cuore', 'Fiaba e libro', 2, '❤️ 📖 🏫 👦', []],
+    ['Le avventure di Gian Burrasca', 'Fiaba e libro', 3, '👦 ⛈️ 📓 😈', ['gian burrasca']],
+    ['Gli esami non finiscono mai', 'Fiaba e libro', 3, '📝 ♾️ 👴 🎭', []],
+    ['Ventimila leghe sotto i mari', 'Fiaba e libro', 2, '🌊 ⬇️ 🐙 📖', []],
+    ['Il giro del mondo in ottanta giorni', 'Fiaba e libro', 2, '🌍 🔄 8️⃣ 0️⃣ 📅 🎩', ['giro del mondo in 80 giorni']],
+    ['Viaggio al centro della Terra', 'Fiaba e libro', 2, '🧳 ➡️ 🌍 🔥', []],
+    ['L’isola del tesoro', 'Fiaba e libro', 1, '🏝️ 💰 🏴‍☠️ 🗺️', ['isola del tesoro']],
+    ['I viaggi di Gulliver', 'Fiaba e libro', 2, '👨 🤏 👥 🪢', ['gulliver']],
+    ['Oliver Twist', 'Fiaba e libro', 3, '👦 🥣 🙏 🇬🇧', []],
+    ['Canto di Natale', 'Fiaba e libro', 2, '🎤 🎄 👻 👴', ['a christmas carol']],
+    ['Piccole donne', 'Fiaba e libro', 1, '🤏 👩 👩 👩 👩', ['quattro piccole donne']],
+    ['Orgoglio e pregiudizio', 'Fiaba e libro', 2, '🦁 😤 👩 🎩', []],
+    ['Cime tempestose', 'Fiaba e libro', 3, '⛰️ ⛈️ 💔 📖', []],
+    ['Il vecchio e il mare', 'Fiaba e libro', 1, '👴 🌊 🎣', ['vecchio e il mare']],
+    ['Il grande Gatsby', 'Fiaba e libro', 2, '🥂 🎩 💚 🎉', ['grande gatsby']],
+    ['La metamorfosi', 'Fiaba e libro', 2, '👨 🛏️ ➡️ 🪳', ['metamorfosi']],
+    ['Delitto e castigo', 'Fiaba e libro', 3, '🪓 👵 ⛓️ 😰', []],
+    ['Guerra e pace', 'Fiaba e libro', 2, '⚔️ 🕊️ 🇷🇺 📖', []],
+    ['Il ritratto di Dorian Gray', 'Fiaba e libro', 3, '🖼️ 👨 😈 👴', ['dorian gray']],
+    ['Assassinio sull’Orient Express', 'Fiaba e libro', 2, '🔪 🚂 🕵️ ❄️', []],
+    ['Dieci piccoli indiani', 'Fiaba e libro', 3, '🔟 🤏 🏝️ 💀', []],
+    ['La fattoria degli animali', 'Fiaba e libro', 2, '🐷 👑 🐴 🚜', ['fattoria degli animali']],
+    ['Il signore delle mosche', 'Fiaba e libro', 3, '👑 🪰 🏝️ 👦', ['signore delle mosche']],
+    ['Io non ho paura', 'Fiaba e libro', 3, '🙋 🚫 😨 🕳️', []],
+    ['Cronache di Narnia', 'Fiaba e libro', 2, '🚪 🦁 ❄️ 🧙', ['narnia']],
+    ['Hunger Games', 'Fiaba e libro', 2, '🏹 👧 🔥 🍞', []],
+    ['Twilight', 'Fiaba e libro', 1, '🧛 ❤️ 👩 🐺', []],
+    ['Il codice da Vinci', 'Fiaba e libro', 2, '🔢 🖼️ 🔍 ✝️', ['codice da vinci']],
+    ['Il diario di Anna Frank', 'Fiaba e libro', 1, '📔 👧 🏠 🤫', ['anna frank']],
+    ['Diario di una schiappa', 'Fiaba e libro', 1, '📓 👦 😅 🏫', []],
+    ['Geronimo Stilton', 'Fiaba e libro', 1, '🐭 📰 👓 🧀', []],
+    // gioco e sport (altri)
+    ['Calcio', 'Gioco e sport', 1, '⚽ 🥅 👕', []],
+    ['Pallavolo', 'Gioco e sport', 1, '🏐 🙌 🥅', []],
+    ['Tennis', 'Gioco e sport', 1, '🎾 👟 ☀️', []],
+    ['Basket', 'Gioco e sport', 1, '🏀 ⬆️ 🧺', ['pallacanestro']],
+    ['Nuoto', 'Gioco e sport', 1, '🏊 💧 🥇', []],
+    ['Sci', 'Gioco e sport', 1, '🎿 ⛷️ 🏔️', []],
+    ['Pattinaggio sul ghiaccio', 'Gioco e sport', 1, '⛸️ 🧊 💃', ['pattinaggio']],
+    ['Pugilato', 'Gioco e sport', 1, '🥊 🥊 🔔', ['boxe']],
+    ['Scherma', 'Gioco e sport', 1, '🤺 🤺 🥇', []],
+    ['Tiro con l’arco', 'Gioco e sport', 1, '🏹 🎯', ['tiro all’arco']],
+    ['Lancio del giavellotto', 'Gioco e sport', 3, '💪 ➡️ 📏 🏟️', ['giavellotto']],
+    ['Salto con l’asta', 'Gioco e sport', 2, '🏃 🪵 ⬆️ 🥇', ['salto in alto']],
+    ['Corsa a ostacoli', 'Gioco e sport', 2, '🏃 🚧 🚧 🏁', []],
+    ['Maratona', 'Gioco e sport', 1, '🏃 🏃 4️⃣ 2️⃣ 🥵', []],
+    ['Staffetta', 'Gioco e sport', 2, '🏃 🤝 🏃 🤝 🏃', []],
+    ['Nuoto sincronizzato', 'Gioco e sport', 2, '🏊 🏊 💃 🎶', []],
+    ['Tuffi', 'Gioco e sport', 1, '🤸 💦 🏊', []],
+    ['Pallanuoto', 'Gioco e sport', 2, '🤽 🥅 💧', []],
+    ['Sollevamento pesi', 'Gioco e sport', 1, '🏋️ 💪 😤', []],
+    ['Tiro alla fune', 'Gioco e sport', 1, '💪 🪢 💪', []],
+    ['Judo', 'Gioco e sport', 2, '🥋 🤼 🇯🇵', []],
+    ['Sumo', 'Gioco e sport', 2, '🤼 🍚 🇯🇵 👑', []],
+    ['Surf', 'Gioco e sport', 1, '🏄 🌊 ☀️', []],
+    ['Equitazione', 'Gioco e sport', 1, '🏇 🐎 🎩', []],
+    ['Polo', 'Gioco e sport', 3, '🐎 🏑 ⚪ 🎩', []],
+    ['Arrampicata', 'Gioco e sport', 1, '🧗 ⛰️ 🪢', []],
+    ['Paracadutismo', 'Gioco e sport', 1, '🪂 ✈️ ☁️ 😱', []],
+    ['Bungee jumping', 'Gioco e sport', 2, '🌉 🪢 ⬇️ 😱', []],
+    ['Curling', 'Gioco e sport', 2, '🥌 🧹 🧊', []],
+    ['Hockey su ghiaccio', 'Gioco e sport', 1, '🏒 🧊 🥅', ['hockey']],
+    ['Baseball', 'Gioco e sport', 1, '⚾ 🧢 🏃 🇺🇸', []],
+    ['Football americano', 'Gioco e sport', 1, '🏈 🪖 🇺🇸', []],
+    ['Rugby', 'Gioco e sport', 1, '🏉 👥 💪', []],
+    ['Golf', 'Gioco e sport', 1, '⛳ 🏌️ 🕳️', []],
+    ['Bowling', 'Gioco e sport', 1, '🎳 👟 💥', []],
+    ['Biliardo', 'Gioco e sport', 1, '🎱 🟢 🎯', []],
+    ['Freccette', 'Gioco e sport', 1, '🎯 👌 🍺', []],
+    ['Ping pong', 'Gioco e sport', 1, '🏓 ⚪ 🇨🇳', ['tennis da tavolo']],
+    ['Fuorigioco', 'Gioco e sport', 2, '⚽ 🚩 🏃 ❌', []],
+    ['Autogol', 'Gioco e sport', 1, '⚽ 🥅 🤦 😱', []],
+    ['Cucchiaio di Totti', 'Gioco e sport', 3, '⚽ 🥄 🐺 🥅', ['cucchiaio']],
+    ['Mano de Dios', 'Gioco e sport', 3, '✋ ⚽ 🙏 🇦🇷', ['mano di dio']],
+    ['Tour de France', 'Gioco e sport', 2, '🚴 🇫🇷 🟡 🏁', []],
+    ['Superbowl', 'Gioco e sport', 3, '🏈 🏆 🎤 🇺🇸', ['super bowl']],
+    ['Palio di Siena', 'Gioco e sport', 2, '🐎 🏁 🏰 🎌', []],
+    ['Monopoly', 'Gioco e sport', 1, '🎲 🏠 💵 🚂', ['monopoli']],
+    ['Risiko', 'Gioco e sport', 2, '🌍 ⚔️ 🎲 🪖', ['risk']],
+    ['Cluedo', 'Gioco e sport', 2, '🔍 🔪 🏠 🎲', []],
+    ['Scarabeo', 'Gioco e sport', 3, '🪲 🧩 📝', ['scrabble']],
+    ['Battaglia navale', 'Gioco e sport', 1, '🚢 💥 🚢 🎯', []],
+    ['Forza 4', 'Gioco e sport', 3, '💪 4️⃣ 🔴 🟡', ['forza quattro']],
+    ['Indovina chi', 'Gioco e sport', 2, '❓ 🧑 👓 🎩', []],
+    ['L’allegro chirurgo', 'Gioco e sport', 2, '😄 👨‍⚕️ 👃 🔴', ['allegro chirurgo']],
+    ['Gioco dell’oca', 'Gioco e sport', 1, '🎲 🦢 🔢', []],
+    ['Nascondino', 'Gioco e sport', 1, '🙈 🔢 🌳 🏃', []],
+    ['Mosca cieca', 'Gioco e sport', 2, '🪰 🙈 🖐️', []],
+    ['Strega comanda color', 'Gioco e sport', 2, '🧙 📢 🎨 🏃', []],
+    ['Un due tre stella', 'Gioco e sport', 1, '1️⃣ 2️⃣ 3️⃣ ⭐', []],
+    ['Campana per terra', 'Gioco e sport', 3, '🔔 🦶 🔢', ['campana']],
+    ['Rubabandiera', 'Gioco e sport', 2, '🥷 🚩 🏃', []],
+    ['Obbligo o verità', 'Gioco e sport', 2, '😈 ❓ ✅ 🍾', []],
+    ['Gioco della bottiglia', 'Gioco e sport', 1, '🎲 🍾 🔄 💋', []],
+    ['Mimo', 'Gioco e sport', 2, '🤐 🎭 🙆 ❓', ['gioco dei mimi']],
+    ['Sasso carta forbici', 'Gioco e sport', 1, '🪨 📄 ✂️', ['morra cinese']],
+    ['Rubamazzo', 'Gioco e sport', 3, '🥷 🃏 🃏', []],
+    ['Scopa', 'Gioco e sport', 2, '🧹 🃏 7️⃣', []],
+    ['Briscola', 'Gioco e sport', 3, '🃏 👑 3️⃣ 💯', []],
+    ['Poker', 'Gioco e sport', 1, '🃏 💰 😎', []],
+    ['Bingo', 'Gioco e sport', 2, '🔢 📢 🎉 👵', []],
+    ['Tombola', 'Gioco e sport', 1, '🔢 🎄 👵 🫘', []],
+    ['Cubo di Rubik', 'Gioco e sport', 1, '🟥 🟦 🟨 🔄 🤯', []],
+    ['Tetris', 'Gioco e sport', 2, '🟦 🟥 ⬇️ 🧱', []],
+    ['Snake', 'Gioco e sport', 2, '🐍 📱 🍎', []],
+    ['Space Invaders', 'Gioco e sport', 2, '👾 👾 🚀 🔫', []],
+    ['Minecraft', 'Gioco e sport', 1, '⛏️ 🟩 🟫 💎', []],
+    ['Fortnite', 'Gioco e sport', 2, '🔫 🏝️ 🪂 💃', []],
+    ['Angry Birds', 'Gioco e sport', 1, '😡 🐦 🐷 💥', []],
+    ['Candy Crush', 'Gioco e sport', 1, '🍬 🍭 💥 📱', []],
+    ['The Sims', 'Gioco e sport', 2, '🏠 👪 💚 🔷', []],
+    ['Tamagotchi', 'Gioco e sport', 2, '🥚 📟 🐣 🍼', []],
+    ['Just Dance', 'Gioco e sport', 1, '💃 🕺 🎮 🎶', []]
   ];
   // la tastiera: gruppi di emoji (le persone usano solo queste; nessuna lettera e nessun numero scritto)
   var PAD = [
     ['😀', 'Facce', '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊'],
     ['👋', 'Mani e corpo', '👋 🤚 ✋ 🖐️ 🖖 👌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦵 🦶 👂 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 💋 🩸 🫂 👣'],
-    ['🧑', 'Persone', '👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 👨‍🦰 👩‍🦰 👨‍🦳 👨‍🦲 🙍 🙎 🙅 🙆 💁 🙋 🧏 🙇 🤦 🤷 🤴 👸 👳 🧕 🤵 👰 🤰 🤱 👼 🎅 🤶 🦸 🦹 🧙 🧚 🧛 🧜‍♀️ 🧜‍♂️ 🧝 🧞 🧟 💆 💇 🚶 🧍 🧎 🏃 💃 🕺 👯 🧖 🧘 🛀 🛌 👭 👫 👬 💏 💑 👪 🗣️ 👤 👥'],
-    ['👩‍🚒', 'Mestieri', '👨‍⚕️ 👩‍⚕️ 👨‍🎓 👩‍🎓 👨‍🏫 👩‍🏫 👨‍⚖️ 👩‍⚖️ 👨‍🌾 👩‍🌾 👨‍🍳 👩‍🍳 👨‍🔧 👩‍🔧 👨‍🏭 👨‍💼 👩‍💼 👨‍🔬 👩‍🔬 👨‍💻 👩‍💻 👨‍🎤 👩‍🎤 👨‍🎨 👩‍🎨 👨‍✈️ 👩‍✈️ 👨‍🚀 👩‍🚀 👨‍🚒 👩‍🚒 👮 👮‍♀️ 🕵️ 💂 👷 🥷 🤹 🧑‍🦯'],
-    ['🐶', 'Animali', '🐶 🐕 🦮 🐩 🐺 🦊 🦝 🐱 🐈 🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 🐎 🦄 🦓 🦌 🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ 🦫 🦔 🦇 🐻 🐻‍❄️ 🐨 🐼 🦥 🦦 🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 🦤 🪶 🦩 🦚 🦜 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 🦭 🐟 🐠 🐡 🦈 🐙 🐚 🦀 🦞 🦐 🦑 🦪 🐌 🦋 🐛 🐜 🐝 🪲 🐞 🦗 🪳 🕷️ 🕸️ 🦂 🦟 🪰 🪱 🦠 🐒 🐵 🦍 🦧'],
-    ['🌳', 'Natura e meteo', '💐 🌸 💮 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 🌱 🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 🍄 🪨 🪵 🌍 🌎 🌏 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌝 🌞 ☀️ ⭐ 🌟 🌠 ☄️ 🪐 🌌 ☁️ ⛅ 🌤️ 🌦️ 🌧️ ⛈️ 🌩️ 🌨️ ❄️ ☃️ ⛄ 🌬️ 💨 🌪️ 🌫️ 🌈 ☔ ⚡ 🔥 💧 🌊 🌋 ⛰️ 🏔️ 🗻 🌅 🌄 🌆 🌇 🌃 🌉 🌁'],
-    ['🍕', 'Cibo e bevande', '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🫒 🍆 🥑 🥦 🥬 🥒 🌶️ 🫑 🌽 🥕 🧄 🧅 🥔 🍠 🫘 🥜 🌰 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍣 🍤 🍥 🥟 🥠 🍡 🍢 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🧃 🥤 🧋 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🧊 🥄 🍴 🍽️ 🥢 🔪'],
-    ['⚽', 'Sport e svago', '⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🎗️ 🎫 🎟️ 🎪 🎭 🎨 🖼️ 🎬 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🕹️ 🎰 🧩 🃏 🀄 🎴'],
-    ['👗', 'Vestiti', '👕 👖 🧣 🧤 🧥 🧦 👗 👘 🥻 🩱 🩲 🩳 👙 👚 👛 👜 👝 🎒 🧳 💼 🩴 👞 👟 🥾 🥿 👠 👡 🩰 👢 👑 👒 🎩 🎓 🧢 🪖 ⛑️ 💄 💍 💎 👓 🕶️ 🥽 🌂 ☂️'],
+    ['🧑', 'Persone', '👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 👨‍🦰 👩‍🦰 👨‍🦳 👨‍🦲 🙍 🙎 🙅 🙆 💁 🙋 🧏 🙇 🤦 🤷 🤴 👸 👳 🧕 🤵 👰 🤰 🤱 👼 🎅 🤶 🦸 🦹 🧙 🧚 🧛 🧜‍♀️ 🧜‍♂️ 🧝 🧞 🧟 💆 💇 🚶 🧍 🧎 🏃 💃 🕺 👯 🧖 🧘 🛀 🛌 👭 👫 👬 💏 💑 👪 🗣️ 👤 👥 👨‍👩‍👧 👨‍👩‍👦 👩‍👧 👨‍👦 👩‍❤️‍👨 🙋‍♂️ 🤷‍♀️ 🤦‍♀️ 🙎‍♂️ 🧙‍♀️ 🧛‍♀️ 🧟‍♀️ 🧚‍♂️ 🦸‍♀️ 🦹‍♀️ 👯‍♂️ 🧖‍♀️ 🧘‍♂️ 🚶‍♀️ 🏃‍♀️ 👨‍🦽 👨‍🦼'],
+    ['👩‍🚒', 'Mestieri', '👨‍⚕️ 👩‍⚕️ 👨‍🎓 👩‍🎓 👨‍🏫 👩‍🏫 👨‍⚖️ 👩‍⚖️ 👨‍🌾 👩‍🌾 👨‍🍳 👩‍🍳 👨‍🔧 👩‍🔧 👨‍🏭 👨‍💼 👩‍💼 👨‍🔬 👩‍🔬 👨‍💻 👩‍💻 👨‍🎤 👩‍🎤 👨‍🎨 👩‍🎨 👨‍✈️ 👩‍✈️ 👨‍🚀 👩‍🚀 👨‍🚒 👩‍🚒 👮 👮‍♀️ 🕵️ 💂 👷 🥷 🤹 🧑‍🦯 👩‍🏭 🕵️‍♀️ 👷‍♀️ 💂‍♀️ 🤹‍♀️'],
+    ['🐶', 'Animali', '🐶 🐕 🦮 🐩 🐺 🦊 🦝 🐱 🐈 🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 🐎 🦄 🦓 🦌 🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ 🦫 🦔 🦇 🐻 🐻‍❄️ 🐨 🐼 🦥 🦦 🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 🦤 🪶 🦩 🦚 🦜 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 🦭 🐟 🐠 🐡 🦈 🐙 🐚 🦀 🦞 🦐 🦑 🦪 🐌 🦋 🐛 🐜 🐝 🪲 🐞 🦗 🪳 🕷️ 🕸️ 🦂 🦟 🪰 🪱 🦠 🐒 🐵 🦍 🦧 🐕‍🦺'],
+    ['🌳', 'Natura e meteo', '💐 🌸 💮 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 🌱 🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 🍄 🪨 🪵 🌍 🌎 🌏 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌝 🌞 ☀️ ⭐ 🌟 🌠 ☄️ 🪐 🌌 ☁️ ⛅ 🌤️ 🌦️ 🌧️ ⛈️ 🌩️ 🌨️ ❄️ ☃️ ⛄ 🌬️ 💨 🌪️ 🌫️ 🌈 ☔ ⚡ 🔥 💧 🌊 🌋 ⛰️ 🏔️ 🗻 🌅 🌄 🌆 🌇 🌃 🌉 🌁 🌀 🌜 🌥️ 🎑 🎋 🎍'],
+    ['🍕', 'Cibo e bevande', '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🫒 🍆 🥑 🥦 🥬 🥒 🌶️ 🫑 🌽 🥕 🧄 🧅 🥔 🍠 🫘 🥜 🌰 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍣 🍤 🍥 🥟 🥠 🍡 🍢 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🧃 🥤 🧋 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🧊 🥄 🍴 🍽️ 🥢 🔪 🥮 🥡 🧉'],
+    ['⚽', 'Sport e svago', '⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🎗️ 🎫 🎟️ 🎪 🎭 🎨 🖼️ 🎬 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🕹️ 🎰 🧩 🃏 🀄 🎴 ♠️ ♥️ ♦️ ♣️ 🏊‍♀️ 🚴‍♀️ 🏄‍♀️ 🤸‍♀️ ⛹️‍♀️ 🏋️‍♀️ 🤾‍♀️ 🧗‍♀️ 🎏'],
+    ['👗', 'Vestiti', '👕 👖 🧣 🧤 🧥 🧦 👗 👘 🥻 🩱 🩲 🩳 👙 👚 👛 👜 👝 🎒 🧳 💼 🩴 👞 👟 🥾 🥿 👠 👡 🩰 👢 👑 👒 🎩 🎓 🧢 🪖 ⛑️ 💄 💍 💎 👓 🕶️ 🥽 🌂 ☂️ 👔 🥼 🦺'],
     ['🏠', 'Casa', '🏠 🏡 🚪 🪟 🛏️ 🛋️ 🪑 🚽 🪠 🚿 🛁 🪒 🧴 🧷 🧹 🧺 🧻 🪣 🧼 🪥 🧽 🧯 🛒 🕯️ 💡 🔦 🏮 🪔 🧸 🪆 🪞 🧶 🧵 🪡 🎁 🎈 🎀 🎊 🎉 🎄 🎃 🎆 🎇 🧨 🎎 🎐 🧧 📦 🗑️ 🛎️ 🔑 🗝️ 🔒 🔓'],
-    ['🔨', 'Oggetti', '🪜 🧲 🔨 🪓 ⛏️ 🔧 🪛 🔩 ⚙️ 🗜️ ⚖️ 🦯 🔗 ⛓️ 🪝 🪢 🧰 🪤 🛢️ 🧪 🧫 🧬 🔬 🔭 📡 💉 💊 🩹 🩺 🌡️ 💣 🔫 🗡️ ⚔️ 🛡️ 🪄 🔮 🧿 📿 💰 💸 💵 💶 💳 🪙 🏺 ⚱️ ⚰️ 🪦 ⚛️ 💈'],
-    ['📱', 'Scuola e tecnologia', '⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💾 💿 📀 📼 📷 📸 📹 🎥 📽️ 🎞️ 📞 ☎️ 📟 📠 📺 📻 🎙️ 🔋 🔌 🧮 📚 📖 📕 📗 📘 📙 📓 📒 📃 📜 📄 📰 🗞️ 🔖 🏷️ ✉️ 📧 📨 📩 📤 📥 📬 📮 🗳️ ✏️ ✒️ 🖋️ 🖊️ 🖌️ 🖍️ 📝 📁 📂 📇 📈 📉 📊 📋 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗃️ 🗄️ 🔍 🔎 🔔 🔕 📢 📣 🔊 🔇'],
-    ['🚗', 'Viaggi', '🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🦽 🛴 🚲 🛵 🏍️ 🛺 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚃 🚋 🚞 🚄 🚅 🚂 🚆 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 💺 🛰️ 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥️ 🛳️ ⛴️ 🚢 ⚓ ⛽ 🚧 🚦 🚏 🗺️ 🧭 🛣️ 🛤️ 🎡 🎢 🎠 ⛲ ⛱️ 🏖️ 🏝️ 🏜️ 🏕️ ⛺ 🛖'],
-    ['🏛️', 'Luoghi', '🏘️ 🏚️ 🏢 🏬 🏣 🏥 🏦 🏨 🏪 🏫 🏩 💒 🏛️ ⛪ 🕌 🕍 🛕 🕋 ⛩️ 🏯 🏰 🗼 🗽 🗿 🏟️ 🏭 🏗️ 🧱 🏙️ 🏞️ 🗾'],
-    ['🏁', 'Bandiere', '🇮🇹 🇫🇷 🇬🇧 🇺🇸 🇩🇪 🇪🇸 🇵🇹 🇬🇷 🇨🇭 🇦🇹 🇳🇱 🇧🇪 🇮🇪 🇸🇪 🇳🇴 🇩🇰 🇫🇮 🇵🇱 🇷🇺 🇺🇦 🇹🇷 🇻🇦 🇪🇬 🇲🇦 🇿🇦 🇳🇬 🇰🇪 🇮🇳 🇨🇳 🇯🇵 🇰🇷 🇹🇭 🇦🇺 🇳🇿 🇨🇦 🇲🇽 🇧🇷 🇦🇷 🇨🇱 🇵🇪 🇨🇴 🇨🇺 🇯🇲 🇮🇱 🇸🇦 🇪🇺 🏳️ 🏴 🏁 🚩 🎌 🏳️‍🌈 🏴‍☠️'],
-    ['❤️', 'Segni', '❤️ 🧡 💛 💚 💙 💜 🤎 🖤 🤍 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💢 💥 💫 💦 💤 💬 💭 🗯️ 🕳️ ✨ 🎵 🎶 ❓ ❔ ❗ ❕ ‼️ ⁉️ ✅ ☑️ ✔️ ❌ ❎ 🚫 ⛔ ⚠️ 🚸 ♻️ ⚜️ 🔱 🔰 ⭕ 🛑 ➕ ➖ ✖️ ➗ 🟰 ♾️ 💲 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↩️ ↪️ ⤴️ ⤵️ 🔃 🔄 🔙 🔚 🔛 🔜 🔝 ⏩ ⏪ ⏫ ⏬ ▶️ ⏸️ ⏹️ ⏺️ ⏭️ ⏮️ 🔀 🔁 🔂 ☮️ ✝️ ☯️ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜ 🔶 🔷 🔸 🔹 🔺 🔻 💠 🔘'],
+    ['🔨', 'Oggetti', '🪜 🧲 🔨 🪓 ⛏️ 🔧 🪛 🔩 ⚙️ 🗜️ ⚖️ 🦯 🔗 ⛓️ 🪝 🪢 🧰 🪤 🛢️ 🧪 🧫 🧬 🔬 🔭 📡 💉 💊 🩹 🩺 🌡️ 💣 🔫 🗡️ ⚔️ 🛡️ 🪄 🔮 🧿 📿 💰 💸 💵 💶 💳 🪙 🏺 ⚱️ ⚰️ 🪦 ⚛️ 💈 🪚 🚬 ☢️ ☣️ 🖲️'],
+    ['📱', 'Scuola e tecnologia', '⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💾 💿 📀 📼 📷 📸 📹 🎥 📽️ 🎞️ 📞 ☎️ 📟 📠 📺 📻 🎙️ 🔋 🔌 🧮 📚 📖 📕 📗 📘 📙 📓 📒 📃 📜 📄 📰 🗞️ 🔖 🏷️ ✉️ 📧 📨 📩 📤 📥 📬 📮 🗳️ ✏️ ✒️ 🖋️ 🖊️ 🖌️ 🖍️ 📝 📁 📂 📇 📈 📉 📊 📋 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗃️ 🗄️ 🔍 🔎 🔔 🔕 📢 📣 🔊 🔇 📔 💌 📶 📳 📴 🔏 🔐 🌐 🗒️ 🔅 🔆'],
+    ['🚗', 'Viaggi', '🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🦽 🛴 🚲 🛵 🏍️ 🛺 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚃 🚋 🚞 🚄 🚅 🚂 🚆 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 💺 🛰️ 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥️ 🛳️ ⛴️ 🚢 ⚓ ⛽ 🚧 🚦 🚏 🗺️ 🧭 🛣️ 🛤️ 🎡 🎢 🎠 ⛲ ⛱️ 🏖️ 🏝️ 🏜️ 🏕️ ⛺ 🛖 🦼 🚝 🚈 🚟 🏧'],
+    ['🏛️', 'Luoghi', '🏘️ 🏚️ 🏢 🏬 🏣 🏥 🏦 🏨 🏪 🏫 🏩 💒 🏛️ ⛪ 🕌 🕍 🛕 🕋 ⛩️ 🏯 🏰 🗼 🗽 🗿 🏟️ 🏭 🏗️ 🧱 🏙️ 🏞️ 🗾 ♨️ 🏤'],
+    ['🏁', 'Bandiere', '🇮🇹 🇫🇷 🇬🇧 🇺🇸 🇩🇪 🇪🇸 🇵🇹 🇬🇷 🇨🇭 🇦🇹 🇳🇱 🇧🇪 🇮🇪 🇸🇪 🇳🇴 🇩🇰 🇫🇮 🇵🇱 🇷🇺 🇺🇦 🇹🇷 🇻🇦 🇪🇬 🇲🇦 🇿🇦 🇳🇬 🇰🇪 🇮🇳 🇨🇳 🇯🇵 🇰🇷 🇹🇭 🇦🇺 🇳🇿 🇨🇦 🇲🇽 🇧🇷 🇦🇷 🇨🇱 🇵🇪 🇨🇴 🇨🇺 🇯🇲 🇮🇱 🇸🇦 🇪🇺 🏳️ 🏴 🏁 🚩 🎌 🏳️‍🌈 🏴‍☠️ 🇭🇷 🇷🇴 🇭🇺 🇨🇿 🇸🇰 🇦🇱 🇷🇸 🇸🇮 🇮🇸 🇲🇹 🇸🇲 🇲🇨 🇱🇺 🇧🇬 🇨🇾 🇸🇳 🇹🇳 🇩🇿 🇬🇭 🇪🇹 🇲🇬 🇮🇷 🇦🇪 🇱🇧 🇵🇰 🇳🇵 🇻🇳 🇮🇩 🇵🇭 🇲🇳 🇭🇹 🇩🇴 🇻🇪 🇪🇨 🇧🇴 🇺🇾'],
+    ['❤️', 'Segni', '❤️ 🧡 💛 💚 💙 💜 🤎 🖤 🤍 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💢 💥 💫 💦 💤 💬 💭 🗯️ 🕳️ ✨ 🎵 🎶 ❓ ❔ ❗ ❕ ‼️ ⁉️ ✅ ☑️ ✔️ ❌ ❎ 🚫 ⛔ ⚠️ 🚸 ♻️ ⚜️ 🔱 🔰 ⭕ 🛑 ➕ ➖ ✖️ ➗ 🟰 ♾️ 💲 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↩️ ↪️ ⤴️ ⤵️ 🔃 🔄 🔙 🔚 🔛 🔜 🔝 ⏩ ⏪ ⏫ ⏬ ▶️ ⏸️ ⏹️ ⏺️ ⏭️ ⏮️ 🔀 🔁 🔂 ☮️ ✝️ ☯️ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜ 🔶 🔷 🔸 🔹 🔺 🔻 💠 🔘 🆓 🆗 🆒 🆙 🔞 🚷 🚳 🚭 📵 🚯 🚱 ♿ 🚻 🚹 🚺 🚼 ☪️ 🕉️ ✡️ ☸️ 🔯 ⛎ 💱 💹 🗨️ ➿ 〰️ ✳️ ❇️'],
     ['🔢', 'Numeri e tempo', '0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 💯 #️⃣ *️⃣ 🔢 🆕 🆘 🆚 ⌛ ⏳ ⏰ ⏱️ ⏲️ 🕰️ 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛 📅 📆 🗓️']
   ].map(function (x) { return { ic: x[0], n: x[1], list: x[2].split(' ') }; });
-  var CATS = ['Film', 'Serie e cartoni', 'Modo di dire', 'Personaggio', 'Mestiere', 'Canzone', 'Cibo', 'Luogo', 'Cosa'];
+  var CATS = ['Film', 'Serie e cartoni', 'Modo di dire', 'Personaggio', 'Mestiere', 'Canzone', 'Cibo', 'Luogo', 'Cosa', 'Fiaba e libro', 'Gioco e sport'];
   return { ITEMS: ITEMS, PAD: PAD, CATS: CATS };
 })();
 if (typeof module !== 'undefined') module.exports = ESData;
 
 /* ===== Emoji in scena: motore delle regole (gira sull'host; lo stato è JSON) =====
+   Modalità (opts.mode):
+   - teams    «A squadre»: quella classica, descritta qui sotto.
+   - ffa      «Tutti contro tutti»: niente squadre; indovinano tutti, i punti vanno al primo e anche al regista.
+   - raffica  «Raffica»: a squadre; nel tempo del turno il regista fa indovinare più titoli che può, uno dopo l'altro.
+   - gara     «Concorso»: tutti raccontano lo STESSO titolo con le emoji, poi si vota (in anonimo) il racconto migliore.
+   Regole in più (opts.extra): a ogni giro di squadre se ne estrae una — few 4 emoji, ban gruppo vietato, noundo buona
+   la prima, nocat senza categoria, memory memoria corta, reverse al contrario, shrink metà tempo, double vale doppio.
+   Opzioni: cat (una sola categoria), aid (a metà tempo quante lettere, poi le iniziali), finale (ultimo giro doppio).
+
    A squadre (2, 3 o 4), da 4 a 12 giocatori. A turno ogni giocatore è il «regista»: sceglie tra un titolo facile
-   (1 punto) e uno difficile (2 punti) — un film, un modo di dire, un personaggio, un cibo, un luogo, una cosa — e lo
+   (1 punto), uno difficile (2 punti) e uno diabolico (3 punti) — un film, un modo di dire, un personaggio, un cibo, un luogo, una cosa — e lo
    racconta ai compagni usando SOLO emoji, una dopo l'altra. I compagni scrivono le risposte; il regista può segnare
    una risposta con 🔥 (ci sei quasi) o ❄️ (fuori strada) e può cambiare titolo una volta.
    - Indovinato: i punti del titolo alla squadra, +1 se nella prima metà del tempo.
@@ -891,7 +1974,36 @@ var ESEngine = (function () {
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var TEAMS = [['Rossi', 0], ['Blu', 1], ['Verdi', 2], ['Gialli', 3]];
   var PICK_MS = 15000, STEAL_MS = 15000, REVEAL_MS = 6500, MAXCLUE = 16, MAXGUESS = 60;
+  var VOTE_MS = 45000, GCLUE = 8, FEW = 4, TITLES = { 1: 3, 2: 5, 3: 8 };
   var OPT = { rounds: [1, 2, 3], time: [60, 80, 100], teams: [2, 3, 4] };
+  var MODES = ['teams', 'ffa', 'raffica', 'gara'];
+  var MODE_NAME = { teams: 'A squadre', ffa: 'Tutti contro tutti', raffica: 'Raffica', gara: 'Concorso' };
+  var RULES = ['few', 'ban', 'noundo', 'nocat', 'memory', 'reverse', 'shrink', 'double'];
+  var RULE_NAME = { few: 'Solo 4 emoji', ban: 'Gruppo vietato', noundo: 'Buona la prima', nocat: 'Senza categoria', memory: 'Memoria corta', reverse: 'Al contrario', shrink: 'Tempo ridotto', double: 'Vale doppio' };
+  var NOT = { gara: ['noundo', 'nocat', 'memory', 'reverse'] };
+  var BANS = ['Facce', 'Persone', 'Animali', 'Cibo e bevande', 'Oggetti', 'Segni', 'Natura e meteo'], LEVELS = ['facile', 'difficile', 'diabolico'];
+  function teamed(m) { return m === 'teams' || m === 'raffica'; }
+  function on(g, r) { return !!(g && g.opts && g.opts.extra && g.rule === r); }
+  function rulePool(o) {
+    var ok = RULES.filter(function (r) { return (NOT[o.mode] || []).indexOf(r) < 0; }), p = ok.filter(function (r) { return o[r]; });
+    return p.length ? p : ok;   // nessuna spuntata: valgono tutte
+  }
+  function cleanOpts(opts) {
+    opts = opts || {};
+    var o = { rounds: pick(OPT.rounds, opts.rounds, 1), time: pick(OPT.time, opts.time, 80), teams: pick(OPT.teams, opts.teams, 2), mode: MODES.indexOf(opts.mode) >= 0 ? opts.mode : 'teams' };
+    o.extra = !!opts.extra; o.aid = !!opts.aid; o.finale = !!opts.finale; o.cat = D.CATS.indexOf(opts.cat) >= 0 ? opts.cat : '';
+    RULES.forEach(function (r) { o[r] = !!opts[r] && (NOT[o.mode] || []).indexOf(r) < 0; });
+    return o;
+  }
+  // controllo prima di iniziare
+  function checkSeats(seats, opts) {
+    var m = opts && MODES.indexOf(opts.mode) >= 0 ? opts.mode : 'teams';
+    if (!teamed(m)) return seats.length < 3 ? 'Servono almeno 3 giocatori (anche automatici).' : null;
+    if (seats.length < 4) return 'A squadre servono almeno 4 giocatori: aggiungi giocatori automatici.';
+    var c = {}; seats.forEach(function (s) { var t = +s.team || 0; c[t] = (c[t] || 0) + 1; });
+    if (Object.keys(c).length < 2) return 'Servono almeno due squadre: cambia la squadra a qualcuno.';
+    return Object.keys(c).some(function (k) { return c[k] < 2; }) ? 'Ogni squadra ha bisogno di almeno 2 giocatori (anche automatici): uno racconta con le emoji e l’altro indovina.' : null;
+  }
 
   /* ---------- risposte ---------- */
   function norm(s) {
@@ -952,84 +2064,182 @@ var ESEngine = (function () {
   // seen: titoli usciti nelle partite precedenti a questo tavolo, da non riproporre
   function newGame(seats, opts, now, seen) {
     opts = opts || {}; now = now || Date.now();
-    var o = { rounds: pick(OPT.rounds, opts.rounds, 1), time: pick(OPT.time, opts.time, 80), teams: pick(OPT.teams, opts.teams, 2) };
+    var o = cleanOpts(opts), solo = !teamed(o.mode);
     var want = seats.map(function (s, i) { var t = +s.team; return t >= 0 && t < o.teams && t === Math.floor(t) ? t : i % o.teams; });
     var used = []; want.forEach(function (t) { if (used.indexOf(t) < 0) used.push(t); }); used.sort();
+    if (solo) { want = seats.map(function (s, i) { return i; }); used = want.slice(); }   // ognuno per sé
     var g = {
       v: 1, phase: 'pick', seq: 0, turnN: 0, round: 0, turn: -1, clock: now, opts: o,
-      teams: used.map(function (t) { return { name: TEAMS[t][0], col: TEAMS[t][1], total: 0, hist: [] }; }),
-      players: seats.map(function (s, i) { return { uid: s.uid, nick: s.nick, bot: !!s.bot, away: false, col: i, team: used.indexOf(want[i]), guessed: 0, told: 0 }; }),
+      teams: used.map(function (t) { return solo ? { name: seats[t].nick, col: t, pc: true, total: 0, hist: [] } : { name: TEAMS[t][0], col: TEAMS[t][1], total: 0, hist: [] }; }),
+      players: seats.map(function (s, i) { return { uid: s.uid, nick: s.nick, bot: !!s.bot, away: false, col: i, team: used.indexOf(want[i]), guessed: 0, told: 0, stolen: 0, wrong: 0 }; }),
       order: [], regista: null, choices: null, item: null, clue: [], guesses: [], hit: null, skips: 1, until: 0, start: 0,
-      usedQ: [], offered: [], avoid: (seen || []).slice(-300), hist: [],
+      usedQ: [], offered: [], avoid: (seen || []).slice(-400), hist: [],
+      rule: null, ban: null, run: null, comp: null, entries: null, votes: null, res: null, likes: {},
       log: [], logN: 0, fx: [], fxN: 0, winners: null, final: null
     };
     g.order = makeOrder(g);
-    log(g, 'Si gioca a ' + g.teams.length + ' squadre: ' + g.teams.map(function (T, t) { return T.name + ' (' + members(g, t).map(function (i) { return nick(g, i); }).join(', ') + ')'; }).join(' contro ') + '.', 'sys');
+    log(g, solo ? MODE_NAME[o.mode] + ': ' + g.players.map(function (P) { return P.nick; }).join(', ') + '.' : 'Si gioca a ' + g.teams.length + ' squadre: ' + g.teams.map(function (T, t) { return T.name + ' (' + members(g, t).map(function (i) { return nick(g, i); }).join(', ') + ')'; }).join(' contro ') + '.', 'sys');
     nextTurn(g, now);
     return g;
   }
   // un giro: ognuno fa il regista una volta, le squadre si alternano
   function makeOrder(g) {
+    if (g.opts.mode === 'gara') { var o = []; for (var i = 0; i < TITLES[g.opts.rounds]; i++) o.push({ p: null, r: i + 1, grp: i }); return o; }
+    if (g.opts.mode === 'ffa') { var f = []; for (var q = 0; q < g.opts.rounds; q++) g.players.forEach(function (P, i) { f.push({ p: i, r: q + 1, grp: f.length }); }); return f; }
     var hs = g.teams.map(function (T, t) { return members(g, t); }), max = Math.max.apply(null, hs.map(function (h) { return h.length; })), out = [];
-    for (var r = 0; r < g.opts.rounds; r++) for (var k = 0; k < max; k++) hs.forEach(function (h) { if (k < h.length) out.push({ p: h[k], r: r + 1 }); });
+    for (var r = 0; r < g.opts.rounds; r++) for (var k = 0; k < max; k++) hs.forEach(function (h) { if (k < h.length) out.push({ p: h[k], r: r + 1, grp: r * 100 + k }); });
     return out;
   }
+  // una regola nuova (diversa da prima) per ogni giro di squadre
+  function newRule(g) {
+    if (!g.opts.extra) { g.rule = null; return; }
+    var p = rulePool(g.opts), c = p.filter(function (r) { return r !== g.rule; }); if (!c.length) c = p;
+    g.rule = c[Math.floor(rand() * c.length)];
+    g.ban = g.rule === 'ban' ? BANS[Math.floor(rand() * BANS.length)] : null;
+    log(g, 'Nuova regola: ' + RULE_NAME[g.rule] + (g.ban ? ' (' + g.ban + ')' : '') + '.', 'rule'); fx(g, { k: 'rule', r: g.rule, b: g.ban });
+  }
+  // gran finale: l'ultimo giro (nel concorso: l'ultimo titolo) vale doppio
+  function finale(g) { return !!g.opts.finale && (g.opts.mode === 'gara' ? g.turn === g.order.length - 1 : g.opts.rounds > 1 && g.round === g.opts.rounds); }
+  function mult(g) { return (on(g, 'double') ? 2 : 1) * (finale(g) ? 2 : 1); }
+  function playTime(g) { return on(g, 'shrink') ? Math.max(30, Math.round(g.opts.time / 2)) : g.opts.time; }
+  function maxClue(g) { return on(g, 'few') ? FEW : g.opts.mode === 'gara' ? GCLUE : MAXCLUE; }
+  function banned(g, e) { return !!g.ban && on(g, 'ban') && D.PAD.some(function (c) { return c.n === g.ban && c.list.indexOf(e) >= 0; }); }
+  // le emoji come le vede chi indovina
+  function shown(g) { var c = g.clue.slice(); if (g.phase === 'play' || g.phase === 'steal') { if (on(g, 'memory')) c = c.slice(-3); if (on(g, 'reverse')) c.reverse(); } return c; }
+  // aiuto: 0 niente, 1 quante lettere ha ogni parola, 2 anche le iniziali
+  function aidLevel(g, now) {
+    if (!g.opts.aid || g.item == null || g.opts.mode === 'raffica') return 0;
+    if (g.phase === 'steal') return 2; if (g.phase !== 'play') return 0;
+    var f = (now - g.start) / (playTime(g) * 1000); return f >= .75 ? 2 : f >= .5 ? 1 : 0;
+  }
+  function maskOf(title, lvl) { return String(title).split(/\s+/).map(function (w) { var first = lvl > 1; return w.split('').map(function (c) { if (!/[A-Za-zÀ-ÿ0-9]/.test(c)) return c; if (first) { first = false; return c.toUpperCase(); } return '_'; }).join(''); }); }
   function draw(g, lvl, not) {
-    var off = g.offered, av = g.avoid;
-    var all = D.ITEMS.map(function (x, i) { return i; }).filter(function (i) { return D.ITEMS[i][2] === lvl && i !== not; });
+    var off = g.offered, av = g.avoid, cat = g.opts.cat;
+    var all = D.ITEMS.map(function (x, i) { return i; }).filter(function (i) { return D.ITEMS[i][2] === lvl && i !== not && (!cat || D.ITEMS[i][1] === cat); });
     var pool = all.filter(function (i) { return off.indexOf(i) < 0 && av.indexOf(D.ITEMS[i][0]) < 0; });
     if (!pool.length) pool = all.filter(function (i) { return off.indexOf(i) < 0; });
-    if (!pool.length) { g.offered = []; pool = all; }
+    if (!pool.length) { g.offered = off = off.filter(function (i) { return all.indexOf(i) < 0; }); pool = all; }
     var i = pool[Math.floor(rand() * pool.length)];
     g.offered.push(i);
     return i;
   }
   function nextTurn(g, now) {
+    var was = g.turn >= 0 && finale(g);
     g.turn++;
     if (g.turn >= g.order.length) { finish(g, now); return; }
-    var o = g.order[g.turn];
-    g.round = o.r; g.regista = o.p; g.phase = 'pick'; g.choices = [draw(g, 1), draw(g, 2)]; g.item = null;
-    g.clue = []; g.guesses = []; g.hit = null; g.skips = 1;
+    var o = g.order[g.turn], prev = g.order[g.turn - 1], m = g.opts.mode;
+    g.round = o.r;
+    if (!prev || prev.grp !== o.grp) newRule(g);
+    if (finale(g) && !was) { log(g, 'Gran finale: i punti valgono doppio!', 'rule'); fx(g, { k: 'finale' }); }
+    g.regista = o.p; g.item = null; g.clue = []; g.guesses = []; g.hit = null; g.skips = m === 'raffica' ? 3 : 1; g.run = m === 'raffica' ? [] : null; g.res = null;
+    if (m === 'gara') { startGara(g, now); return; }
+    g.phase = 'pick'; g.choices = m === 'raffica' ? [draw(g, 1), draw(g, 2)] : [draw(g, 1), draw(g, 2), draw(g, 3)];
     g.until = now + PICK_MS; g.clock = now; g.turnN++;
     fx(g, { k: 'turn', p: o.p, t: g.players[o.p].team, turn: g.turn });
   }
   function choose(g, i, now) {
     g.item = g.choices[i]; g.usedQ.push(D.ITEMS[g.item][0]);
-    g.phase = 'play'; g.start = now; g.until = now + g.opts.time * 1000; g.clock = now;
-    log(g, nick(g, g.regista) + ' (' + g.teams[teamOf(g)].name + ') racconta con le emoji un titolo ' + (item(g)[2] > 1 ? 'difficile' : 'facile') + ': ' + item(g)[1].toLowerCase() + '.', 'sys', g.regista);
+    g.phase = 'play'; g.start = now; g.until = now + playTime(g) * 1000; g.clock = now;
+    if (g.run) log(g, nick(g, g.regista) + ' (' + g.teams[teamOf(g)].name + ') parte con la raffica: titoli ' + (i ? 'difficili' : 'facili') + '!', 'sys', g.regista);
+    else log(g, nick(g, g.regista) + (g.opts.mode === 'ffa' ? '' : ' (' + g.teams[teamOf(g)].name + ')') + ' racconta con le emoji un titolo ' + LEVELS[item(g)[2] - 1] + ': ' + item(g)[1].toLowerCase() + '.', 'sys', g.regista);
     fx(g, { k: 'play', p: g.regista });
   }
   function score(g, p, steal, now) {
-    var t = g.players[p].team, it = item(g), pts = it[2], bonus = !steal && now - g.start <= g.opts.time * 500 ? 1 : 0;
-    g.teams[t].total += pts + bonus; g.players[p].guessed++;
+    var M = mult(g), t = g.players[p].team, it = item(g), pts = it[2] * M, bonus = !steal && !g.run && now - g.start <= playTime(g) * 500 ? M : 0, ffa = g.opts.mode === 'ffa';
+    if (g.run) bonus = (g.run.filter(function (x) { return x.ok; }).length + 1) % 3 === 0 ? M : 0;   // raffica: +1 ogni 3 indovinati
+    g.teams[t].total += pts + bonus; g.players[p][steal ? 'stolen' : 'guessed']++;
     if (!steal) g.players[g.regista].told++;
-    g.hit = { p: p, t: t, pts: pts + bonus, bonus: bonus, steal: !!steal };
-    log(g, nick(g, p) + (steal ? ' ruba' : ' indovina') + ' «' + it[0] + '»: +' + (pts + bonus) + ' ai ' + g.teams[t].name + (bonus ? ' (con il bonus di velocità)' : '') + '.', steal ? 'steal' : 'hit', p);
+    if (ffa) g.teams[teamOf(g)].total += pts;   // anche il regista: ha raccontato bene
+    g.hit = { p: p, t: t, pts: pts + bonus, bonus: bonus, steal: !!steal, dp: ffa ? pts : 0 };
+    if (g.run) { nextShot(g, true, now); return; }
+    log(g, nick(g, p) + (steal ? ' ruba' : ' indovina') + ' «' + it[0] + '»: +' + (pts + bonus) + (ffa ? ' a ' + g.teams[t].name + ' e +' + pts + ' a ' + nick(g, g.regista) : ' ai ' + g.teams[t].name) + (bonus ? ' (con il bonus di velocità)' : '') + '.', steal ? 'steal' : 'hit', p);
     fx(g, { k: 'hit', p: p, t: t, steal: !!steal, pts: pts + bonus });
     reveal(g, now);
+  }
+  // raffica: il titolo appena finito va nell'elenco e ne arriva subito un altro dello stesso livello
+  function nextShot(g, ok, now) {
+    var it = item(g), H = ok ? g.hit : null;
+    g.run.push({ item: g.item, ok: ok });
+    g.hist.push({ turn: g.turn, p: g.regista, t: teamOf(g), item: g.item, clue: g.clue.slice(), hit: H });
+    if (ok) { log(g, nick(g, H.p) + ' indovina «' + it[0] + '»: +' + H.pts + ' ai ' + g.teams[H.t].name + (H.bonus ? ' (tre di fila nella raffica!)' : '') + '.', 'hit', H.p); fx(g, { k: 'shot', p: H.p, pts: H.pts, w: it[0], combo: !!H.bonus }); }
+    g.item = draw(g, it[2], g.item); g.usedQ.push(item(g)[0]); g.clue = []; g.guesses = []; g.hit = null; g.clock = now;
+  }
+  function endRun(g, now) {
+    var ok = g.run.filter(function (x) { return x.ok; }).length;
+    if (g.clue.length) { g.run.push({ item: g.item, ok: false }); g.hist.push({ turn: g.turn, p: g.regista, t: teamOf(g), item: g.item, clue: g.clue.slice(), hit: null }); }
+    g.teams.forEach(function (T, t) { T.hist.push(g.hist.reduce(function (s, h) { return s + (h.turn === g.turn && h.hit && h.hit.t === t ? h.hit.pts : 0); }, 0)); });
+    log(g, 'Tempo! ' + g.teams[teamOf(g)].name + ': ' + ok + (ok === 1 ? ' titolo indovinato' : ' titoli indovinati') + ' nella raffica.', 'sys'); fx(g, { k: 'endrun', n: ok, t: teamOf(g) });
+    g.phase = 'reveal'; g.until = now + REVEAL_MS; g.clock = now; g.turnN++;
+  }
+
+  /* ---------- Concorso: tutti raccontano lo stesso titolo, poi si vota ---------- */
+  function startGara(g, now) {
+    var r = rand();
+    g.item = draw(g, r < .45 ? 1 : r < .85 ? 2 : 3); g.usedQ.push(item(g)[0]);
+    g.phase = 'compose'; g.start = now; g.until = now + playTime(g) * 1000; g.clock = now; g.turnN++;
+    g.comp = g.players.map(function () { return { c: [], done: false }; }); g.entries = null; g.votes = {};
+    log(g, 'Titolo ' + (g.turn + 1) + ' del concorso: «' + item(g)[0] + '».', 'sys'); fx(g, { k: 'compose', turn: g.turn });
+  }
+  function toVote(g, now) {
+    g.entries = shuffle(g.comp.map(function (c, i) { return i; }).filter(function (i) { return g.comp[i].c.length; }));
+    if (g.entries.length < 2) { endGara(g, now); return; }   // con un racconto solo non c'è niente da votare
+    g.phase = 'vote'; g.until = now + VOTE_MS; g.clock = now; g.turnN++; fx(g, { k: 'vote' });
+  }
+  function voters(g) { return g.players.map(function (P, i) { return i; }).filter(function (i) { return !g.players[i].away; }); }
+  // un punto a voto; al più votato (se è da solo) un punto in più
+  function endGara(g, now) {
+    var M = mult(g), n = g.players.map(function () { return 0; }), it = item(g);
+    Object.keys(g.votes).forEach(function (p) { n[g.votes[p]]++; });
+    var top = Math.max.apply(null, n), best = n.map(function (x, i) { return i; }).filter(function (i) { return top && n[i] === top; }), win = best.length === 1 ? best[0] : null;
+    var gain = n.map(function (x, i) { return (x + (i === win ? 1 : 0)) * M; });
+    gain.forEach(function (x, i) { g.teams[g.players[i].team].total += x; g.teams[g.players[i].team].hist.push(x); g.players[i].told += n[i]; });
+    g.res = { n: n, gain: gain, win: win };
+    // nel segnapunti: il racconto più votato (o i primi a pari merito)
+    (best.length ? best.slice(0, 2) : []).forEach(function (i) { g.hist.push({ turn: g.turn, p: i, t: g.players[i].team, item: g.item, clue: g.comp[i].c.slice(), hit: { p: i, t: g.players[i].team, pts: gain[i] } }); });
+    if (!best.length) g.hist.push({ turn: g.turn, p: g.entries[0] == null ? 0 : g.entries[0], t: 0, item: g.item, clue: g.entries[0] == null ? [] : g.comp[g.entries[0]].c.slice(), hit: null });
+    log(g, best.length ? '«' + it[0] + '»: vince ' + best.map(function (i) { return nick(g, i); }).join(' e ') + ' con ' + top + (top > 1 ? ' voti.' : ' voto.') : '«' + it[0] + '»: nessun voto.', best.length ? 'hit' : 'miss', win);
+    g.phase = 'reveal'; g.until = now + REVEAL_MS + 3500; g.clock = now; g.turnN++; fx(g, { k: 'gres', p: win });
+  }
+  // i premi di fine partita
+  function awards(g) {
+    var out = [], best = function (f) { var m = 0, w = []; g.players.forEach(function (P, i) { var v = f(P) || 0; if (v > m) { m = v; w = [i]; } else if (v && v === m) w.push(i); }); return { n: m, w: w }; };
+    var add = function (k, ic, t, b, one, many) { if (b.n && b.w.length <= 2) out.push({ k: k, ic: ic, t: t, w: b.w, n: b.n, sub: b.n + ' ' + (b.n > 1 ? many : one) }); };
+    var L = {}, top = 0; Object.keys(g.likes || {}).forEach(function (p) { var i = g.likes[p]; L[i] = (L[i] || 0) + 1; top = Math.max(top, L[i]); });
+    var w = Object.keys(L).filter(function (i) { return L[i] === top; }), h = w.length === 1 && g.hist[w[0]];
+    if (h) out.push({ k: 'art', ic: '❤️', t: 'Racconto della serata', w: [h.p], n: top, sub: '«' + D.ITEMS[h.item][0] + '», ' + top + (top > 1 ? ' voti' : ' voto') });
+    if (g.opts.mode === 'gara') add('dir', '🎬', 'Regia da Oscar', best(function (P) { return P.told; }), 'voto ricevuto', 'voti ricevuti');
+    else add('dir', '🎬', 'Regia da Oscar', best(function (P) { return P.told; }), 'titolo fatto indovinare', 'titoli fatti indovinare');
+    add('eye', '🧠', 'Mente brillante', best(function (P) { return P.guessed; }), 'titolo indovinato', 'titoli indovinati');
+    add('thief', '🦝', 'Ladro di titoli', best(function (P) { return P.stolen; }), 'furto riuscito', 'furti riusciti');
+    add('wild', '🤪', 'Fantasia sfrenata', best(function (P) { return P.wrong >= 3 ? P.wrong : 0; }), 'risposta sbagliata', 'risposte sbagliate');
+    return out;
   }
   function reveal(g, now) {
     var it = item(g);
     g.hist.push({ turn: g.turn, p: g.regista, t: teamOf(g), item: g.item, clue: g.clue.slice(), hit: g.hit });
-    g.teams.forEach(function (T, t) { T.hist.push(g.hit && g.hit.t === t ? g.hit.pts : 0); });
+    g.teams.forEach(function (T, t) { T.hist.push(g.hit && g.hit.t === t ? g.hit.pts : g.hit && t === teamOf(g) ? g.hit.dp || 0 : 0); });
     if (!g.hit) { log(g, 'Nessuno ha indovinato «' + it[0] + '».', 'miss'); fx(g, { k: 'miss' }); }
     g.phase = 'reveal'; g.until = now + REVEAL_MS; g.clock = now; g.turnN++;
   }
   function finish(g, now) {
     g.phase = 'over'; g.until = 0; g.clock = now; g.regista = null;
     var order = g.teams.map(function (T, t) { return t; }).sort(function (a, b) { return g.teams[b].total - g.teams[a].total || a - b; });
+    var solo = !!g.teams[0].pc;
     var place = g.teams.map(function (T) { return 1 + g.teams.filter(function (U) { return U.total > T.total; }).length; });
     g.winners = order.filter(function (t) { return place[t] === 1; });
     g.final = { order: order, place: place };
-    log(g, (g.winners.length > 1 ? 'Pari! Vincono ' + g.winners.map(function (t) { return g.teams[t].name; }).join(' e ') : 'Vincono i ' + g.teams[g.winners[0]].name) + ' con ' + g.teams[g.winners[0]].total + ' punti.', 'win');
+    log(g, (g.winners.length > 1 ? 'Pari! Vincono ' + g.winners.map(function (t) { return g.teams[t].name; }).join(' e ') : (solo ? 'Vince ' : 'Vincono i ') + g.teams[g.winners[0]].name) + ' con ' + g.teams[g.winners[0]].total + ' punti.', 'win');
     fx(g, { k: 'over', t: g.winners[0] });
   }
   // l'host la chiama ogni mezzo secondo
   function tick(g, now) {
     if (g.phase === 'over' || now < g.until) return false;
     if (g.phase === 'pick') { choose(g, 0, now); g.seq++; return true; }
+    if (g.phase === 'compose') { toVote(g, now); g.seq++; return true; }
+    if (g.phase === 'vote') { endGara(g, now); g.seq++; return true; }
+    if (g.phase === 'play' && g.run) { endRun(g, now); g.seq++; return true; }
     if (g.phase === 'play') {
-      var others = g.players.some(function (P) { return P.team !== teamOf(g); });
+      var others = g.opts.mode !== 'ffa' && g.players.some(function (P) { return P.team !== teamOf(g); });
       if (others) { g.phase = 'steal'; g.until = now + STEAL_MS; g.clock = now; g.turnN++; log(g, 'Tempo! Le altre squadre possono rubare il titolo.', 'sys'); fx(g, { k: 'steal' }); }
       else reveal(g, now);
       g.seq++; return true;
@@ -1041,28 +2251,53 @@ var ESEngine = (function () {
   // chi può scrivere risposte adesso
   function canGuess(g, p) {
     var P = g.players[p]; if (!P || p === g.regista) return false;
-    if (g.phase === 'play') return P.team === teamOf(g);
+    if (g.phase === 'play') return g.opts.mode === 'ffa' || P.team === teamOf(g);
     if (g.phase === 'steal') return P.team !== teamOf(g);
     return false;
   }
-  function pending(g) { return g.phase === 'pick' ? [g.regista] : []; }
+  function pending(g) { if (g.phase === 'compose') return voters(g).filter(function (i) { return !g.comp[i].done; }); if (g.phase === 'vote') return voters(g).filter(function (i) { return g.votes[i] == null; }); return g.phase === 'pick' ? [g.regista] : []; }
   function decider() { return null; }   // si gioca a tempo
 
   function act(g, p, a, now) {
     now = now || Date.now();
     if (!a || typeof a.a !== 'string') return 'Mossa non valida.';
-    if (g.phase === 'over') return 'La partita è finita.';
     if (!g.players[p]) return 'Non sei al tavolo.';
+    // a partita finita si può ancora votare il racconto più bello (uno a testa, non il proprio)
+    if (a.a === 'like' && g.phase === 'over') {
+      var lk = Math.floor(+a.i), hh = g.hist[lk]; if (!hh || !hh.clue.length) return 'Racconto sconosciuto.';
+      if (hh.p === p) return 'Il tuo racconto non lo puoi votare!';
+      if (g.likes[p] === lk) delete g.likes[p]; else g.likes[p] = lk;
+      g.seq++; return null;
+    }
+    if (g.phase === 'over') return 'La partita è finita.';
     var r = doAct(g, p, a, now);
     if (!r) { g.seq++; g.clock = now; }
     return r;
   }
   function doAct(g, p, a, now) {
     var reg = p === g.regista;
+    // concorso: il racconto intero (chi compone lo manda ogni tanto e quando consegna)
+    if (a.a === 'comp') {
+      if (g.phase !== 'compose') return 'Adesso non si racconta.';
+      if (+a.turn !== g.turn) return null;
+      var C = g.comp[p]; if (C.done) return 'Hai già consegnato.';
+      C.c = (Array.isArray(a.c) ? a.c : []).filter(function (e) { return isEmoji(e) && !banned(g, e); }).slice(0, maxClue(g));
+      if (a.done) { if (!C.c.length) return 'Metti almeno un’emoji.'; C.done = true; }
+      if (voters(g).every(function (i) { return g.comp[i].done; })) toVote(g, now);
+      return null;
+    }
+    if (a.a === 'vote') {
+      if (g.phase !== 'vote') return 'Adesso non si vota.';
+      var v = Math.floor(+a.p); if (g.entries.indexOf(v) < 0) return 'Racconto sconosciuto.';
+      if (v === p) return 'Non puoi votare il tuo.';
+      g.votes[p] = v;
+      if (voters(g).every(function (i) { return g.votes[i] != null; })) endGara(g, now);
+      return null;
+    }
     if (a.a === 'pick') {
       if (g.phase !== 'pick') return 'Il titolo è già stato scelto.';
       if (!reg) return 'Sceglie il regista.';
-      var i = +a.i; if (i !== 0 && i !== 1) return 'Scegli uno dei due titoli.';
+      var i = +a.i; if (!(i >= 0 && i < g.choices.length && i === Math.floor(i))) return 'Scegli uno dei titoli.';
       choose(g, i, now); return null;
     }
     if (a.a === 'emo' || a.a === 'undo' || a.a === 'clear' || a.a === 'skip' || a.a === 'mark') {
@@ -1070,14 +2305,18 @@ var ESEngine = (function () {
       if (g.phase !== 'play') return 'Adesso non si possono cambiare le emoji.';
       if (a.a === 'emo') {
         if (!isEmoji(a.e)) return 'Solo emoji, niente lettere né numeri!';
-        if (g.clue.length >= MAXCLUE) return 'Al massimo ' + MAXCLUE + ' emoji.';
+        if (banned(g, a.e)) return 'Il gruppo «' + g.ban + '» è vietato!';
+        if (g.clue.length >= maxClue(g)) return 'Al massimo ' + maxClue(g) + ' emoji.';
         g.clue.push(a.e); return null;
       }
+      if ((a.a === 'undo' || a.a === 'clear') && on(g, 'noundo')) return 'Buona la prima: non si cancella!';
       if (a.a === 'undo') { g.clue.pop(); return null; }
       if (a.a === 'clear') { g.clue = []; return null; }
       if (a.a === 'skip') {
-        if (g.skips <= 0) return 'Hai già cambiato titolo in questo turno.';
-        g.skips--; var lvl = item(g)[2];
+        if (g.skips <= 0) return g.run ? 'Hai finito i cambi di titolo.' : 'Hai già cambiato titolo in questo turno.';
+        g.skips--;
+        if (g.run && g.clue.length) g.run.push({ item: g.item, ok: false });
+        var lvl = item(g)[2];
         g.usedQ.pop(); g.item = draw(g, lvl, g.item); g.usedQ.push(item(g)[0]); g.clue = []; g.guesses = [];
         log(g, nick(g, p) + ' cambia titolo.', 'sys', p); fx(g, { k: 'skip' }); return null;
       }
@@ -1091,7 +2330,7 @@ var ESEngine = (function () {
       if (!norm(t)) return 'Scrivi una risposta.';
       var it = item(g);
       if (right(t, it)) { g.guesses.push({ p: p, t: t, ok: true }); score(g, p, g.phase === 'steal', now); return null; }
-      g.guesses.push({ p: p, t: t, ok: false, near: near(t, it) });
+      g.guesses.push({ p: p, t: t, ok: false, near: near(t, it) }); g.players[p].wrong++;
       if (g.guesses.length > 40) g.guesses.splice(0, g.guesses.length - 40);
       fx(g, { k: 'guess', p: p });
       return null;
@@ -1104,7 +2343,9 @@ var ESEngine = (function () {
     if (g.phase === 'reveal') { nextTurn(g, now); g.seq++; return true; }
     return false;
   }
-  return { newGame: newGame, act: act, tick: tick, decider: decider, pending: pending, forceNext: forceNext, canGuess: canGuess, members: members, item: item, teamOf: teamOf,
+  return { on: on, teamed: teamed, rulePool: rulePool, cleanOpts: cleanOpts, checkSeats: checkSeats, finale: finale, mult: mult, playTime: playTime, maxClue: maxClue, banned: banned, shown: shown, aidLevel: aidLevel, maskOf: maskOf, voters: voters, awards: awards,
+    MODES: MODES, MODE_NAME: MODE_NAME, RULES: RULES, RULE_NAME: RULE_NAME, NOT: NOT, LEVELS: LEVELS, TITLES: TITLES, VOTE_MS: VOTE_MS,
+    newGame: newGame, act: act, tick: tick, decider: decider, pending: pending, forceNext: forceNext, canGuess: canGuess, members: members, item: item, teamOf: teamOf,
     norm: norm, right: right, near: near, isEmoji: isEmoji, lev: lev, setRandom: setRandom, shuffle: shuffle, TEAMS: TEAMS, OPT: OPT, PICK_MS: PICK_MS, STEAL_MS: STEAL_MS, REVEAL_MS: REVEAL_MS, MAXCLUE: MAXCLUE, D: D };
 })();
 if (typeof module !== 'undefined') module.exports = ESEngine;
@@ -1116,13 +2357,14 @@ if (typeof module !== 'undefined') module.exports = ESEngine;
 var ESBot = (function () {
   var E = (typeof ESEngine !== 'undefined') ? ESEngine : require('./engine.js'), D = E.D;
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
-  function tokens(it) { return it[3].split(' '); }
+  // l'indizio pronto, senza le emoji vietate dalla regola del momento
+  function tokens(it, g) { var t = it[3].split(' '); t = g ? t.filter(function (e) { return !E.banned(g, e); }).slice(0, E.maxClue(g)) : t; if (!t.length) t = ['❓', '⚽'].filter(function (e) { return !E.banned(g, e); }).slice(0, 1); return t; }
   // probabilità che il prossimo tentativo sia giusto
   function chance(g, p, now) {
-    var it = E.item(g), full = tokens(it).length, shown = Math.min(1, g.clue.length / full);
+    var it = E.item(g), full = tokens(it, g).length || 1, shown = Math.min(1, g.clue.length / full);
     if (!g.clue.length) return 0;
-    var spent = g.phase === 'steal' ? 1 : Math.min(1, (now - g.start) / (g.opts.time * 1000));
-    var base = g.phase === 'steal' ? .07 : .02 + .11 * spent;
+    var spent = g.phase === 'steal' ? 1 : Math.min(1, (now - g.start) / (E.playTime(g) * 1000));
+    var base = g.phase === 'steal' ? .07 : g.run ? .3 : .02 + .11 * spent;
     return Math.min(.85, base * (.4 + shown) * (it[2] > 1 ? .75 : 1) * (.8 + hash(p + ':' + g.turn) * .4));
   }
   function decoy(g, p) {
@@ -1134,10 +2376,21 @@ var ESBot = (function () {
   function decide(g, p, now) {
     now = now || Date.now();
     var P = g.players[p]; if (!P || g.phase === 'over') return null;
+    // concorso: racconta con l'indizio pronto (a volte ne toglie un pezzo) e vota un racconto a caso
+    if (g.phase === 'compose') {
+      if (g.comp[p].done || now - g.start < 5000 + hash(p + ':' + g.turn) * 9000) return null;
+      var c = tokens(E.item(g), g), k0 = Math.floor(hash(p + 'c' + g.turn) * (c.length + 1)); if (c.length > 2 && k0 < c.length) c.splice(k0, 1);
+      return { a: 'comp', turn: g.turn, c: c, done: true };
+    }
+    if (g.phase === 'vote') {
+      if (g.votes[p] != null) return null;
+      var en = g.entries.filter(function (i) { return i !== p; });
+      return en.length ? { a: 'vote', p: en[Math.floor(Math.random() * en.length)] } : null;
+    }
     if (p === g.regista) {
-      if (g.phase === 'pick') return { a: 'pick', i: hash(p + ':' + g.turn) < .55 ? 0 : 1 };
+      if (g.phase === 'pick') return { a: 'pick', i: hash(p + ':' + g.turn) < .5 || g.run ? 0 : hash(g.turn + 'x' + p) < .8 ? 1 : 2 };
       if (g.phase !== 'play') return null;
-      var tk = tokens(E.item(g));
+      var tk = tokens(E.item(g), g);
       if (g.clue.length < tk.length) return { a: 'emo', e: tk[g.clue.length] };
       // segna con il fuoco una risposta vicina, se c'è
       for (var k = g.guesses.length - 1; k >= 0; k--) if (g.guesses[k].near && !g.guesses[k].m) return { a: 'mark', i: k, m: 'hot' };
@@ -1184,24 +2437,42 @@ var ESArt = (function () {
 var ESRules = (function () {
   var S = {
     goal: ['Lo scopo',
-      '<p>Si gioca <b>a squadre</b>. A turno un giocatore fa il <b>regista</b>: racconta un titolo ai compagni usando <b>solo emoji</b>, niente parole. Un film, una serie o un cartone, un modo di dire, un personaggio, un mestiere, una canzone, un cibo, un luogo, una cosa… Più di 460 titoli in tutto.</p>' +
-      '<p>La tastiera del regista ha oltre 1200 emoji divise in gruppi (facce, persone, mestieri, animali, cibo, sport, casa, oggetti, viaggi, bandiere, segni, numeri e orari…): tocca l’icona in alto per cambiare gruppo.</p>' +
+      '<p>Si gioca <b>a squadre</b>. A turno un giocatore fa il <b>regista</b>: racconta un titolo ai compagni usando <b>solo emoji</b>, niente parole. Un film, una serie o un cartone, un modo di dire, un personaggio, un mestiere, una canzone, un cibo, un luogo, una fiaba, un gioco… Più di 1.500 titoli in tutto.</p>' +
+      '<p>La tastiera del regista ha quasi 1.400 emoji divise in gruppi (facce, persone, mestieri, animali, cibo, sport, casa, oggetti, viaggi, bandiere, segni, numeri e orari…): tocca l’icona in alto per cambiare gruppo.</p>' +
       '<p>I compagni scrivono le risposte dal loro telefono. Vince la squadra che, alla fine dei turni, ha <b>più punti</b>.</p>'],
     director: ['Il regista',
-      '<ul><li>Scegli tra un titolo <b>facile</b> (1 punto) e uno <b>difficile</b> (2 punti). Lo vedi solo tu.</li>' +
+      '<ul><li>Scegli tra un titolo <b>facile</b> (1 punto), uno <b>difficile</b> (2 punti) e uno <b>diabolico</b> (3 punti). Lo vedi solo tu.</li>' +
       '<li>Tocca le emoji una dopo l’altra: compaiono subito sui telefoni di tutti. Puoi togliere l’ultima o ricominciare.</li>' +
       '<li>Vedi in diretta le risposte dei compagni: toccane una con <b>🔥</b> se ci sono vicini o con <b>❄️</b> se sono fuori strada.</li>' +
       '<li>Una volta per turno puoi <b>cambiare titolo</b>, se proprio non sai come raccontarlo.</li></ul>'],
     guess: ['Indovinare',
       '<ul><li>Guarda le emoji del regista e scrivi cosa raccontano. Puoi provare quante volte vuoi.</li>' +
       '<li>Non serve l’articolo e un errore di battitura si perdona. Per i modi di dire lunghi bastano quasi tutte le parole giuste.</li>' +
-      '<li>Se il tempo finisce senza la risposta giusta, le <b>altre squadre</b> hanno 15 secondi per <b>rubare</b> il titolo.</li></ul>'],
+      '<li>Se il tempo finisce senza la risposta giusta, le <b>altre squadre</b> hanno 15 secondi per <b>rubare</b> il titolo.</li>' +
+      '<li><b>Lettere in aiuto</b>: a metà del tempo si vede quante lettere ha ogni parola, verso la fine compaiono le iniziali. Chi apre il tavolo può toglierle.</li></ul>'],
     points: ['I punti',
-      '<ul><li>Titolo facile: <b>1 punto</b>; difficile: <b>2 punti</b>.</li><li><b>+1</b> se la squadra indovina nella prima metà del tempo.</li><li>Chi ruba prende i punti del titolo, senza bonus.</li></ul>'],
+      '<ul><li>Titolo facile: <b>1 punto</b>; difficile: <b>2 punti</b>; diabolico: <b>3 punti</b>.</li><li><b>+1</b> se la squadra indovina nella prima metà del tempo.</li><li>Chi ruba prende i punti del titolo, senza bonus.</li><li><b>Gran finale</b>: se i giri sono almeno 2, l’ultimo vale doppio.</li><li>Alla fine ci sono i <b>premi</b> della partita e ognuno dà un <b>cuore</b> al racconto più bello.</li></ul>'],
+    modes: ['Le modalità',
+      '<p>Chi apre il tavolo sceglie come si gioca:</p><ul>' +
+      '<li><b>A squadre</b>: quella classica, con il furto (da 4 giocatori).</li>' +
+      '<li><b>Tutti contro tutti</b>: niente squadre (da 3 giocatori). A turno ognuno fa il regista e tutti gli altri indovinano. Il primo che indovina prende i punti del titolo (+1 se entro metà del tempo) e li prende anche il <b>regista</b>. Niente furto.</li>' +
+      '<li><b>Raffica</b> e <b>Concorso</b>: vedi sotto.</li></ul>' +
+      '<p>Si può scegliere anche <b>una sola categoria</b>: solo film, solo modi di dire, solo fiabe e libri…</p>'],
+    raffica: ['Raffica',
+      '<p>A squadre. Il regista sceglie se avere titoli facili o difficili e poi parte il tempo: appena i compagni indovinano arriva <b>subito un altro titolo</b>, fino alla fine. Ogni titolo vale i suoi punti e ogni <b>3 indovinati</b> c’è un punto in più. Il regista può cambiare titolo 3 volte. Qui non si ruba.</p>'],
+    gara: ['Concorso',
+      '<p>Niente squadre, da 3 giocatori. Tutti ricevono <b>lo stesso titolo</b> e lo raccontano con al massimo 8 emoji, nello stesso momento. Poi i racconti compaiono <b>senza nome</b> e ognuno vota il migliore (non il proprio).</p>' +
+      '<p>Ogni voto vale <b>1 punto</b>; il racconto più votato, se è uno solo, ne prende <b>1 in più</b>. L’ultimo titolo vale doppio.</p>'],
+    extra: ['Regole a sorpresa',
+      '<p>Se chi apre il tavolo le accende, ogni tanto il gioco ne estrae una: vale per un regista di ogni squadra, poi cambia.</p><ul>' +
+      '<li><b>Solo 4 emoji</b>: non una di più.</li><li><b>Gruppo vietato</b>: un gruppo della tastiera non si può usare.</li>' +
+      '<li><b>Buona la prima</b>: le emoji messe non si tolgono.</li><li><b>Senza categoria</b>: chi indovina non sa cosa sta cercando.</li>' +
+      '<li><b>Memoria corta</b>: si vedono solo le ultime 3 emoji.</li><li><b>Al contrario</b>: chi indovina vede le emoji in ordine rovesciato.</li>' +
+      '<li><b>Tempo ridotto</b>: metà tempo.</li><li><b>Vale doppio</b>: punti doppi.</li></ul>'],
     tips: ['Consigli',
       '<ul><li>Spezza i titoli lunghi: un’emoji per ogni parola importante (🍎 1️⃣ 📅 …).</li><li>I numeri si fanno con i tasti 1️⃣ 2️⃣ 3️⃣, i segni con ➕ ➖ 🟰 ➡️.</li><li>Leggi le risposte sbagliate: spesso basta un’emoji in più per correggere la strada.</li></ul>']
   };
-  var ORDER = ['goal', 'director', 'guess', 'points', 'tips'];
+  var ORDER = ['goal', 'director', 'guess', 'points', 'modes', 'raffica', 'gara', 'extra', 'tips'];
   function section(k) { var s = S[k]; return s ? '<section class="rsec" id="r-' + k + '"><h3>' + s[0] + '</h3>' + s[1] + '</section>' : ''; }
   function html() { return '<div class="rules">' + ORDER.map(section).join('') + '</div>'; }
   function toc() { return '<nav class="rtoc">' + ORDER.map(function (k) { return '<button class="chip" data-act="rulego" data-r="' + k + '">' + S[k][0] + '</button>'; }).join('') + '</nav>'; }
@@ -5581,6 +6852,7 @@ var Account = (function () {
       guess: function () { S.tone({ f: N.G4, type: 'triangle', dur: .06, vol: .04 }); },
       mark: function () { S.arp([N.A5, N.E6], { type: 'triangle', step: .05, dur: .12, vol: .06 }); },
       hit: function () { S.arp([N.C5, N.E5, N.G5, N.C6], { bell: true, parts: [1, 2.76, 5.4], step: .07, dur: .9, vol: .1 }); applause(.2, 18); },
+      shot: function () { S.arp([N.E5, N.A5, N.E6], { type: 'triangle', step: .05, dur: .2, vol: .09 }); },
       steal: function () { S.arp([N.G4, N.D5, N.G5], { type: 'square', step: .1, dur: .3, vol: .06, lp: 2000 }); },
       miss: function () { S.tone({ f: [N.E4, N.A3], type: 'triangle', dur: .5, vol: .08 }); },
       tick: function () { S.tone({ f: N.A5, type: 'square', dur: .03, vol: .035, lp: 3000 }); },
@@ -5602,7 +6874,7 @@ var App = { screen: 'lobby', code: null, doc: null, sheet: null, busy: false, bo
 var BOTNAMES = ['Faccina', 'Pollice', 'Razzo', 'Stellina', 'Fulmine', 'Unicorno', 'Robottino', 'Fantasmino', 'Coccinella', 'Pagliaccio', 'Cuoricino', 'Arcobaleno'];
 var PCOL = ['#ff6b5a', '#3d8bfd', '#2fb36d', '#f2b705', '#a35cf0', '#ef4f8b', '#16b5c4', '#c27a3a'];
 var TCOL = ['#ff5a4e', '#3d8bfd', '#2fb36d', '#f2b705'];
-var MAXP = 12, MINP = 4, KEY_TABLE = 'em-table', KEY_RECENT = 'em-recent';
+var MAXP = 12, MINP = 3, KEY_TABLE = 'em-table', KEY_RECENT = 'em-recent';
 var IC = ART.icon;
 
 function toast(msg, cls, ms) { var t = document.createElement('div'); t.className = 'toast ' + (cls || ''); t.setAttribute('role', 'status'); t.innerHTML = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 3200); }
@@ -5610,21 +6882,25 @@ function myNick() { return (lsGet('pp-nick') || '').trim().slice(0, 18); }
 function G() { return App.doc && App.doc.game; }
 function myIdx() { var g = G(); if (!g) return -1; for (var i = 0; i < g.players.length; i++) if (g.players[i].uid === Net.uid) return i; return -1; }
 function pcol(g, p) { return PCOL[g.players[p].col % PCOL.length]; }
-function tcol(g, t) { return TCOL[g.teams[t].col % TCOL.length]; }
+function tcol(g, t) { var T = g.teams[t]; return T.pc ? PCOL[T.col % PCOL.length] : TCOL[T.col % TCOL.length]; }
 function pname(g, p) { return '<b class="pn-c" style="--pc:' + pcol(g, p) + '">' + esc(g.players[p].nick) + '</b>'; }
 function tlabel(g, t) { return '<b class="pn-c" style="--pc:' + tcol(g, t) + '">' + esc(g.teams[t].name) + '</b>'; }
+// «ai Rossi» a squadre, «a Ale» quando ognuno gioca per sé
+function tto(g, t) { return (g.teams[t].pc ? 'a ' : 'ai ') + tlabel(g, t); }
 // l'ora dell'host vista da questo telefono (i telefoni possono avere l'orologio un po' diverso)
 function hostNow() { return Date.now() + (Net.isHost ? 0 : App.off); }
 function left(g) { return Math.max(0, g.until - hostNow()); }
 
 /* ---------- regole del tavolo (girano sull'host) ---------- */
 function uniqueNick(seats, n) { var base = n, k = 2; while (seats.some(function (s) { return s.nick.toLowerCase() === n.toLowerCase(); })) n = base + ' ' + k++; return n; }
-function nTeams(doc) { var t = doc.opts && doc.opts.teams; return t == null ? 2 : +t; }
+function modeOf(doc) { var m = doc.opts && doc.opts.mode; return E.MODES.indexOf(m) >= 0 ? m : 'teams'; }
+function minOf(doc) { return E.teamed(modeOf(doc)) ? 4 : MINP; }
+function nTeams(doc) { if (!E.teamed(modeOf(doc))) return 0; var t = doc.opts && doc.opts.teams; return t == null ? 2 : +t; }
 // la squadra con meno giocatori (per chi arriva)
 function lightTeam(doc) { var n = nTeams(doc); if (!n) return 0; var c = []; for (var i = 0; i < n; i++) c.push(0); doc.seats.forEach(function (s) { if (s.team >= 0 && s.team < n) c[s.team]++; }); return c.indexOf(Math.min.apply(null, c)); }
 function balance(doc) { var n = nTeams(doc); doc.seats.forEach(function (s, i) { s.team = n ? i % n : 0; }); }
 // cosa è già uscito: sul tavolo (vale per tutti, anche se cambia l'host) e sul telefono di chi apre il tavolo
-var SEEN_KEY = 'em-seen', SEEN_MAX = 200;
+var SEEN_KEY = 'em-seen', SEEN_MAX = 400;
 function seenLocal() { try { return JSON.parse(lsGet(SEEN_KEY) || '[]') || []; } catch (e) { return []; } }
 function rememberUsed(doc) {
   var g = doc.game; if (!g) return;
@@ -5637,7 +6913,7 @@ function seenList(doc) { var s = seenLocal(); (doc.seen || []).forEach(function 
 function tableReducer(doc, from, op) {
   var isHost = doc.host === from, seat = doc.seats.filter(function (s) { return s.uid === from; })[0];
   var hostOnly = { err: 'Solo chi ha aperto il tavolo può farlo.' };
-  doc.opts = doc.opts || {}; if (doc.opts.rounds == null) doc.opts.rounds = 1; if (doc.opts.time == null) doc.opts.time = 80; if (doc.opts.teams == null) doc.opts.teams = 2;
+  doc.opts = doc.opts || {}; if (doc.opts.rounds == null) doc.opts.rounds = 1; if (doc.opts.time == null) doc.opts.time = 80; if (doc.opts.teams == null) doc.opts.teams = 2; if (doc.opts.mode == null) doc.opts.mode = 'teams'; if (doc.opts.aid == null) doc.opts.aid = true; if (doc.opts.finale == null) doc.opts.finale = true;
   // il posto di chi apre il tavolo nasce senza squadra
   doc.seats.forEach(function (s) { if (s.team == null) s.team = lightTeam({ opts: doc.opts, seats: doc.seats.filter(function (x) { return x.team != null; }) }); });
   switch (op.t) {
@@ -5681,6 +6957,12 @@ function tableReducer(doc, from, op) {
       if (op.rounds != null && E.OPT.rounds.indexOf(+op.rounds) >= 0) doc.opts.rounds = +op.rounds;
       if (op.time != null && E.OPT.time.indexOf(+op.time) >= 0) doc.opts.time = +op.time;
       if (op.teams != null && E.OPT.teams.indexOf(+op.teams) >= 0 && +op.teams !== doc.opts.teams) { doc.opts.teams = +op.teams; balance(doc); }
+      if (op.mode != null && E.MODES.indexOf(op.mode) >= 0 && op.mode !== doc.opts.mode) { var wasT = E.teamed(modeOf(doc)); doc.opts.mode = op.mode; if (!wasT && E.teamed(op.mode)) balance(doc); }
+      if (op.rule != null && E.RULES.indexOf(op.rule) >= 0) doc.opts[op.rule] = !!op.on;
+      if (op.extra != null) doc.opts.extra = !!op.extra;
+      if (op.aid != null) doc.opts.aid = !!op.aid;
+      if (op.finale != null) doc.opts.finale = !!op.finale;
+      if (op.cat != null) doc.opts.cat = D.CATS.indexOf(op.cat) >= 0 ? op.cat : '';
       return {};
     }
     case 'back': {
@@ -5694,8 +6976,8 @@ function tableReducer(doc, from, op) {
     case 'start': {
       if (!isHost) return hostOnly;
       if (doc.phase !== 'lobby') return { changed: false };
-      if (doc.seats.length < MINP) return { err: 'Servono almeno ' + MINP + ' giocatori: aggiungi giocatori automatici.' };
-      if (nTeams(doc)) { var cnt = {}; doc.seats.forEach(function (s) { cnt[s.team] = (cnt[s.team] || 0) + 1; }); var ks = Object.keys(cnt); if (ks.length < 2) return { err: 'Servono almeno due squadre: cambia la squadra a qualcuno.' }; if (ks.some(function (k) { return cnt[k] < 2; })) return { err: 'Ogni squadra ha bisogno di almeno 2 giocatori (anche automatici): uno racconta con le emoji e l’altro indovina.' }; }
+      if (doc.seats.length < minOf(doc)) return { err: 'Servono almeno ' + minOf(doc) + ' giocatori: aggiungi giocatori automatici.' };
+      var why = E.checkSeats(doc.seats, doc.opts); if (why) return { err: why };
       rememberUsed(doc); doc.game = E.newGame(doc.seats.slice(), doc.opts, Date.now(), seenList(doc)); doc.phase = 'play'; return {};
     }
     case 'rematch': if (!isHost) return hostOnly; rememberUsed(doc); doc.phase = 'lobby'; doc.game = null; return {};
@@ -5716,13 +6998,17 @@ function tableReducer(doc, from, op) {
 Net.setReducer(tableReducer);
 function needsMe(g, me) {
   if (me < 0 || !g) return false;
+  if (g.phase === 'compose') return !g.comp[me].done;
+  if (g.phase === 'vote') return g.votes[me] == null;
   if (g.phase === 'pick' || g.phase === 'play') { if (g.regista === me) return true; }
   return E.canGuess(g, me);
 }
 Coach.setup({ bots: 3, startText: 'Non hai mai giocato qui? Prova una partita con i giocatori automatici in squadra con te: ti spiego cosa fare.',
   myTurn: function (g, me) { return needsMe(g, me); },
   tip: function (g, me) {
-    if (g.regista === me && g.phase === 'pick') return 'Tocca a te fare il <b>regista</b>: scegli il titolo facile (1 punto) o quello difficile (2 punti).';
+    if (g.phase === 'compose') return 'Tutti raccontano <b>lo stesso titolo</b>: scegli le emoji più belle o più buffe, poi tocca <b>Consegna</b>.';
+    if (g.phase === 'vote') return 'Vota il <b>racconto migliore</b>: non sai di chi è, e il tuo non lo puoi votare.';
+    if (g.regista === me && g.phase === 'pick') return 'Tocca a te fare il <b>regista</b>: scegli il titolo facile (1 punto), difficile (2) o diabolico (3).';
     if (g.regista === me && g.phase === 'play') return 'Racconta «<b>' + esc(E.item(g)[0]) + '</b>» toccando le emoji, una dopo l’altra. Niente parole! Con 🔥 e ❄️ dici ai compagni se ci sono vicini.';
     if (g.phase === 'steal') return 'I compagni del regista non ce l’hanno fatta: scrivi la risposta e <b>ruba</b> i punti!';
     return 'Guarda le emoji del regista e scrivi cosa raccontano: un film, un modo di dire, un personaggio… Più sei veloce, più punti!';
@@ -5732,7 +7018,7 @@ Score.setup({ game: 'emoji', result: function (g) {
   return g.players.map(function (P) { return { won: (g.winners || []).indexOf(P.team) >= 0, place: place[P.team], score: g.teams[P.team].total }; });
 } });
 Turns.setup({ decider: function (g) { return E.decider(g); }, onTimeout: function () { return false; } });
-Net.setLobbyInfo(function (d) { var o = d.opts || {}, notes = []; notes.push((o.teams || 2) + ' squadre'); if (o.rounds && o.rounds !== 1) notes.push(o.rounds + ' giri'); if (o.time && o.time !== 80) notes.push(o.time + ' secondi a turno'); return { max: MAXP, note: notes.join(', ') }; });
+Net.setLobbyInfo(function (d) { var o = d.opts || {}, notes = [], m = modeOf(d); notes.push(m === 'teams' ? (o.teams || 2) + ' squadre' : E.MODE_NAME[m]); if (o.cat) notes.push(o.cat); if (o.extra) notes.push('regole a sorpresa'); if (o.rounds && o.rounds !== 1 && m !== 'gara') notes.push(o.rounds + ' giri'); if (o.time && o.time !== 80) notes.push(o.time + ' secondi a turno'); return { max: MAXP, note: notes.join(', ') }; });
 Net.setOnTakeover(function () { toast('L’host non rispondeva: ora reggi tu il tavolo, il tempo e i giocatori automatici.'); render(); });
 
 /* ---------- connessione al tavolo ---------- */
@@ -5837,6 +7123,7 @@ function driveBots() {
   if (!doc || !Net.isHost || doc.phase !== 'play' || !doc.game) return;
   var g = doc.game, now = Date.now();
   if (g.regista != null && g.players[g.regista] && g.players[g.regista].bot && (g.phase === 'pick' || g.phase === 'play')) botStep(g.regista, g.phase === 'pick' ? 1800 : 1500 + Math.random() * 900, 'r' + g.turn + ':' + g.clue.length + ':' + g.guesses.length);
+  if (g.phase === 'compose' || g.phase === 'vote') g.players.forEach(function (P, p) { if (P.bot && needsMe(g, p)) botStep(p, 1500 + Math.random() * (g.phase === 'vote' ? 5000 : 1500), g.phase + g.turn + ':' + Math.floor((now - g.start) / 4000)); });
   if (g.phase === 'play' || g.phase === 'steal') g.players.forEach(function (P, p) { if (P.bot && E.canGuess(g, p)) botStep(p, 6000 + Math.random() * 5000, 'g' + g.turn + ':' + g.phase + ':' + Math.floor((now - g.start) / 9000)); });
 }
 // ogni mezzo secondo: l'host fa scadere il tempo e muove gli automatici; tutti aggiornano l'orologio
@@ -5887,7 +7174,7 @@ function heroArt() { return ART.hero(); }
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">Niente parole, solo emoji!</div><h1>Emoji in scena</h1><p class="tag">A turno uno fa il regista e racconta un film, un modo di dire o un personaggio usando solo emoji; i compagni devono indovinare prima che scada il tempo, se no gli avversari rubano i punti. Da 4 a 12 giocatori, a squadre, anche a distanza.</p></div>' + heroArt() + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">Niente parole, solo emoji!</div><h1>Emoji in scena</h1><p class="tag">A turno uno fa il regista e racconta un film, un modo di dire o un personaggio usando solo emoji; i compagni devono indovinare prima che scada il tempo, se no gli avversari rubano i punti. Più di 1.500 titoli e quattro modi di giocare: a squadre, tutti contro tutti, raffica e concorso. Da 3 a 12 giocatori, anche a distanza.</p></div>' + heroArt() + '</section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
@@ -5897,18 +7184,41 @@ function lobbyHTML() {
     '<section class="panel"><h2>Come si gioca, in 30 secondi</h2>' + RU.section('goal') + RU.section('guess') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
+var MODE_DESC = {
+  teams: 'Un regista racconta alla sua squadra; se non indovina, le altre rubano.',
+  ffa: 'Niente squadre: chi indovina per primo fa punti, e li fa anche il regista.',
+  raffica: 'A squadre: quanti titoli riuscite a indovinare prima che scada il tempo?',
+  gara: 'Tutti raccontano lo stesso titolo, poi si vota il racconto migliore.'
+};
+var RULE_DESC = {
+  few: 'Il titolo si racconta con 4 emoji al massimo.', ban: 'Un gruppo della tastiera, estratto a caso, non si può usare.',
+  noundo: 'Le emoji messe restano: non si toglie e non si ricomincia.', nocat: 'Chi indovina non sa se è un film, un cibo o un modo di dire.',
+  memory: 'Chi indovina vede solo le ultime 3 emoji.', reverse: 'Chi indovina vede le emoji in ordine rovesciato.',
+  shrink: 'Il tempo del turno si dimezza.', double: 'I punti valgono doppio.'
+};
 function optionsHTML(d, isHost) {
-  var o = d.opts || {}, teams = o.teams || 2, r = o.rounds || 1, tm = o.time || 80;
-  var desc = teams + ' squadre · ' + r + (r > 1 ? ' giri' : ' giro') + ' · ' + tm + ' secondi a turno';
-  if (!isHost) return '<p class="lead">Si gioca: <b>' + desc + '</b>.</p>';
+  var o = d.opts || {}, m = modeOf(d), teams = o.teams || 2, r = o.rounds || 1, tm = o.time || 80, fin = m === 'gara' || r > 1, aid = m === 'teams' || m === 'ffa';
+  var rules = o.extra ? E.rulePool(Object.assign({}, o, { mode: m })) : [];
+  var desc = E.MODE_NAME[m] + (E.teamed(m) ? ' · ' + teams + ' squadre' : '') + (m === 'gara' ? ' · ' + E.TITLES[r] + ' titoli' : ' · ' + r + (r > 1 ? ' giri' : ' giro')) + ' · ' + tm + ' secondi' + (m === 'gara' ? ' per titolo' : ' a turno') + (o.cat ? ' · solo ' + esc(o.cat) : '') + (o.aid !== false && aid ? ' · lettere in aiuto' : '') + (o.finale !== false && fin ? ' · gran finale' : '');
+  var turnsTxt = m === 'gara' ? 'vale per un titolo' : m === 'ffa' ? 'vale per un regista' : 'vale per un regista di ogni squadra';
+  if (!isHost) return '<p class="lead">Si gioca: <b>' + desc + '</b>.<br><span class="muted">' + MODE_DESC[m] + '</span></p>' + (rules.length ? '<p class="lead">Regole in più a sorpresa, tra: ' + rules.map(function (k) { return '<b>' + E.RULE_NAME[k] + '</b>'; }).join(', ') + '. Ne esce una a caso, ' + turnsTxt + ' e poi cambia.</p>' : '');
   function sel(id, cur, list) { return '<select id="' + id + '" class="field" style="max-width:220px">' + list.map(function (k) { return '<option value="' + k[0] + '"' + (String(k[0]) === String(cur) ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>'; }
   function opt(id, title, sub, cur, list) { return '<div class="tt-opt row"><label for="' + id + '" style="flex:1;min-width:160px"><b>' + title + '</b><br><span class="muted" style="font-size:14px">' + sub + '</span></label>' + sel(id, cur, list) + '</div>'; }
-  return opt('opt-teams', 'Squadre', 'Almeno 2 giocatori per squadra.', teams, [[2, '2 squadre'], [3, '3 squadre'], [4, '4 squadre']]) +
-    opt('opt-rounds', 'Giri', 'In un giro ognuno fa il regista una volta.', r, [[1, '1 giro'], [2, '2 giri'], [3, '3 giri']]) +
-    opt('opt-time', 'Tempo', 'Per indovinare, a ogni turno.', tm, [[60, '60 secondi'], [80, '80 secondi'], [100, '100 secondi']]);
+  var h = opt('opt-mode', 'Modalità', MODE_DESC[m], m, E.MODES.map(function (k) { return [k, E.MODE_NAME[k]]; }));
+  if (E.teamed(m)) h += opt('opt-teams', 'Squadre', 'Almeno 2 giocatori per squadra.', teams, [[2, '2 squadre'], [3, '3 squadre'], [4, '4 squadre']]);
+  h += opt('opt-cat', 'Categoria', 'Che tipo di titoli escono.', o.cat || '', [['', 'Tutte']].concat(D.CATS.map(function (c) { return [c, c]; })));
+  h += m === 'gara' ? opt('opt-rounds', 'Titoli', 'Quanti titoli raccontate tutti insieme.', r, [1, 2, 3].map(function (k) { return [k, E.TITLES[k] + ' titoli']; })) : opt('opt-rounds', 'Giri', 'In un giro ognuno fa il regista una volta.', r, [[1, '1 giro'], [2, '2 giri'], [3, '3 giri']]);
+  h += opt('opt-time', 'Tempo', m === 'gara' ? 'Per comporre il racconto.' : 'Per indovinare, a ogni turno.', tm, [[60, '60 secondi'], [80, '80 secondi'], [100, '100 secondi']]);
+  if (aid) h += opt('opt-aid', 'Lettere in aiuto', 'A metà del tempo si vede quante lettere ha ogni parola, verso la fine le iniziali.', o.aid === false ? 0 : 1, [[1, 'Sì'], [0, 'No']]);
+  if (fin) h += opt('opt-finale', 'Gran finale', (m === 'gara' ? 'L’ultimo titolo' : 'L’ultimo giro') + ' vale doppio: si può sempre rimontare.', o.finale === false ? 0 : 1, [[1, 'Sì'], [0, 'No']]);
+  h += opt('opt-extra', 'Regole in più', o.extra ? 'Il gioco estrae una regola tra quelle scelte qui sotto: ' + turnsTxt + ', poi ne esce un’altra.' : 'Si gioca normale, senza regole a sorpresa.', o.extra ? 1 : 0, [[0, 'No'], [1, 'Sì, a sorpresa']]);
+  if (o.extra) h += '<div class="rules-pick"><b>Quali regole possono uscire</b><small class="muted">Se non ne scegli nessuna, possono uscire tutte.</small>' + E.RULES.filter(function (k) { return (E.NOT[m] || []).indexOf(k) < 0; }).map(function (k) {
+    return '<label class="rpick"><input type="checkbox" data-rule="' + k + '"' + (o[k] ? ' checked' : '') + '><span><b>' + E.RULE_NAME[k] + '</b><small>' + RULE_DESC[k] + '</small></span></label>';
+  }).join('') + '</div>';
+  return h;
 }
 function roomHTML() {
-  var d = App.doc, isHost = d.host === Net.uid, seated = d.seats.some(function (s) { return s.uid === Net.uid; }), n = d.seats.length, nt = nTeams(d), seats = '';
+  var d = App.doc, isHost = d.host === Net.uid, seated = d.seats.some(function (s) { return s.uid === Net.uid; }), n = d.seats.length, nt = nTeams(d), mn = minOf(d), r = (d.opts || {}).rounds || 1, tm = (d.opts || {}).time || 80, seats = '';
   function seatHTML(s, i) {
     var mine = s.uid === Net.uid, canTeam = nt && (isHost || mine);
     return '<div class="seat full"><div class="ava" style="--pc:' + PCOL[i % PCOL.length] + '">' + esc(s.nick.charAt(0).toUpperCase()) + '</div><div style="flex:1;min-width:0"><div class="nm">' + Net.dot(s.uid) + esc(s.nick) + Net.offTag(s.uid) + '</div><div class="sub">' + (s.bot ? 'giocatore automatico' : s.uid === d.host ? 'host' : 'giocatore') + (mine ? ' · tu' : '') + '</div></div>' +
@@ -5925,9 +7235,9 @@ function roomHTML() {
   return '<div class="topbar"><div class="wrap"><span class="brand">Emoji in scena</span><span class="info">' + connInfo('Tavolo ' + esc(d.code)) + '</span>' + Sound.buttonHTML() + Chat.badgeHTML() + '<button class="iconbtn" data-act="rules">Regole</button><button class="iconbtn" data-act="leave">Esci</button></div></div>' +
     '<div class="wrap lobby">' + hostBanner() +
     '<section class="panel"><span class="lead">Codice del tavolo</span><span class="codebig">' + esc(d.code) + '</span><div class="row"><button class="btn" data-act="invite">Invita amici</button><button class="btn ghost small" data-act="copylink">Copia link</button></div>' +
-    '<p class="lead">Chi apre il link si siede dal suo telefono, senza registrarsi, anche da un’altra città. Da 4 a 12 giocatori; nelle squadre si possono mettere giocatori automatici.</p></section>' +
+    '<p class="lead">Chi apre il link si siede dal suo telefono, senza registrarsi, anche da un’altra città. Da 4 a 12 giocatori a squadre, da 3 a 12 ognuno per sé; si possono aggiungere giocatori automatici.</p></section>' +
     '<section class="panel"><h2>Al tavolo (' + n + '/' + MAXP + ')</h2>' + seats + (nt && isHost && n > 2 ? '<button class="btn ghost small" data-act="shuffle" style="justify-self:start">Squadre a caso</button>' : '') + Lobby.roomHTML(d, isHost) + optionsHTML(d, isHost) +
-    (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= MAXP ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < MINP ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < MINP ? '<p class="lead">Servono almeno ' + MINP + ' giocatori: aggiungi giocatori automatici.</p>' : '<p class="lead">Dura circa ' + Math.max(5, Math.round(n * (d.opts.rounds || 1) * ((d.opts.time || 80) + 25) / 60)) + ' minuti.</p>')
+    (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= MAXP ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < mn ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < mn ? '<p class="lead">Servono almeno ' + mn + ' giocatori: aggiungi giocatori automatici.</p>' : '<p class="lead">Dura circa ' + (modeOf(d) === 'gara' ? Math.max(4, Math.round(E.TITLES[r] * (tm + 35) / 60)) : Math.max(5, Math.round(n * r * (tm + 25) / 60))) + ' minuti.</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.' + (nt ? ' Puoi cambiare squadra con «Cambia».' : '') + '</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
     '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('guess') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
@@ -5938,7 +7248,10 @@ function roomHTML() {
    del ruolo: la tastiera delle emoji per il regista (con le risposte dei compagni da segnare 🔥/❄️), il campo per
    rispondere per chi indovina, oppure le risposte degli altri da guardare aspettando il momento di rubare. */
 var Game = (function () {
-  var mountedFor = null, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, lastTick = null, padK = 0;
+  var mountedFor = null, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, lastTick = null, padK = 0, loc = null, sendT = null;
+  // cosa cambia con ogni regola a sorpresa, in una riga
+  var RULE_HOW = { few: 'al massimo 4 emoji.', ban: 'non si può usare il gruppo ', noundo: 'le emoji messe non si tolgono più.', nocat: 'chi indovina non sa di che categoria si tratta.', memory: 'si vedono solo le ultime 3 emoji.', reverse: 'chi indovina vede le emoji in ordine rovesciato.', shrink: 'metà tempo!', double: 'punti doppi!' };
+  function gara(g) { return g.opts.mode === 'gara'; }
   function el(id) { return document.getElementById(id); }
   function setHTML(id, h) { var e = el(id); if (e && e._h !== h) { e.innerHTML = h; e._h = h; return true; } return false; }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
@@ -5955,52 +7268,106 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>Emoji in scena</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Turno ' + (g.turn + 1) + ' di ' + g.order.length) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Emoji in scena</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : (gara(g) ? 'Titolo ' : 'Turno ') + (g.turn + 1) + ' di ' + g.order.length) + ' · tavolo ' + esc(App.code)) + '</span>');
     setHTML('gv-teams', teams(g, me));
     setHTML('gv-mid', stage(g, me));
     controls(g, me);
     setHTML('gv-main', feed(g, me));
     setHTML('gv-prompt', prompt(g, me));
     var chat = el('gv-chat'); if (chat) { var ch = Chat.badgeHTML(); if (chat._h !== ch) { chat.innerHTML = ch; chat._h = ch; } }
-    el('gv').classList.toggle('director', g.regista === me && g.phase === 'play');
+    el('gv').classList.toggle('director', (g.regista === me && g.phase === 'play') || (g.phase === 'compose' && me >= 0));
     clock();
   }
   function teams(g, me) {
     var mt = myTeam(g, me), rt = E.teamOf(g);
+    // ognuno per sé: una targhetta a testa, con la spunta di chi ha già consegnato o votato
+    if (g.teams[0].pc) return g.teams.map(function (T, t) {
+      var i = E.members(g, t)[0], ok = g.phase === 'compose' ? g.comp[i].done : g.phase === 'vote' ? g.votes[i] != null : false;
+      return '<button class="team one' + (t === mt ? ' mine' : '') + (t === rt && g.phase !== 'over' ? ' on' : '') + '" style="--tc:' + tcol(g, t) + '" data-act="team" data-t="' + t + '"><span class="tm-h"><b>' + (t === rt && g.phase !== 'over' ? '🎬 ' : ok ? '✅ ' : '') + esc(T.name) + '</b><span class="tm-s">' + T.total + '</span></span></button>';
+    }).join('');
     return g.teams.map(function (T, t) {
       var mem = E.members(g, t);
       return '<button class="team' + (t === mt ? ' mine' : '') + (t === rt && g.phase !== 'over' ? ' on' : '') + '" style="--tc:' + tcol(g, t) + '" data-act="team" data-t="' + t + '"><span class="tm-h"><b>' + esc(T.name) + '</b><span class="tm-s">' + T.total + '</span></span>' +
         '<span class="tm-m">' + mem.map(function (i) { var P = g.players[i]; return '<span class="pv sm' + (i === g.regista ? ' dir' : '') + '" style="--pc:' + pcol(g, i) + '" title="' + esc(P.nick) + '">' + (i === g.regista && g.phase !== 'over' ? '🎬' : esc(P.nick.charAt(0).toUpperCase())) + '</span>'; }).join('') + '</span></button>';
     }).join('');
   }
-  function clueHTML(g) { return g.clue.length ? '<div class="clue">' + g.clue.map(function (e, k) { return '<span class="ce" style="--k:' + k + '">' + esc(e) + '</span>'; }).join('') + '</div>' : '<div class="clue empty">' + (g.phase === 'play' ? 'Il regista sta pensando…' : '') + '</div>'; }
-  function lvl(it) { return it[2] > 1 ? '<span class="lv hard">difficile · 2 punti</span>' : '<span class="lv">facile · 1 punto</span>'; }
+  function emos(c) { return '<div class="clue">' + c.map(function (e, k) { return '<span class="ce" style="--k:' + k + '">' + esc(e) + '</span>'; }).join('') + '</div>'; }
+  function clueHTML(g, full) { var c = full ? g.clue : E.shown(g); return c.length ? '<div class="clue">' + c.map(function (e, k) { return '<span class="ce" style="--k:' + k + '">' + esc(e) + '</span>'; }).join('') + '</div>' : '<div class="clue empty">' + (g.phase === 'play' ? (full ? 'Tocca le emoji qui sotto' : 'Il regista sta pensando…') : '') + '</div>'; }
+  function lvl(it) { return '<span class="lv' + ['', ' hard', ' devil'][it[2] - 1] + '">' + E.LEVELS[it[2] - 1] + ' · ' + it[2] + (it[2] > 1 ? ' punti' : ' punto') + '</span>'; }
+  function notes(g) {
+    return (E.finale(g) ? '<div class="rnote fin"><b>Gran finale</b> · punti doppi!</div>' : '') +
+      (g.rule && g.opts.extra ? '<div class="rnote"><b>Regola: ' + esc(E.RULE_NAME[g.rule]) + '</b> · ' + RULE_HOW[g.rule] + (g.rule === 'ban' ? '«' + esc(g.ban) + '».' : '') + '</div>' : '');
+  }
+  function maskHTML(g) {
+    var L = E.aidLevel(g, hostNow()), it = E.item(g); if (!L) return '';
+    var ws = E.maskOf(it[0], L);
+    return '<div class="mask" aria-label="' + ws.length + (ws.length > 1 ? ' parole' : ' parola') + '">' + ws.map(function (w) { return '<span class="mw">' + w.split('').map(function (c) { return c === '_' ? '<i></i>' : '<b>' + esc(c) + '</b>'; }).join('') + '</span>'; }).join('') + '</div>';
+  }
+  // i titoli della raffica appena giocati
+  function runHTML(g) {
+    if (!g.run) return '';
+    var n = g.run.filter(function (x) { return x.ok; }).length;
+    return '<div class="run"><b>' + n + (n === 1 ? ' indovinato' : ' indovinati') + '</b>' + g.run.slice(-6).map(function (x) { return '<span class="' + (x.ok ? 'ok' : 'ko') + '">' + (x.ok ? '✅ ' : '✖ ') + esc(E.D.ITEMS[x.item][0]) + '</span>'; }).join('') + '</div>';
+  }
+  /* ---------- concorso ---------- */
+  function mine(g, me) { var k = App.code + ':' + App.gid + ':' + g.turn; if (!loc || loc.k !== k) loc = { k: k, turn: g.turn, c: g.comp[me].c.slice() }; return loc; }
+  function sendComp(now) {
+    clearTimeout(sendT); if (!loc) return;
+    var L = loc; sendT = setTimeout(function () { var g = G(); if (g && g.phase === 'compose' && g.turn === L.turn) quiet({ a: 'comp', turn: L.turn, c: L.c }); }, now ? 0 : 700);
+  }
+  function edit(k, e) {
+    var g = G(), me = myIdx(); if (!g || me < 0) return;
+    if (g.phase !== 'compose') { quiet(k === 'emo' ? { a: 'emo', e: e } : { a: k }); return; }
+    if (g.comp[me].done) return;
+    var L = mine(g, me);
+    if (k === 'emo') { if (L.c.length >= E.maxClue(g) || E.banned(g, e)) return; L.c.push(e); } else if (k === 'undo') L.c.pop(); else L.c = [];
+    sendComp(left(g) < 3000); render();
+  }
+  function deliver() { var g = G(), me = myIdx(); if (!g || g.phase !== 'compose' || me < 0) return; var L = mine(g, me); if (!L.c.length) return; clearTimeout(sendT); act({ a: 'comp', turn: g.turn, c: L.c, done: true }); }
+  function garaStage(g, me, timer) {
+    var it = E.item(g), head = '<div class="st-h"><b>Titolo ' + (g.turn + 1) + ' di ' + g.order.length + '</b> · ' + esc(it[1]) + '</div>';
+    var title = '<div class="secret">Racconta: <b>' + esc(it[0]) + '</b></div>';
+    if (g.phase === 'compose') {
+      var ok = me >= 0 && g.comp[me].done, c = me < 0 ? [] : ok ? g.comp[me].c : mine(g, me).c, w = E.pending(g).length;
+      return head + title + notes(g) + (c.length ? emos(c) : '<div class="clue empty">' + (me < 0 ? 'Tutti stanno componendo…' : 'Scegli le emoji qui sotto') + '</div>') + (ok ? '<p class="res tc"><b>Consegnato!</b> ' + (w ? 'Manca' + (w > 1 ? 'no ' : ' ') + w + (w > 1 ? ' giocatori.' : ' giocatore.') : '') + '</p>' : '') + timer;
+    }
+    if (g.phase === 'vote') return head + title + '<p class="lead tc">' + (me < 0 ? 'Si vota il racconto migliore.' : g.votes[me] == null ? 'Qual è il racconto migliore? Il tuo non lo puoi votare.' : 'Votato! Puoi cambiare idea finché votano gli altri.') + '</p>' +
+      '<div class="entries">' + g.entries.map(function (i) { var own = i === me; return '<button class="entry' + (me >= 0 && g.votes[me] === i ? ' on' : '') + '" data-act="vote" data-p="' + i + '"' + (own || me < 0 ? ' disabled' : '') + '><span class="en-c">' + g.comp[i].c.map(esc).join(' ') + '</span>' + (own ? '<small>il tuo</small>' : '') + '</button>'; }).join('') + '</div>' + timer;
+    var R = g.res, L = g.entries.slice().sort(function (a, b) { return R.gain[b] - R.gain[a]; });
+    return head + title + notes(g) + (L.length ? '<div class="entries">' + L.map(function (i) { return '<div class="entry res' + (R.win === i ? ' on' : '') + '"><span class="en-c">' + g.comp[i].c.map(esc).join(' ') + '</span><small>' + (R.win === i ? '🏆 ' : '') + pname(g, i) + ' · ' + R.n[i] + (R.n[i] === 1 ? ' voto' : ' voti') + ' · <b>+' + R.gain[i] + '</b></small></div>'; }).join('') + '</div>' : '<p class="res tc">Nessuno ha consegnato un racconto.</p>') + timer;
+  }
   function stage(g, me) {
     if (g.phase === 'over') return '<div class="st-h"><b>Fine dello spettacolo!</b></div><button class="btn small" data-act="showover">Classifica</button>';
-    var R = g.regista, it = E.item(g), mine = R === me;
-    var who = '<div class="st-h"><span class="pv" style="--pc:' + pcol(g, R) + '">🎬</span><span>' + (mine ? '<b>Sei tu il regista</b>' : 'Regista: ' + pname(g, R)) + ' · ' + tlabel(g, g.players[R].team) + '</span></div>';
     var timer = '<div class="tm"><span class="tbar2"><i id="tbar"></i></span><span class="tmv" id="tmv"></span></div>';
+    if (gara(g)) return garaStage(g, me, timer);
+    var R = g.regista, it = E.item(g), mine = R === me, pc = g.teams[0].pc;
+    var who = '<div class="st-h"><span class="pv" style="--pc:' + pcol(g, R) + '">🎬</span><span>' + (mine ? '<b>Sei tu il regista</b>' : 'Regista: ' + pname(g, R)) + (pc ? '' : ' · ' + tlabel(g, g.players[R].team)) + '</span></div>';
     if (g.phase === 'pick') {
-      if (mine) return who + '<p class="lead tc">Scegli cosa raccontare (lo vedi solo tu):</p><div class="choices">' + g.choices.map(function (id, i) { var c = E.D.ITEMS[id]; return '<button class="choice' + (i ? ' hard' : '') + '" data-act="pickc" data-i="' + i + '"><small>' + esc(c[1]) + '</small><b>' + esc(c[0]) + '</b>' + lvl(c) + '</button>'; }).join('') + '</div>' + timer;
-      return who + '<p class="lead tc">' + pname(g, R) + ' sceglie il titolo da raccontare…</p>' + timer;
+      if (mine) return who + '<p class="lead tc">' + (g.run ? 'Che titoli vuoi per la raffica?' : 'Scegli cosa raccontare (lo vedi solo tu):') + '</p><div class="choices">' + g.choices.map(function (id, i) { var c = E.D.ITEMS[id]; return '<button class="choice' + ['', ' hard', ' devil'][i] + '" data-act="pickc" data-i="' + i + '">' + (g.run ? '<b>' + (i ? 'Difficili' : 'Facili') + '</b><small>il primo: ' + esc(c[1]) + '</small>' : '<small>' + esc(c[1]) + '</small><b>' + esc(c[0]) + '</b>') + lvl(c) + '</button>'; }).join('') + '</div>' + notes(g) + timer;
+      return who + notes(g) + '<p class="lead tc">' + pname(g, R) + ' sceglie il titolo da raccontare…</p>' + timer;
     }
-    var cat = '<div class="cat">' + esc(it[1]) + ' · ' + lvl(it) + '</div>';
+    var hideCat = E.on(g, 'nocat') && !mine && g.phase !== 'reveal';
+    var cat = '<div class="cat">' + (hideCat ? 'Categoria segreta' : esc(it[1])) + ' · ' + lvl(it) + '</div>';
     if (g.phase === 'reveal') {
+      if (g.run) return who + '<p class="res tc"><b>Fine della raffica!</b></p>' + '<div class="run all">' + g.run.map(function (x) { return '<span class="' + (x.ok ? 'ok' : 'ko') + '">' + (x.ok ? '✅ ' : '✖ ') + esc(E.D.ITEMS[x.item][0]) + '</span>'; }).join('') + '</div><p class="tc">+' + g.teams[E.teamOf(g)].hist.slice(-1)[0] + ' ' + tto(g, E.teamOf(g)) + '</p>' + timer;
       var H = g.hit;
-      return who + '<div class="answer"><small>Era</small><b>' + esc(it[0]) + '</b></div>' + clueHTML(g) +
-        '<p class="res tc">' + (H ? (H.steal ? '<b>Rubato!</b> ' : '<b>Indovinato!</b> ') + pname(g, H.p) + ' · +' + H.pts + ' ai ' + tlabel(g, H.t) + (H.bonus ? ' (bonus velocità)' : '') : 'Nessuno ha indovinato.') + '</p>' + timer;
+      return who + '<div class="answer"><small>Era</small><b>' + esc(it[0]) + '</b></div>' + clueHTML(g, true) +
+        '<p class="res tc">' + (H ? (H.steal ? '<b>Rubato!</b> ' : '<b>Indovinato!</b> ') + pname(g, H.p) + ' · +' + H.pts + (pc ? '' : ' ' + tto(g, H.t)) + (H.dp ? ' e +' + H.dp + ' a ' + pname(g, R) : '') + (H.bonus ? ' (bonus velocità)' : '') : 'Nessuno ha indovinato.') + '</p>' + timer;
     }
     var secret = mine ? '<div class="secret">Fai indovinare: <b>' + esc(it[0]) + '</b></div>' : '';
-    return who + cat + secret + clueHTML(g) + timer + (g.phase === 'steal' ? '<div class="stealb">' + (E.canGuess(g, me) ? 'Tocca a voi: <b>rubate</b> il titolo!' : 'Le altre squadre provano a rubare…') + '</div>' : '');
+    return who + cat + secret + notes(g) + clueHTML(g, mine) + '<div id="aid"></div>' + timer + runHTML(g) + (g.phase === 'steal' ? '<div class="stealb">' + (E.canGuess(g, me) ? 'Tocca a voi: <b>rubate</b> il titolo!' : 'Le altre squadre provano a rubare…') + '</div>' : '');
   }
   // sotto il palcoscenico: la tastiera del regista oppure il campo per rispondere (costruito una volta, per non perdere quello che si scrive)
   function controls(g, me) {
     var box = el('gv-ctl'), R = g.regista;
-    if (g.phase === 'play' && R === me) {
-      var tabs = '<div class="padtabs">' + E.D.PAD.map(function (c, k) { return '<button class="ptab' + (k === padK ? ' on' : '') + '" data-act="pad" data-k="' + k + '" aria-label="' + esc(c.n) + '" title="' + esc(c.n) + '">' + c.ic + '</button>'; }).join('') + '</div>' +
-        '<div class="padname">' + esc(E.D.PAD[padK].n) + ' <small>' + E.D.PAD[padK].list.length + ' emoji</small></div>';
-      var keys = '<div class="pad">' + E.D.PAD[padK].list.map(function (e) { return '<button class="key" data-act="emo" data-e="' + esc(e) + '"' + (g.clue.length >= E.MAXCLUE ? ' disabled' : '') + '>' + e + '</button>'; }).join('') + '</div>';
-      var tools = '<div class="tools"><button class="btn small ghost" data-act="undo"' + (g.clue.length ? '' : ' disabled') + '>' + IC('undo') + ' Togli</button><button class="btn small ghost" data-act="clear"' + (g.clue.length ? '' : ' disabled') + '>' + IC('trash') + ' Ricomincia</button><button class="btn small ghost" data-act="skip"' + (g.skips > 0 ? '' : ' disabled') + '>' + IC('swap') + ' Cambia titolo</button></div>';
+    var comp = g.phase === 'compose' && me >= 0 && !g.comp[me].done;
+    if (comp || (g.phase === 'play' && R === me)) {
+      var clue = comp ? mine(g, me).c : g.clue, full = clue.length >= E.maxClue(g), off = E.on(g, 'ban') ? g.ban : null, nou = !clue.length || E.on(g, 'noundo');
+      if (off && E.D.PAD[padK].n === off) padK = (padK + 1) % E.D.PAD.length;
+      var tabs = '<div class="padtabs">' + E.D.PAD.map(function (c, k) { return '<button class="ptab' + (k === padK ? ' on' : '') + '"' + (c.n === off ? ' disabled' : '') + ' data-act="pad" data-k="' + k + '" aria-label="' + esc(c.n) + '" title="' + esc(c.n) + '">' + c.ic + '</button>'; }).join('') + '</div>' +
+        '<div class="padname">' + esc(E.D.PAD[padK].n) + ' <small>' + E.D.PAD[padK].list.length + ' emoji</small><small class="cnt">' + clue.length + '/' + E.maxClue(g) + '</small></div>';
+      var keys = '<div class="pad">' + E.D.PAD[padK].list.map(function (e) { return '<button class="key" data-act="emo" data-e="' + esc(e) + '"' + (full ? ' disabled' : '') + '>' + e + '</button>'; }).join('') + '</div>';
+      var tools = '<div class="tools"><button class="btn small ghost" data-act="undo"' + (nou ? ' disabled' : '') + '>' + IC('undo') + ' Togli</button><button class="btn small ghost" data-act="clear"' + (nou ? ' disabled' : '') + '>' + IC('trash') + ' Ricomincia</button>' + (comp ? '<button class="btn small" data-act="deliver"' + (clue.length ? '' : ' disabled') + '>' + IC('send') + ' Consegna</button>' : '<button class="btn small ghost" data-act="skip"' + (g.skips > 0 ? '' : ' disabled') + '>' + IC('swap') + ' Cambia titolo' + (g.run ? ' (' + g.skips + ')' : '') + '</button>') + '</div>';
       // la tastiera resta dov'era dopo ogni emoji (i gruppi sono lunghi), si riparte dall'alto solo cambiando gruppo
       var pv = box && box.querySelector('.pad'), st = pv && box._pk === padK ? pv.scrollTop : 0;
       box._k = null; setHTML('gv-ctl', '<div class="card dir">' + tools + tabs + keys + '</div>');
@@ -6019,11 +7386,11 @@ var Game = (function () {
       return;
     }
     box._k = null;
-    var t = g.phase === 'play' && me >= 0 && g.players[me].team !== E.teamOf(g) ? '<div class="card watch"><p>Guardate bene: se i ' + tlabel(g, E.teamOf(g)) + ' non indovinano, avrete 15 secondi per <b>rubare</b>!</p></div>' : '';
+    var t = g.phase === 'play' && g.run && me >= 0 ? '<div class="card watch"><p>È la raffica dei ' + tlabel(g, E.teamOf(g)) + ': più titoli indovinano, più punti fanno. Qui non si ruba.</p></div>' : g.phase === 'play' && me >= 0 && g.players[me].team !== E.teamOf(g) ? '<div class="card watch"><p>Guardate bene: se i ' + tlabel(g, E.teamOf(g)) + ' non indovinano, avrete 15 secondi per <b>rubare</b>!</p></div>' : '';
     setHTML('gv-ctl', t);
   }
   function feed(g, me) {
-    if (g.phase === 'pick' || g.phase === 'over') return '';
+    if (g.phase === 'pick' || g.phase === 'over' || gara(g)) return '';
     var dir = g.regista === me && g.phase === 'play';
     if (!g.guesses.length) return g.phase === 'reveal' ? '' : '<p class="muted tc">Le risposte compaiono qui.</p>';
     var list = g.guesses.map(function (x, i) { return [x, i]; }).reverse().slice(0, 14);
@@ -6036,27 +7403,30 @@ var Game = (function () {
   }
   function prompt(g, me) {
     var h = '', btn = '', help = 'goal', P = me >= 0 ? g.players[me] : null, isHost = App.doc.host === Net.uid;
-    if (g.phase === 'over') { h = '<b>Partita finita.</b> ' + (g.winners.length > 1 ? 'Pari tra ' + g.winners.map(function (t) { return tlabel(g, t); }).join(' e ') : 'Vincono i ' + tlabel(g, g.winners[0])) + '.'; btn = '<button class="btn small" data-act="showover">Classifica</button>'; help = 'points'; }
+    if (g.phase === 'over') { h = '<b>Partita finita.</b> ' + (g.winners.length > 1 ? 'Pari tra ' + g.winners.map(function (t) { return tlabel(g, t); }).join(' e ') : (g.teams[0].pc ? 'Vince ' : 'Vincono i ') + tlabel(g, g.winners[0])) + '.'; btn = '<button class="btn small" data-act="showover">Classifica</button>'; help = 'points'; }
+    else if (g.phase === 'compose') { help = 'gara'; var dn = me >= 0 && g.comp[me].done; h = me < 0 ? 'Tutti raccontano lo stesso titolo.' : dn ? 'Consegnato: aspetta gli altri.' : '<b>Racconta il titolo</b> con le emoji, poi tocca <b>Consegna</b>.'; }
+    else if (g.phase === 'vote') { help = 'gara'; h = me >= 0 && g.votes[me] == null ? '<b>Vota</b> il racconto migliore.' : 'Si vota…'; }
     else if (g.phase === 'pick') { help = 'director'; h = g.regista === me ? '<b>Scegli</b> il titolo da raccontare.' : pname(g, g.regista) + ' sceglie il titolo…'; }
     else if (g.phase === 'play') {
       if (g.regista === me) { help = 'director'; h = '<b>Racconta con le emoji!</b> Niente parole.'; }
       else if (E.canGuess(g, me)) { help = 'guess'; h = '<b>Indovina!</b> Scrivi cosa raccontano le emoji.'; }
       else { help = 'guess'; h = 'I ' + tlabel(g, E.teamOf(g)) + ' indovinano. Preparatevi a rubare!'; }
     } else if (g.phase === 'steal') { help = 'guess'; h = E.canGuess(g, me) ? '<b>Rubate!</b> 15 secondi per indovinare.' : 'Le altre squadre provano a rubare…'; }
-    else { help = 'points'; h = 'Tra poco il prossimo regista…'; if (isHost) btn = '<button class="btn small ghost" data-act="nextround">Avanti</button>'; }
+    else { help = 'points'; h = g.turn >= g.order.length - 1 ? 'Tra poco la classifica finale…' : gara(g) ? 'Tra poco il prossimo titolo…' : 'Tra poco il prossimo regista…'; if (isHost) btn = '<button class="btn small ghost" data-act="nextround">Avanti</button>'; }
     if (P && P.bot && g.phase !== 'over') btn += '<button class="btn small" data-act="resume">Riprendo io</button>';
     return '<div class="pr-txt">' + h + '</div><span class="pr-b">' + btn + '<button class="iconbtn help" data-act="help" data-r="' + help + '" aria-label="Spiegazione">' + IC('help') + '</button></span>';
   }
   function clock() {
     var g = G(); if (!g || !el('tmv')) return;
     var live = g.phase !== 'over', ms = live ? left(g) : 0, s = Math.ceil(ms / 1000);
-    var total = g.phase === 'pick' ? E.PICK_MS : g.phase === 'play' ? g.opts.time * 1000 : g.phase === 'steal' ? E.STEAL_MS : E.REVEAL_MS;
+    var total = g.phase === 'pick' ? E.PICK_MS : g.phase === 'play' || g.phase === 'compose' ? E.playTime(g) * 1000 : g.phase === 'vote' ? E.VOTE_MS : gara(g) ? E.REVEAL_MS + 3500 : g.phase === 'steal' ? E.STEAL_MS : E.REVEAL_MS;
     var tv = el('tmv'), tb = el('tbar'), txt = live && g.phase !== 'reveal' ? s + '″' : '';
     if (tv.textContent !== txt) tv.textContent = txt;
     if (tb) tb.style.width = live ? Math.max(0, Math.min(100, ms / total * 100)).toFixed(1) + '%' : '0%';
-    var low = (g.phase === 'play' || g.phase === 'steal') && s <= 10, mid = el('gv-mid'); if (mid) mid.classList.toggle('low', low);
+    if (el('aid')) setHTML('aid', maskHTML(g));
+    var low = (g.phase === 'play' || g.phase === 'steal' || g.phase === 'compose') && s <= 10, mid = el('gv-mid'); if (mid) mid.classList.toggle('low', low);
     var me = myIdx();
-    if (low && s > 0 && s <= 5 && (g.regista === me || E.canGuess(g, me))) { var k = g.turn + g.phase + ':' + s; if (lastTick !== k) { lastTick = k; Sound.play('tick'); } }
+    if (low && s > 0 && s <= 5 && (g.regista === me || E.canGuess(g, me) || (g.phase === 'compose' && me >= 0 && !g.comp[me].done))) { var k = g.turn + g.phase + ':' + s; if (lastTick !== k) { lastTick = k; Sound.play('tick'); } }
   }
   function tap(e) { Sound.play('emo'); }
   function pad(k) { padK = Math.max(0, Math.min(E.D.PAD.length - 1, k)); Sound.play('pick'); render(); }
@@ -6074,7 +7444,14 @@ var Game = (function () {
   }
   function plan(g, me, e) {
     switch (e.k) {
-      case 'turn': enqueue(function () { var G0 = G(); Sound.play(e.p === me ? 'myturn' : 'turn'); banner(e.p === me ? 'Tocca a te!' : esc(G0.players[e.p].nick), e.p === me ? 'Sei il regista' : 'è il regista dei ' + esc(G0.teams[e.t].name)); return sleep(400); }); break;
+      case 'turn': enqueue(function () { var G0 = G(); Sound.play(e.p === me ? 'myturn' : 'turn'); banner(e.p === me ? 'Tocca a te!' : esc(G0.players[e.p].nick), e.p === me ? 'Sei il regista' : 'è il regista' + (G0.teams[0].pc ? '' : ' dei ' + esc(G0.teams[e.t].name))); return sleep(400); }); break;
+      case 'rule': enqueue(function () { Sound.play('turn'); banner(esc(E.RULE_NAME[e.r]), 'regola a sorpresa' + (e.b ? ': niente «' + esc(e.b) + '»' : '')); return sleep(1700); }); break;
+      case 'finale': enqueue(function () { Sound.play('steal'); banner('Gran finale!', 'i punti valgono doppio'); return sleep(1700); }); break;
+      case 'compose': enqueue(function () { Sound.play('myturn'); banner('Titolo ' + (e.turn + 1), 'tutti raccontano lo stesso'); return sleep(400); }); break;
+      case 'vote': enqueue(function () { Sound.play('steal'); banner('Si vota!', 'qual è il racconto migliore?'); return sleep(300); }); break;
+      case 'gres': enqueue(function () { Sound.play(e.p == null ? 'miss' : 'hit'); if (e.p != null) banner(esc(G().players[e.p].nick), 'il racconto più votato'); if (e.p === me && me >= 0) confetti(); return sleep(400); }); break;
+      case 'shot': enqueue(function () { Sound.play('shot'); toast('✅ <b>' + esc(e.w) + '</b> +' + e.pts + (e.combo ? ' · tris!' : ''), '', 1500); return sleep(60); }); break;
+      case 'endrun': enqueue(function () { Sound.play(e.n ? 'hit' : 'miss'); banner('Tempo!', e.n + (e.n === 1 ? ' titolo indovinato' : ' titoli indovinati')); return sleep(400); }); break;
       case 'guess': if (e.p !== me) enqueue(function () { Sound.play('guess'); return sleep(20); }); break;
       case 'steal': enqueue(function () { Sound.play('steal'); banner('Si ruba!', '15 secondi per le altre squadre'); return sleep(300); }); break;
       case 'hit': enqueue(function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); Sound.play('hit'); banner(e.steal ? 'Rubato!' : 'Indovinato!', esc(G().players[e.p].nick) + ' · +' + e.pts); return sleep(400); }); break;
@@ -6090,7 +7467,7 @@ var Game = (function () {
     for (var i = 0; i < 50; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
     c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
   }
-  return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock, tap: tap, pad: pad };
+  return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock, tap: tap, pad: pad, edit: edit, deliver: deliver };
 })();
 
 /* ===== Emoji in scena: finestre (regole, menu, squadra, classifica, presentazione) ed eventi ===== */
@@ -6131,7 +7508,7 @@ function sheetBody(s) {
   if (s.kind === 'team') {
     var T = g.teams[s.t]; if (!T) return '';
     var isHost = App.doc.host === Net.uid;
-    return '<div class="phead"><span class="pv big" style="--pc:' + tcol(g, s.t) + '">' + esc(T.name.charAt(0)) + '</span><div><div class="kicker">' + (g.opts.teams ? 'Squadra' : 'Giocatore') + '</div><h2>' + esc(T.name) + '</h2></div></div>' +
+    return '<div class="phead"><span class="pv big" style="--pc:' + tcol(g, s.t) + '">' + esc(T.name.charAt(0)) + '</span><div><div class="kicker">' + (T.pc ? 'Giocatore' : 'Squadra') + '</div><h2>' + esc(T.name) + '</h2></div></div>' +
       '<div class="tags"><span class="gc">Punti: <b>' + T.total + '</b></span>' + (T.hist.length ? '<span class="gc">Manche: ' + T.hist.join(' · ') + '</span>' : '') + '</div>' +
       '<div style="display:grid;gap:6px">' + E.members(g, s.t).map(function (i) {
         var P = g.players[i];
@@ -6146,19 +7523,25 @@ function sheetBody(s) {
 // i turni della partita: chi ha raccontato cosa, con quali emoji, e chi ha preso i punti
 function scorecard(g) {
   if (!g.hist.length) return '<p class="lead">Ancora nessun turno finito.</p>';
-  return '<div class="turns">' + g.hist.slice().reverse().map(function (h) {
-    var it = D.ITEMS[h.item];
-    return '<div class="tn" style="--tc:' + tcol(g, h.t) + '"><span class="tn-h"><b>' + esc(it[0]) + '</b><small>' + esc(it[1]) + ' · regista ' + esc(g.players[h.p].nick) + '</small></span><span class="tn-c">' + (h.clue.length ? h.clue.map(esc).join('') : '—') + '</span>' +
-      '<span class="tn-r">' + (h.hit ? (h.hit.steal ? 'rubato dai ' : '') + esc(g.teams[h.hit.t].name) + ' <b>+' + h.hit.pts + '</b>' : 'nessuno') + '</span></div>';
+  var over = g.phase === 'over', me = myIdx(), c = {}; Object.keys(g.likes || {}).forEach(function (p) { c[g.likes[p]] = (c[g.likes[p]] || 0) + 1; });
+  return '<div class="turns">' + g.hist.map(function (h, i) { return [h, i]; }).reverse().map(function (r) {
+    var h = r[0], i = r[1], it = D.ITEMS[h.item], on = me >= 0 && g.likes && g.likes[me] === i;
+    return '<div class="tn" style="--tc:' + tcol(g, h.t) + '"><span class="tn-h"><b>' + esc(it[0]) + '</b><small>' + esc(it[1]) + ' · ' + E.LEVELS[it[2] - 1] + ' · ' + (g.opts.mode === 'gara' ? (h.clue.length ? 'di ' + esc(g.players[h.p].nick) : 'nessun racconto') : 'regista ' + esc(g.players[h.p].nick)) + '</small></span><span class="tn-c">' + (h.clue.length ? h.clue.map(esc).join('') : '—') + '</span>' +
+      '<span class="tn-r">' + (h.hit ? (h.hit.steal ? 'rubato dai ' : g.opts.mode === 'ffa' ? 'indovina ' : '') + esc(g.teams[h.hit.t].name) + ' <b>+' + h.hit.pts + '</b>' + (h.hit.dp ? ', regista <b>+' + h.hit.dp + '</b>' : '') : 'nessuno') + '</span>' +
+      (over && h.clue.length ? '<button class="chip like" data-act="like" data-i="' + i + '"' + (me < 0 || h.p === me ? ' disabled' : '') + ' aria-label="Vota questo racconto" aria-pressed="' + on + '">' + (on ? '❤️' : '🤍') + ' ' + (c[i] || 0) + '</button>' : '') + '</div>';
   }).join('') + '</div><div class="tags">' + g.teams.map(function (T, t) { return '<span class="gc" style="border-color:' + tcol(g, t) + '"><b>' + esc(T.name) + '</b> ' + T.total + '</span>'; }).join('') + '</div>';
 }
 function overBody(g, me) {
   var W = g.winners, order = g.final.order, place = g.final.place, mt = me >= 0 ? g.players[me].team : -1, iw = W.indexOf(mt) >= 0;
   var podium = order.slice(0, 3).map(function (t, k) { var T = g.teams[t]; return '<div class="pod p' + (k + 1) + '" style="--pc:' + tcol(g, t) + '"><span class="pv big">' + esc(T.name.charAt(0)) + '</span><b>' + esc(T.name) + '</b><span class="pod-s">' + T.total + '</span><span class="pod-b">' + place[t] + '</span></div>'; }).join('');
-  var title = iw ? 'Avete vinto!' : W.length > 1 ? 'Pari tra ' + W.map(function (t) { return esc(g.teams[t].name); }).join(' e ') : 'Vincono i ' + esc(g.teams[W[0]].name);
-  return '<div class="over"><span class="over-logo">' + ART.logo() + '</span><h2>' + title + '</h2><p class="lead">Dopo ' + g.hist.length + ' titoli raccontati con le emoji.</p>' +
-    '<div class="podium">' + podium + '</div>' + scorecard(g) +
+  var solo = !!g.teams[0].pc, title = iw ? (solo ? 'Hai vinto!' : 'Avete vinto!') : W.length > 1 ? 'Pari tra ' + W.map(function (t) { return esc(g.teams[t].name); }).join(' e ') : (solo ? 'Vince ' : 'Vincono i ') + esc(g.teams[W[0]].name);
+  return '<div class="over"><span class="over-logo">' + ART.logo() + '</span><h2>' + title + '</h2><p class="lead">' + (g.opts.mode === 'gara' ? g.order.length : g.hist.length) + ' titoli raccontati con le emoji.</p>' +
+    '<div class="podium">' + podium + '</div>' + awardsHTML(g) + '<h3 class="ovh">I racconti</h3>' + (me >= 0 ? '<p class="lead">Dai un cuore al racconto più bello (non al tuo).</p>' : '') + scorecard(g) +
     Score.endHTML(App.doc) + (App.doc.host === Net.uid ? '<button class="btn block" data-act="rematch">Nuova partita con lo stesso tavolo</button>' : '<p class="lead">L’host può avviare una nuova partita.</p>') + closeBtn('Guarda il tavolo') + '</div>';
+}
+function awardsHTML(g) {
+  var A = E.awards(g); if (!A.length) return '';
+  return '<h3 class="ovh">I premi della partita</h3><div class="awards">' + A.map(function (a) { return '<div class="aw"><span class="aw-i">' + a.ic + '</span><span><small>' + esc(a.t) + '</small><b>' + a.w.map(function (p) { return pname(g, p); }).join(' e ') + '</b><small>' + esc(a.sub) + '</small></span></div>'; }).join('') + '</div>';
 }
 function introBody(s) {
   var pages = [['Benvenuto a Emoji in scena', RU.S.goal[1]], ['Il regista', RU.S.director[1]], ['Indovinare', RU.S.guess[1]], ['I punti', RU.S.points[1]]];
@@ -6221,9 +7604,12 @@ document.addEventListener('click', function (ev) {
     case 'resume': send({ t: 'back' }); break;
     // la partita
     case 'pickc': Sound.play('pick'); act({ a: 'pick', i: +el.getAttribute('data-i') }); break;
-    case 'emo': Game.tap(el.getAttribute('data-e')); quiet({ a: 'emo', e: el.getAttribute('data-e') }); break;
-    case 'undo': quiet({ a: 'undo' }); break;
-    case 'clear': quiet({ a: 'clear' }); break;
+    case 'emo': Game.tap(el.getAttribute('data-e')); Game.edit('emo', el.getAttribute('data-e')); break;
+    case 'undo': Game.edit('undo'); break;
+    case 'clear': Game.edit('clear'); break;
+    case 'deliver': Sound.play('send'); Game.deliver(); break;
+    case 'vote': Sound.play('pick'); quiet({ a: 'vote', p: +el.getAttribute('data-p') }); break;
+    case 'like': Sound.play('mark'); quiet({ a: 'like', i: +el.getAttribute('data-i') }); break;
     case 'skip': quiet({ a: 'skip' }); break;
     case 'mark': Sound.play('mark'); quiet({ a: 'mark', i: +el.getAttribute('data-i'), m: el.getAttribute('data-m') }); break;
     case 'pad': Game.pad(+el.getAttribute('data-k')); break;
@@ -6236,6 +7622,12 @@ document.addEventListener('change', function (ev) {
   if (id === 'opt-rounds') send({ t: 'opt', rounds: +ev.target.value });
   if (id === 'opt-time') send({ t: 'opt', time: +ev.target.value });
   if (id === 'opt-teams') send({ t: 'opt', teams: +ev.target.value });
+  if (id === 'opt-mode') send({ t: 'opt', mode: ev.target.value });
+  if (id === 'opt-cat') send({ t: 'opt', cat: ev.target.value });
+  if (id === 'opt-aid') send({ t: 'opt', aid: ev.target.value === '1' });
+  if (id === 'opt-finale') send({ t: 'opt', finale: ev.target.value === '1' });
+  if (id === 'opt-extra') send({ t: 'opt', extra: ev.target.value === '1' });
+  if (ev.target.getAttribute && ev.target.getAttribute('data-rule')) send({ t: 'opt', rule: ev.target.getAttribute('data-rule'), on: ev.target.checked });
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target && e.target.id === 'joincode') joinTable(e.target.value);

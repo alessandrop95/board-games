@@ -6,6 +6,9 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-23-disegna-emoji', d: '2026-12-23', t: 'Disegna e indovina ed Emoji in scena: più parole, più modi di giocare',
+      x: '<b>Disegna e indovina</b>: oltre 3.200 parole, anche <b>diaboliche</b> da 3 punti e divise per <b>tema</b>; la modalità nuova <b>L’impostore</b> (uno di voi non sa la parola!), 6 regole a sorpresa in più e, alla fine, premi e galleria dei disegni da votare. <b>Emoji in scena</b>: oltre 1.500 titoli, con «Fiaba e libro» e «Gioco e sport», e tre modalità nuove: <b>Tutti contro tutti</b>, <b>Raffica</b> e <b>Concorso</b>, più 8 regole a sorpresa. In tutti e due arrivano le <b>lettere in aiuto</b> e il <b>gran finale</b> che vale doppio.',
+      g: [['disegna', 'Disegna e indovina'], ['emoji', 'Emoji in scena']] },
     { id: '2026-12-22-disegna-parole', d: '2026-12-22', t: 'Disegna e indovina: parole nuove',
       x: 'Le <b>difficili</b> ora sono solo <b>parole singole</b>, più rare e complesse (acquedotto, sonnambulo, clessidra…): via frasi e modi di dire. E nelle parole da indovinare l’<b>apostrofo si vede</b> e non conta più come una lettera: «tubo dell’acqua» sono tre parole, non due.',
       g: [['disegna', 'Disegna e indovina']] },

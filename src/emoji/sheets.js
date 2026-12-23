@@ -36,7 +36,7 @@ function sheetBody(s) {
   if (s.kind === 'team') {
     var T = g.teams[s.t]; if (!T) return '';
     var isHost = App.doc.host === Net.uid;
-    return '<div class="phead"><span class="pv big" style="--pc:' + tcol(g, s.t) + '">' + esc(T.name.charAt(0)) + '</span><div><div class="kicker">' + (g.opts.teams ? 'Squadra' : 'Giocatore') + '</div><h2>' + esc(T.name) + '</h2></div></div>' +
+    return '<div class="phead"><span class="pv big" style="--pc:' + tcol(g, s.t) + '">' + esc(T.name.charAt(0)) + '</span><div><div class="kicker">' + (T.pc ? 'Giocatore' : 'Squadra') + '</div><h2>' + esc(T.name) + '</h2></div></div>' +
       '<div class="tags"><span class="gc">Punti: <b>' + T.total + '</b></span>' + (T.hist.length ? '<span class="gc">Manche: ' + T.hist.join(' · ') + '</span>' : '') + '</div>' +
       '<div style="display:grid;gap:6px">' + E.members(g, s.t).map(function (i) {
         var P = g.players[i];
@@ -51,19 +51,25 @@ function sheetBody(s) {
 // i turni della partita: chi ha raccontato cosa, con quali emoji, e chi ha preso i punti
 function scorecard(g) {
   if (!g.hist.length) return '<p class="lead">Ancora nessun turno finito.</p>';
-  return '<div class="turns">' + g.hist.slice().reverse().map(function (h) {
-    var it = D.ITEMS[h.item];
-    return '<div class="tn" style="--tc:' + tcol(g, h.t) + '"><span class="tn-h"><b>' + esc(it[0]) + '</b><small>' + esc(it[1]) + ' · regista ' + esc(g.players[h.p].nick) + '</small></span><span class="tn-c">' + (h.clue.length ? h.clue.map(esc).join('') : '—') + '</span>' +
-      '<span class="tn-r">' + (h.hit ? (h.hit.steal ? 'rubato dai ' : '') + esc(g.teams[h.hit.t].name) + ' <b>+' + h.hit.pts + '</b>' : 'nessuno') + '</span></div>';
+  var over = g.phase === 'over', me = myIdx(), c = {}; Object.keys(g.likes || {}).forEach(function (p) { c[g.likes[p]] = (c[g.likes[p]] || 0) + 1; });
+  return '<div class="turns">' + g.hist.map(function (h, i) { return [h, i]; }).reverse().map(function (r) {
+    var h = r[0], i = r[1], it = D.ITEMS[h.item], on = me >= 0 && g.likes && g.likes[me] === i;
+    return '<div class="tn" style="--tc:' + tcol(g, h.t) + '"><span class="tn-h"><b>' + esc(it[0]) + '</b><small>' + esc(it[1]) + ' · ' + E.LEVELS[it[2] - 1] + ' · ' + (g.opts.mode === 'gara' ? (h.clue.length ? 'di ' + esc(g.players[h.p].nick) : 'nessun racconto') : 'regista ' + esc(g.players[h.p].nick)) + '</small></span><span class="tn-c">' + (h.clue.length ? h.clue.map(esc).join('') : '—') + '</span>' +
+      '<span class="tn-r">' + (h.hit ? (h.hit.steal ? 'rubato dai ' : g.opts.mode === 'ffa' ? 'indovina ' : '') + esc(g.teams[h.hit.t].name) + ' <b>+' + h.hit.pts + '</b>' + (h.hit.dp ? ', regista <b>+' + h.hit.dp + '</b>' : '') : 'nessuno') + '</span>' +
+      (over && h.clue.length ? '<button class="chip like" data-act="like" data-i="' + i + '"' + (me < 0 || h.p === me ? ' disabled' : '') + ' aria-label="Vota questo racconto" aria-pressed="' + on + '">' + (on ? '❤️' : '🤍') + ' ' + (c[i] || 0) + '</button>' : '') + '</div>';
   }).join('') + '</div><div class="tags">' + g.teams.map(function (T, t) { return '<span class="gc" style="border-color:' + tcol(g, t) + '"><b>' + esc(T.name) + '</b> ' + T.total + '</span>'; }).join('') + '</div>';
 }
 function overBody(g, me) {
   var W = g.winners, order = g.final.order, place = g.final.place, mt = me >= 0 ? g.players[me].team : -1, iw = W.indexOf(mt) >= 0;
   var podium = order.slice(0, 3).map(function (t, k) { var T = g.teams[t]; return '<div class="pod p' + (k + 1) + '" style="--pc:' + tcol(g, t) + '"><span class="pv big">' + esc(T.name.charAt(0)) + '</span><b>' + esc(T.name) + '</b><span class="pod-s">' + T.total + '</span><span class="pod-b">' + place[t] + '</span></div>'; }).join('');
-  var title = iw ? 'Avete vinto!' : W.length > 1 ? 'Pari tra ' + W.map(function (t) { return esc(g.teams[t].name); }).join(' e ') : 'Vincono i ' + esc(g.teams[W[0]].name);
-  return '<div class="over"><span class="over-logo">' + ART.logo() + '</span><h2>' + title + '</h2><p class="lead">Dopo ' + g.hist.length + ' titoli raccontati con le emoji.</p>' +
-    '<div class="podium">' + podium + '</div>' + scorecard(g) +
+  var solo = !!g.teams[0].pc, title = iw ? (solo ? 'Hai vinto!' : 'Avete vinto!') : W.length > 1 ? 'Pari tra ' + W.map(function (t) { return esc(g.teams[t].name); }).join(' e ') : (solo ? 'Vince ' : 'Vincono i ') + esc(g.teams[W[0]].name);
+  return '<div class="over"><span class="over-logo">' + ART.logo() + '</span><h2>' + title + '</h2><p class="lead">' + (g.opts.mode === 'gara' ? g.order.length : g.hist.length) + ' titoli raccontati con le emoji.</p>' +
+    '<div class="podium">' + podium + '</div>' + awardsHTML(g) + '<h3 class="ovh">I racconti</h3>' + (me >= 0 ? '<p class="lead">Dai un cuore al racconto più bello (non al tuo).</p>' : '') + scorecard(g) +
     Score.endHTML(App.doc) + (App.doc.host === Net.uid ? '<button class="btn block" data-act="rematch">Nuova partita con lo stesso tavolo</button>' : '<p class="lead">L’host può avviare una nuova partita.</p>') + closeBtn('Guarda il tavolo') + '</div>';
+}
+function awardsHTML(g) {
+  var A = E.awards(g); if (!A.length) return '';
+  return '<h3 class="ovh">I premi della partita</h3><div class="awards">' + A.map(function (a) { return '<div class="aw"><span class="aw-i">' + a.ic + '</span><span><small>' + esc(a.t) + '</small><b>' + a.w.map(function (p) { return pname(g, p); }).join(' e ') + '</b><small>' + esc(a.sub) + '</small></span></div>'; }).join('') + '</div>';
 }
 function introBody(s) {
   var pages = [['Benvenuto a Emoji in scena', RU.S.goal[1]], ['Il regista', RU.S.director[1]], ['Indovinare', RU.S.guess[1]], ['I punti', RU.S.points[1]]];
@@ -126,9 +132,12 @@ document.addEventListener('click', function (ev) {
     case 'resume': send({ t: 'back' }); break;
     // la partita
     case 'pickc': Sound.play('pick'); act({ a: 'pick', i: +el.getAttribute('data-i') }); break;
-    case 'emo': Game.tap(el.getAttribute('data-e')); quiet({ a: 'emo', e: el.getAttribute('data-e') }); break;
-    case 'undo': quiet({ a: 'undo' }); break;
-    case 'clear': quiet({ a: 'clear' }); break;
+    case 'emo': Game.tap(el.getAttribute('data-e')); Game.edit('emo', el.getAttribute('data-e')); break;
+    case 'undo': Game.edit('undo'); break;
+    case 'clear': Game.edit('clear'); break;
+    case 'deliver': Sound.play('send'); Game.deliver(); break;
+    case 'vote': Sound.play('pick'); quiet({ a: 'vote', p: +el.getAttribute('data-p') }); break;
+    case 'like': Sound.play('mark'); quiet({ a: 'like', i: +el.getAttribute('data-i') }); break;
     case 'skip': quiet({ a: 'skip' }); break;
     case 'mark': Sound.play('mark'); quiet({ a: 'mark', i: +el.getAttribute('data-i'), m: el.getAttribute('data-m') }); break;
     case 'pad': Game.pad(+el.getAttribute('data-k')); break;
@@ -141,6 +150,12 @@ document.addEventListener('change', function (ev) {
   if (id === 'opt-rounds') send({ t: 'opt', rounds: +ev.target.value });
   if (id === 'opt-time') send({ t: 'opt', time: +ev.target.value });
   if (id === 'opt-teams') send({ t: 'opt', teams: +ev.target.value });
+  if (id === 'opt-mode') send({ t: 'opt', mode: ev.target.value });
+  if (id === 'opt-cat') send({ t: 'opt', cat: ev.target.value });
+  if (id === 'opt-aid') send({ t: 'opt', aid: ev.target.value === '1' });
+  if (id === 'opt-finale') send({ t: 'opt', finale: ev.target.value === '1' });
+  if (id === 'opt-extra') send({ t: 'opt', extra: ev.target.value === '1' });
+  if (ev.target.getAttribute && ev.target.getAttribute('data-rule')) send({ t: 'opt', rule: ev.target.getAttribute('data-rule'), on: ev.target.checked });
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target && e.target.id === 'joincode') joinTable(e.target.value);

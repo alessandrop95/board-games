@@ -46,7 +46,7 @@ function seenList(doc) { var s = seenLocal(); (doc.seen || []).forEach(function 
 function tableReducer(doc, from, op) {
   var isHost = doc.host === from, seat = doc.seats.filter(function (s) { return s.uid === from; })[0];
   var hostOnly = { err: 'Solo chi ha aperto il tavolo può farlo.' };
-  doc.opts = doc.opts || {}; if (doc.opts.rounds == null) doc.opts.rounds = 2; if (doc.opts.time == null) doc.opts.time = 80; if (doc.opts.teams == null) doc.opts.teams = 2; if (doc.opts.mode == null) doc.opts.mode = 'teams';
+  doc.opts = doc.opts || {}; if (doc.opts.rounds == null) doc.opts.rounds = 2; if (doc.opts.time == null) doc.opts.time = 80; if (doc.opts.teams == null) doc.opts.teams = 2; if (doc.opts.mode == null) doc.opts.mode = 'teams'; if (doc.opts.aid == null) doc.opts.aid = true; if (doc.opts.finale == null) doc.opts.finale = true;
   // il posto di chi apre il tavolo nasce senza squadra
   doc.seats.forEach(function (s) { if (s.team == null) s.team = lightTeam({ opts: doc.opts, seats: doc.seats.filter(function (x) { return x.team != null; }) }); });
   switch (op.t) {
@@ -93,6 +93,9 @@ function tableReducer(doc, from, op) {
       if (op.mode != null && E.MODES.indexOf(op.mode) >= 0 && op.mode !== doc.opts.mode) { var wasT = E.teamed(modeOf(doc)); doc.opts.mode = op.mode; if (!wasT && E.teamed(op.mode)) balance(doc); }
       if (op.rule != null && E.RULES.indexOf(op.rule) >= 0) doc.opts[op.rule] = !!op.on;
       if (op.extra != null) doc.opts.extra = !!op.extra;
+      if (op.aid != null) doc.opts.aid = !!op.aid;
+      if (op.finale != null) doc.opts.finale = !!op.finale;
+      if (op.theme != null) doc.opts.theme = D.THEMES[op.theme] ? op.theme : '';
       return {};
     }
     case 'back': {
@@ -129,6 +132,9 @@ function needsMe(g, me) {
   if (me < 0 || !g) return false;
   if (g.phase === 'chain') { var tk = E.chainTask(g, me); return !!tk && !tk.done; }
   if (g.phase === 'hint') return g.hinter === me;
+  if (g.phase === 'fdraw') return g.drawer === me;
+  if (g.phase === 'vote') return g.fake.votes[me] == null;
+  if (g.phase === 'last') return g.fake.imp === me;
   if (g.phase === 'choose' || g.phase === 'draw') return g.drawer === me || E.canGuess(g, me);
   return g.phase === 'steal' && E.canGuess(g, me);
 }
@@ -138,7 +144,10 @@ Coach.setup({ bots: 3, startText: 'Non hai mai giocato qui? Prova una partita co
     if (!g.players[me]) return null;
     if (g.phase === 'chain') { var tk = E.chainTask(g, me); if (!tk || tk.done) return null; return tk.kind === 'draw' ? 'Disegna <b>' + esc(tk.text) + '</b> e tocca <b>Consegna</b>: il vicino dovrà capire cos’è.' : 'Guarda il disegno del vicino e scrivi <b>che cosa rappresenta</b>.'; }
     if (g.phase === 'hint') return g.hinter === me ? 'Scegli la parola per l’avversario e scrivi fino a <b>3 parole di aiuto</b> (senza la parola!): lui disegnerà solo con quelle.' : null;
-    if (g.phase === 'choose') return g.drawer === me ? 'Tocca a te disegnare: scegli la parola. La <b>facile</b> vale 1 punto, la <b>difficile</b> 2.' : null;
+    if (g.phase === 'fdraw') return g.drawer !== me ? null : g.fake.imp === me ? 'Sei l’<b>impostore</b>: non sai la parola. Aggiungi un tratto credibile e cerca di capire cosa disegnano gli altri.' : 'Aggiungi <b>un solo tratto</b> al disegno: deve far capire agli altri che sai la parola, senza svelarla all’impostore.';
+    if (g.phase === 'vote') return 'Vota chi secondo te <b>non sapeva la parola</b>.';
+    if (g.phase === 'last') return 'Ti hanno scoperto, ma se scrivi la <b>parola giusta</b> ti salvi. Hai un solo tentativo.';
+    if (g.phase === 'choose') return g.drawer === me ? 'Tocca a te disegnare: scegli la parola. La <b>facile</b> vale 1 punto, la <b>difficile</b> 2, la <b>diabolica</b> 3.' : null;
     if (g.phase === 'draw' && g.drawer === me && g.opts.mode === 'blind') return 'Non sai la parola: disegna quello che ti suggeriscono gli aiuti e prova anche tu a indovinarla!';
     if (g.phase === 'draw' && g.drawer === me) return 'Disegna <b>' + esc(g.word) + '</b> con il dito: niente lettere né numeri! Se è troppo difficile tocca <b>Passo</b>.';
     if (E.canGuess(g, me)) return 'Guarda il disegno e scrivi la parola: puoi provare quante volte vuoi.';
@@ -149,7 +158,7 @@ Score.setup({ game: 'disegna', result: function (g) {
   return g.players.map(function (P) { return { won: (g.winners || []).indexOf(P.team) >= 0, place: place[P.team], score: g.teams[P.team].total }; });
 } });
 Turns.setup({ decider: function (g) { return E.decider(g); }, onTimeout: function () { return false; } });
-Net.setLobbyInfo(function (d) { var o = d.opts || {}, notes = [], m = modeOf(d); notes.push(m === 'teams' ? (o.teams || 2) + ' squadre' : E.MODE_NAME[m]); if (o.extra) notes.push('regole a sorpresa'); if (o.rounds && o.rounds !== 2) notes.push(o.rounds + (o.rounds > 1 ? ' giri' : ' giro')); if (o.time && o.time !== 80) notes.push(o.time + ' secondi'); return { max: MAXP, note: notes.join(', ') }; });
+Net.setLobbyInfo(function (d) { var o = d.opts || {}, notes = [], m = modeOf(d); notes.push(m === 'teams' ? (o.teams || 2) + ' squadre' : E.MODE_NAME[m]); if (o.theme && D.THEMES[o.theme]) notes.push('tema ' + D.THEMES[o.theme].n); if (o.extra) notes.push('regole a sorpresa'); if (o.rounds && o.rounds !== 2) notes.push(o.rounds + (o.rounds > 1 ? ' giri' : ' giro')); if (o.time && o.time !== 80) notes.push(o.time + ' secondi'); return { max: MAXP, note: notes.join(', ') }; });
 Net.setOnTakeover(function () { toast('L’host non rispondeva: ora reggi tu il tavolo, il tempo e i giocatori automatici.'); render(); });
 
 /* ---------- connessione al tavolo ---------- */
@@ -283,7 +292,7 @@ function onDoc() {
   if (App.screen !== 'table') { driveBots(); Turns.watch(App.doc); paintCur(); return; }
   if (g) {
     if (me >= 0 && !App.introShown) { App.introShown = true; if (!lsGet('dg-intro-done')) App.sheet = { kind: 'intro', page: 0 }; }
-    var rk = g.turn + ':' + g.pic.t + ':' + (g.chain ? g.chain.k : ''); if (App.roundKey !== rk) { App.roundKey = rk; App.live = {}; App.sent = null; }
+    var rk = g.turn + ':' + g.pic.t + ':' + (g.chain ? g.chain.k : ''); if (App.roundKey !== rk) { App.roundKey = rk; App.live = {}; App.sent = null; App.fsent = null; }
   }
   render(); if (g) Game.fx(g, me); driveBots(); Turns.watch(App.doc);
   if (g) App.seenFirstDoc = true;
@@ -327,25 +336,32 @@ var MODE_DESC = {
   ffa: 'Niente squadre: chi indovina per primo prende i punti, e li prende anche chi disegna.',
   relay: 'A squadre, ma ogni 10 secondi la penna passa a un compagno, che vede la parola solo quando la riceve.',
   blind: 'Un avversario sceglie la parola e scrive fino a 3 aiuti: chi disegna vede solo quelli e indovina insieme ai compagni.',
-  chain: 'Tutti insieme: si disegna, il vicino scrive cosa vede, il successivo disegna la scritta… alla fine si ride rivedendo le catene.'
+  chain: 'Tutti insieme: si disegna, il vicino scrive cosa vede, il successivo disegna la scritta… alla fine si ride rivedendo le catene.',
+  fake: 'Tutti sanno la parola tranne uno. A turno ognuno aggiunge un solo tratto allo stesso disegno, poi si vota: chi è l’impostore? Da 3 persone in su.'
 };
 var RULE_DESC = {
   line: 'Non si alza il dito: il disegno è un unico tratto.', mono: 'Solo nero, niente gomma né annulla.', dark: 'Chi disegna non vede il proprio disegno.',
-  hand: 'Si disegna con la mano che non si usa di solito (parola d’onore!).', shrink: 'Metà del tempo per disegnare.', bet: 'Chi disegna punta 1, 2 o 3 punti: se nessuno indovina li perde.'
+  hand: 'Si disegna con la mano che non si usa di solito (parola d’onore!).', shrink: 'Metà del tempo per disegnare.', bet: 'Chi disegna punta 1, 2 o 3 punti: se nessuno indovina li perde.',
+  mirror: 'Il tratto esce dalla parte opposta del dito, come in uno specchio.', few: 'Il disegno si fa con 6 tratti al massimo (si può annullare).', thick: 'Una sola punta, enorme: addio dettagli.',
+  fade: 'Ogni tratto sparisce dopo 7 secondi: chi indovina deve ricordarselo.', torch: 'Chi guarda vede solo un cerchio di luce attorno alla penna.', double: 'Tutti i punti di questi disegni valgono doppio.'
 };
 function optionsHTML(d, isHost) {
   var o = d.opts || {}, m = modeOf(d), teams = o.teams || 2, r = o.rounds || 2, tm = o.time || 80;
-  var rules = o.extra ? E.rulePool({ mode: m, line: o.line, mono: o.mono, dark: o.dark, hand: o.hand, shrink: o.shrink, bet: o.bet }) : [];
-  var desc = E.MODE_NAME[m] + (E.teamed(m) ? ' · ' + teams + ' squadre' : '') + (m === 'chain' ? '' : ' · ' + r + (r > 1 ? ' giri' : ' giro')) + ' · ' + tm + ' secondi per disegno';
+  var rules = o.extra ? E.rulePool(Object.assign({}, o, { mode: m })) : [];
+  var desc = E.MODE_NAME[m] + (E.teamed(m) ? ' · ' + teams + ' squadre' : '') + (m === 'chain' ? '' : m === 'fake' ? ' · ' + r * 2 + ' parole' : ' · ' + r + (r > 1 ? ' giri' : ' giro')) + (m === 'fake' ? '' : ' · ' + tm + ' secondi per disegno') + (o.theme && D.THEMES[o.theme] ? ' · tema ' + D.THEMES[o.theme].n : '') + (o.aid !== false && m !== 'chain' && m !== 'fake' ? ' · lettere in aiuto' : '') + (o.finale !== false && m !== 'chain' && r > 1 ? ' · gran finale' : '');
   if (!isHost) return '<p class="lead">Si gioca: <b>' + desc + '</b>.<br><span class="muted">' + MODE_DESC[m] + '</span></p>' + (rules.length ? '<p class="lead">Regole in più a sorpresa, tra: ' + rules.map(function (k) { return '<b>' + E.RULE_NAME[k] + '</b>'; }).join(', ') + '. Ne esce una a caso, vale per un disegnatore di ogni squadra e poi cambia.</p>' : '<p class="lead muted">Senza regole in più.</p>');
   function sel(id, cur, list) { return '<select id="' + id + '" class="field" style="max-width:240px">' + list.map(function (k) { return '<option value="' + k[0] + '"' + (String(k[0]) === String(cur) ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>'; }
   function opt(id, title, sub, cur, list) { return '<div class="tt-opt row"><label for="' + id + '" style="flex:1;min-width:160px"><b>' + title + '</b><br><span class="muted" style="font-size:14px">' + sub + '</span></label>' + sel(id, cur, list) + '</div>'; }
   var h = opt('opt-mode', 'Modalità', MODE_DESC[m], m, E.MODES.map(function (k) { return [k, E.MODE_NAME[k]]; }));
   if (E.teamed(m)) h += opt('opt-teams', 'Squadre', 'Almeno 2 giocatori per squadra.', teams, [[2, '2 squadre'], [3, '3 squadre'], [4, '4 squadre']]);
-  if (m !== 'chain') h += opt('opt-rounds', 'Giri', 'In un giro ogni persona disegna una volta.', r, [[1, '1 giro'], [2, '2 giri'], [3, '3 giri']]);
-  h += opt('opt-time', 'Tempo', m === 'chain' ? 'Per ogni disegno (per scrivere ci sono 35 secondi).' : 'Per ogni disegno.', tm, [[60, '60 secondi'], [80, '80 secondi'], [100, '100 secondi'], [120, '2 minuti']]);
+  h += opt('opt-theme', 'Tema', 'Da dove arrivano le parole.' + (m === 'fake' ? ' «Tutti»: un tema a caso ogni volta.' : ' Con un tema non ci sono le diaboliche.'), o.theme || '', [['', 'Tutti']].concat(Object.keys(D.THEMES).map(function (k) { return [k, D.THEMES[k].ic + ' ' + D.THEMES[k].n]; })));
+  if (m === 'fake') h += opt('opt-rounds', 'Parole', 'A ogni parola cambia l’impostore.', r, [[1, '2 parole'], [2, '4 parole'], [3, '6 parole']]);
+  else if (m !== 'chain') h += opt('opt-rounds', 'Giri', 'In un giro ogni persona disegna una volta.', r, [[1, '1 giro'], [2, '2 giri'], [3, '3 giri']]);
+  if (m !== 'fake') h += opt('opt-time', 'Tempo', m === 'chain' ? 'Per ogni disegno (per scrivere ci sono 35 secondi).' : 'Per ogni disegno.', tm, [[60, '60 secondi'], [80, '80 secondi'], [100, '100 secondi'], [120, '2 minuti']]);
+  if (m !== 'chain' && m !== 'fake') h += opt('opt-aid', 'Lettere in aiuto', 'A metà del tempo compare la prima lettera, verso la fine un’altra.', o.aid === false ? 0 : 1, [[1, 'Sì'], [0, 'No']]);
+  if (m !== 'chain' && r > 1) h += opt('opt-finale', 'Gran finale', m === 'fake' ? 'Le ultime due parole valgono doppio.' : 'L’ultimo giro vale doppio: si può sempre rimontare.', o.finale === false ? 0 : 1, [[1, 'Sì'], [0, 'No']]);
   h += opt('opt-extra', 'Regole in più', o.extra ? 'Il gioco estrae una regola tra quelle scelte qui sotto: vale per un disegnatore di ogni squadra' + (m === 'ffa' ? ' (qui: per un disegno)' : m === 'chain' ? ' (qui: per un passaggio)' : '') + ', poi ne esce un’altra.' : 'Si gioca normale, senza regole a sorpresa.', o.extra ? 1 : 0, [[0, 'No'], [1, 'Sì, a sorpresa']]);
-  if (o.extra) h += '<div class="rules-pick"><b>Quali regole possono uscire</b><small class="muted">Se non ne scegli nessuna, possono uscire tutte.</small>' + E.RULES.filter(function (k) { return !(k === 'bet' && m === 'chain'); }).map(function (k) {
+  if (o.extra) h += '<div class="rules-pick"><b>Quali regole possono uscire</b><small class="muted">Se non ne scegli nessuna, possono uscire tutte.</small>' + E.RULES.filter(function (k) { return (E.NOT[m] || []).indexOf(k) < 0; }).map(function (k) {
     return '<label class="rpick"><input type="checkbox" data-rule="' + k + '"' + (o[k] ? ' checked' : '') + '><span><b>' + E.RULE_NAME[k] + '</b><small>' + RULE_DESC[k] + '</small></span></label>';
   }).join('') + '</div>';
   return h;
@@ -370,7 +386,7 @@ function roomHTML() {
     '<section class="panel"><span class="lead">Codice del tavolo</span><span class="codebig">' + esc(d.code) + '</span><div class="row"><button class="btn" data-act="invite">Invita amici</button><button class="btn ghost small" data-act="copylink">Copia link</button></div>' +
     '<p class="lead">Chi apre il link si siede dal suo telefono, senza registrarsi, anche da un’altra città. Fino a 12 giocatori: disegnano solo le persone, i giocatori automatici aiutano a indovinare.</p></section>' +
     '<section class="panel"><h2>Al tavolo (' + n + '/' + MAXP + ')</h2>' + seats + (nt && isHost && n > 2 ? '<button class="btn ghost small" data-act="shuffle" style="justify-self:start">Squadre a caso</button>' : '') + Lobby.roomHTML(d, isHost) + optionsHTML(d, isHost) +
-    (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= MAXP ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < MINP ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < MINP ? '<p class="lead">Servono almeno ' + MINP + ' giocatori: aggiungi giocatori automatici.</p>' : '<p class="lead">Dura circa ' + (modeOf(d) === 'chain' ? Math.max(5, Math.round(Math.min(6, d.seats.filter(function (s) { return !s.bot; }).length) * ((d.opts.time || 80) + 40) / 2 / 60 + 3)) : Math.max(5, Math.round((d.opts.rounds || 2) * d.seats.filter(function (s) { return !s.bot; }).length * ((d.opts.time || 80) + 25) / 60))) + ' minuti.</p>')
+    (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= MAXP ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < MINP ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < MINP ? '<p class="lead">Servono almeno ' + MINP + ' giocatori: aggiungi giocatori automatici.</p>' : '<p class="lead">Dura circa ' + (modeOf(d) === 'fake' ? Math.max(4, Math.round((d.opts.rounds || 2) * 2 * (Math.min(12, d.seats.filter(function (s) { return !s.bot; }).length * 2) * 10 + 50) / 60)) : modeOf(d) === 'chain' ? Math.max(5, Math.round(Math.min(6, d.seats.filter(function (s) { return !s.bot; }).length) * ((d.opts.time || 80) + 40) / 2 / 60 + 3)) : Math.max(5, Math.round((d.opts.rounds || 2) * d.seats.filter(function (s) { return !s.bot; }).length * ((d.opts.time || 80) + 25) / 60))) + ' minuti.</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.' + (nt ? ' Puoi cambiare squadra con «Cambia».' : '') + '</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
     '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('steal') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
