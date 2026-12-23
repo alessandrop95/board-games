@@ -65,6 +65,11 @@ gstep alveare "Regole e partite tra bot di Alveare" node tests/rules/alveare.js 
 gstep carovane "Regole e partite tra bot di Carovane" node tests/rules/carovane.js 10
 gstep villaggio "Regole e partite tra bot di Villaggio" node tests/rules/villaggio.js 10
 gstep rotte "Regole e partite tra bot di Rotte di vento" node tests/rules/rotte.js 10
+gstep tombola "Regole e partite tra bot di Tombola" node tests/rules/tombola.js
+gstep eco "Regole e partite tra bot di Senza eco" node tests/rules/eco.js
+gstep costellazioni "Regole e partite tra bot di Costellazioni" node tests/rules/costellazioni.js
+gstep sussurri "Regole e partite tra bot di Sussurri" node tests/rules/sussurri.js
+gstep giradischi "Regole e partite tra bot di Giradischi" node tests/rules/giradischi.js
 gstep vocabolario "Regole e partite tra bot di Vocabolario bugiardo" node tests/rules/vocabolario.js 10
 gstep emoji "Regole e partite tra bot di Emoji in scena" node tests/rules/emoji.js 10
 gstep polvere-e-piombo "Regole di Bang! con le espansioni" node tests/rules/pp_rules.js

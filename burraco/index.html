@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Burraco">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="bcc524d82e6c" data-game="burraco">
+<meta name="pp-build" content="c9e1d54fcc7b" data-game="burraco">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -4098,6 +4098,11 @@ var Alerts = (function () {
     { p: 'emoji/v1/', path: 'emoji/', n: 'Emoji in scena' },
     { p: 'rischio/v1/', path: 'rischio/', n: 'Dadi e rischio' },
     { p: 'asta/v1/', path: 'asta/', n: 'Asta lampo' },
+    { p: 'tombola/v1/', path: 'tombola/', n: 'Tombola' },
+    { p: 'eco/v1/', path: 'eco/', n: 'Senza eco' },
+    { p: 'costellazioni/v1/', path: 'costellazioni/', n: 'Costellazioni' },
+    { p: 'sussurri/v1/', path: 'sussurri/', n: 'Sussurri' },
+    { p: 'giradischi/v1/', path: 'giradischi/', n: 'Giradischi' },
     { p: 'castelli/v1/', path: 'castelli/', n: 'Castelli di sabbia' },
     { p: 'porto/v1/', path: 'porto/', n: 'Il Porto' },
     { p: 'alveare/v1/', path: 'alveare/', n: 'Alveare' },
@@ -4453,7 +4458,7 @@ var Alerts = (function () {
   }
 
   /* --- home: «Continua la partita», i tavoli dove sei seduto in qualsiasi gioco --- */
-  var SEAT = { 'polvere-e-piombo/': 'pp-table', 'presagio/': 'pr-table', 'gattomina/': 'gm-table', 'campi-acciaio/': 'ca-table', 'binari-italia/': 'bi-table', 'catan/': 'ct-table', 'machiavelli/': 'mc-table', 'unlock/': 'ul-table', 'skyjo/': 'sk-table', 'flip7/': 'f7-table', 'citadels/': 'cd-table', 'cabo/': 'cb-table', 'nograzie/': 'ng-table', 'sushigo/': 'sg-table', 'prendi6/': 'p6-table', 'nomicose/': 'nc-table', 'disegna/': 'dg-table', 'sintonia/': 'st-table', 'fune/': 'fn-table', 'conquista/': 'cq-table', 'briscola/': 'br-table', 'tressette/': 'ts-table', 'scopa/': 'sc-table', 'burraco/': 'bu-table', 'forziere/': 'fz-table', 'vocabolario/': 'vb-table', 'emoji/': 'em-table', 'rischio/': 'dr-table', 'asta/': 'al-table', 'castelli/': 'cs-table', 'porto/': 'po-table', 'alveare/': 'av-table', 'carovane/': 'cv-table', 'villaggio/': 'vg-table', 'rotte/': 'rv-table' };
+  var SEAT = { 'polvere-e-piombo/': 'pp-table', 'presagio/': 'pr-table', 'gattomina/': 'gm-table', 'campi-acciaio/': 'ca-table', 'binari-italia/': 'bi-table', 'catan/': 'ct-table', 'machiavelli/': 'mc-table', 'unlock/': 'ul-table', 'skyjo/': 'sk-table', 'flip7/': 'f7-table', 'citadels/': 'cd-table', 'cabo/': 'cb-table', 'nograzie/': 'ng-table', 'sushigo/': 'sg-table', 'prendi6/': 'p6-table', 'nomicose/': 'nc-table', 'disegna/': 'dg-table', 'sintonia/': 'st-table', 'fune/': 'fn-table', 'conquista/': 'cq-table', 'briscola/': 'br-table', 'tressette/': 'ts-table', 'scopa/': 'sc-table', 'burraco/': 'bu-table', 'forziere/': 'fz-table', 'vocabolario/': 'vb-table', 'emoji/': 'em-table', 'rischio/': 'dr-table', 'asta/': 'al-table', 'castelli/': 'cs-table', 'porto/': 'po-table', 'alveare/': 'av-table', 'carovane/': 'cv-table', 'villaggio/': 'vg-table', 'rotte/': 'rv-table', 'tombola/': 'to-table', 'eco/': 'se-table', 'costellazioni/': 'cz-table', 'sussurri/': 'su-table', 'giradischi/': 'gd-table' };
   function mountContinue(el) {
     if (!el || typeof Net === 'undefined' || !Net.peekAt) return;
     var box = el.closest('section') || el, cards = {};
