@@ -335,3 +335,27 @@ body { background: radial-gradient(120% 70% at 50% 0%, #a8304e 0%, #4a1040 48%, 
 .tn-r { font-size: 12.5px; color: var(--muted); } .tn-r b { color: var(--gold); }
 .tt { display: block; color: var(--bad); font-size: 13px; margin: 2px 0 0; }
 @media (min-width: 760px) { .gv-ctl, .gv-main, .gv-mid { max-width: 680px; width: calc(100% - 16px); margin-inline: auto; } }
+
+/* titoli diabolici, regole a sorpresa, lettere in aiuto, raffica, concorso e premi */
+.lv.devil { background: #6a35c9; } .choice .lv { align-self: center; } .choice.devil { border-color: #9a6bff; background: rgba(122, 76, 224, .22); grid-column: 1 / -1; }
+.rnote { font-size: 13.5px; text-align: center; color: #ffd7a0; } .rnote.fin { color: var(--gold); }
+.team.one { min-width: 92px; } .team.one .tm-h b { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptab:disabled { opacity: .25; cursor: not-allowed; } .padname .cnt { float: right; }
+#aid:empty { display: none; }
+.mask { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+.mw { display: inline-flex; gap: 3px; align-items: flex-end; height: 20px; } .mw i { width: 9px; height: 3px; border-radius: 2px; background: var(--gold); } .mw b { font: 800 17px/18px var(--f-disp); color: var(--gold); }
+.run { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; font-size: 13.5px; } .run span { padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .08); } .run .ok { background: rgba(47, 154, 88, .4); } .run > b { width: 100%; text-align: center; color: var(--gold); }
+.run.all { font-size: 15px; }
+.entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px; width: 100%; }
+.entry { appearance: none; display: grid; gap: 2px; justify-items: center; padding: 8px; border-radius: 14px; border: 2px solid var(--line-2); background: rgba(255, 255, 255, .08); color: var(--ink); font: inherit; cursor: pointer; animation: up .3s var(--ease) both; }
+.entry.on { border-color: var(--gold); background: rgba(255, 210, 63, .2); } .entry:disabled { cursor: default; opacity: .65; } .entry.res { cursor: default; }
+.en-c { font-size: 29px; line-height: 1.25; } .entry small { font-size: 13.5px; color: var(--muted); }
+.ovh { margin: 10px 0 0; font: 800 18px var(--f-disp); }
+.awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; }
+.aw { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+.aw-i { font-size: 28px; } .aw > span:last-child { display: grid; min-width: 0; } .aw small { font-size: 12.5px; color: var(--muted); }
+.over .turns { width: 100%; } .like { grid-column: 1 / -1; justify-self: end; min-height: 36px; } .like:disabled { opacity: .55; cursor: default; }
+.rules-pick { display: grid; gap: 6px; }
+.rpick { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); cursor: pointer; }
+.rpick input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--gold); }
+.rpick span { display: grid; gap: 1px; } .rpick small { font-size: 13.5px; color: var(--muted); }

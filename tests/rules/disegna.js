@@ -61,7 +61,7 @@ var seenW = D.EASY.slice(0, 200).concat(D.HARD.slice(0, 100)), fresh = 0;
 for (var z = 0; z < 20; z++) { var gz = E.newGame(seats([0, 1, 0, 1]), { rounds: 1 }, T0, seenW); if (seenW.indexOf(gz.choices[0]) < 0 && seenW.indexOf(gz.choices[1]) < 0) fresh++; }
 t('le parole già uscite a questo tavolo non vengono riproposte', fresh === 20);
 var gw = E.newGame(seats([0, 1, 0, 1]), { rounds: 1 }, T0), firsts = gw.choices.slice();
-t('nella stessa partita le parole proposte non si ripetono', gw.offered.length === 2 && firsts[0] !== firsts[1]);
+t('nella stessa partita le parole proposte non si ripetono', gw.offered.length === 3 && new Set(firsts).size === 3);
 console.log('punti per turno: ' + (hits / turns).toFixed(2));
 // ===== modalità e regole aggiuntive =====
 function hum(teams) { return teams.map(function (tm, i) { return { uid: 'h' + i, nick: 'P' + i, team: tm }; }); }
@@ -76,7 +76,7 @@ var pairsOk = seenRules.every(function (x, i) { return i % 2 === 1 ? seenRules[i
 t('regole a sorpresa: la stessa per i due disegni di ogni giro di squadre, poi una diversa', seenRules.length === 12 && pairsOk && seenRules.every(function (x) { return ['line', 'mono', 'dark'].indexOf(x.r) >= 0; }), JSON.stringify(seenRules));
 var ffr = E.newGame(hum([0, 0, 0]), { mode: 'ffa', rounds: 1, extra: true, line: true, mono: true }, T0), r1 = ffr.rule; E.tick(ffr, ffr.until); E.tick(ffr, ffr.until); E.tick(ffr, ffr.until); E.tick(ffr, ffr.until);
 t('tutti contro tutti: la regola cambia a ogni disegno', ffr.turn === 1 && ffr.rule !== r1);
-t('se non se ne sceglie nessuna possono uscire tutte', E.rulePool({ mode: 'teams' }).length === 6 && E.rulePool({ mode: 'chain' }).indexOf('bet') < 0);
+t('se non se ne sceglie nessuna possono uscire tutte', E.rulePool({ mode: 'teams' }).length === 12 && E.rulePool({ mode: 'chain' }).indexOf('bet') < 0);
 var bt = E.newGame(seats([0, 1, 0, 1]), { extra: true, bet: true }, T0);
 t('scommessa: chi disegna punta 3 punti scegliendo la parola', E.act(bt, 0, { a: 'choose', i: 1, b: 3 }, T0 + 1000) === null && bt.bet === 3);
 t('scommessa vinta: puntata +1 per la difficile +1 se in fretta', E.act(bt, 2, { a: 'guess', w: bt.word }, T0 + 2000) === null && bt.teams[0].total === 5);
@@ -159,5 +159,53 @@ var badm = 0;
   }
 });
 t('partite intere in tutte le modalità senza errori', badm === 0, badm);
+// ===== parole diaboliche, temi, aiuti, gran finale =====
+t('diaboliche: solo parole singole, senza doppioni con le altre', D.DEVIL.length >= 200 && D.DEVIL.every(function (w) { return /^[a-zàèéìòù]+$/.test(w) && D.EASY.indexOf(w) < 0 && D.HARD.indexOf(w) < 0; }));
+t('ogni tema ha abbastanza parole facili e difficili, tutte nel mazzo generale', Object.keys(D.THEMES).length >= 10 && Object.keys(D.THEMES).every(function (k) { var T = D.THEMES[k]; return T.e.length >= 50 && T.h.length >= 50 && T.e.every(function (w) { return D.EASY.indexOf(w) >= 0; }) && T.h.every(function (w) { return D.HARD.indexOf(w) >= 0; }); }));
+var dv = E.newGame(seats([0, 1, 0, 1]), { rounds: 1 }, T0); E.act(dv, 0, { a: 'choose', i: 2 }, T0 + 1000);
+t('la parola diabolica vale 3 punti', dv.pts === 3 && D.DEVIL.indexOf(dv.word) >= 0 && E.act(dv, 2, { a: 'guess', w: dv.word }, T0 + 60000) === null && dv.teams[0].total === 3);
+var tg = E.newGame(seats([0, 1, 0, 1]), { theme: 'animali' }, T0);
+t('con un tema: due parole, entrambe del tema', tg.choices.length === 2 && D.THEMES.animali.e.indexOf(tg.choices[0]) >= 0 && D.THEMES.animali.h.indexOf(tg.choices[1]) >= 0 && E.cleanOpts({ theme: 'boh' }).theme === '');
+var ai = E.newGame(seats([0, 1, 0, 1]), { aid: true, time: 80 }, T0); E.act(ai, 0, { a: 'choose', i: 0 }, T0); ai.word = 'elefante';
+t('lettere in aiuto: nessuna, poi la prima, poi un’altra', [10, 45, 65].map(function (s) { return E.aidLetters(ai, T0 + s * 1000).join(); }).join('|') === '|0|0,4' && (ai.opts.aid = false, E.aidLetters(ai, T0 + 70000).length === 0));
+var gf = E.newGame(seats([0, 1, 0, 1]), { rounds: 2, finale: true }, T0), f1 = E.mult(gf); while (gf.round < 2) E.tick(gf, gf.until);
+E.act(gf, gf.drawer, { a: 'choose', i: 0 }, gf.until - 1000); E.act(gf, 2, { a: 'guess', w: gf.word }, gf.start + 1000);
+t('gran finale: l’ultimo giro vale doppio', f1 === 1 && E.mult(gf) === 2 && gf.teams[0].total === 4);
+t('con un giro solo niente gran finale', E.mult(E.newGame(seats([0, 1, 0, 1]), { rounds: 1, finale: true }, T0)) === 1);
+function ruled(r) { var x = {}; x.extra = true; x[r] = true; var z = E.newGame(seats([0, 1, 0, 1]), x, T0); E.act(z, 0, { a: 'choose', i: 0 }, T0 + 1000); return z; }
+var S9 = []; for (var i9 = 0; i9 < 9; i9++) S9.push(['#e0402c', 8, i9, 1, 50, 50]);
+var fw = ruled('few'); E.act(fw, 0, { a: 'pic', t: fw.pic.t, s: S9 }, T0 + 2000); t('solo 6 tratti: gli altri non contano', fw.pic.s.length === 6);
+var tk9 = ruled('thick'); E.act(tk9, 0, { a: 'pic', t: tk9.pic.t, s: S9 }, T0 + 2000); t('pennarellone: tratti enormi', tk9.pic.s.every(function (s) { return s[1] >= 44; }));
+var db = ruled('double'); E.act(db, 2, { a: 'guess', w: db.word }, T0 + 2000); t('vale doppio: anche il bonus', db.teams[0].total === 4);
+// ===== galleria e premi =====
+var al = ruled('few'); E.act(al, 0, { a: 'pic', t: al.pic.t, s: S9 }, T0 + 2000); E.act(al, 2, { a: 'guess', w: 'sbagliata' }, T0 + 2500); E.act(al, 2, { a: 'guess', w: al.word }, T0 + 3000);
+t('il disegno finito va nella galleria', al.album.length === 1 && al.album[0].p === 0 && al.album[0].ok && E.unpack(al.album[0].s).length === 6);
+t('non si vota prima della fine', E.act(al, 1, { a: 'like', i: 0 }, T0 + 3000) !== null);
+while (al.phase !== 'over') E.tick(al, al.until);
+t('a fine partita un cuore a testa, non al proprio disegno', E.act(al, 0, { a: 'like', i: 0 }) !== null && E.act(al, 1, { a: 'like', i: 0 }) === null && E.act(al, 2, { a: 'like', i: 0 }) === null && E.act(al, 1, { a: 'like', i: 9 }) !== null);
+t('premi: disegno della serata, pennello d’oro, occhio di falco', E.awards(al).map(function (a) { return a.k + a.w.join(); }).join(' ') === 'art0 brush0 eye2', JSON.stringify(E.awards(al)));
+t('il cuore si può togliere', E.act(al, 1, { a: 'like', i: 0 }) === null && Object.keys(al.likes).length === 1);
+// ===== l'impostore =====
+t('l’impostore: almeno 3 persone', E.checkSeats(seats([0, 0, 0], [0, 0, 1]), 0, { mode: 'fake' }) !== null && E.checkSeats(hum([0, 0, 0]), 0, { mode: 'fake' }) === null);
+function fakeGame(n) { var x = E.newGame(hum([0, 0, 0, 0].slice(0, n || 4)), { mode: 'fake', rounds: 1 }, T0); x.fake.imp = 1; return x; }
+function drawAll(x) { var nw = T0; while (x.phase === 'fdraw') E.act(x, x.drawer, { a: 'fstroke', k: x.fake.k, s: ['#e0402c', 10, 1, 1, 90, 90] }, nw += 1000); return nw; }
+var fk = fakeGame();
+t('tutti sanno la parola tranne l’impostore', E.knows(fk, 0) && !E.knows(fk, 1) && E.knows(fk, 2) && !E.knows(fk, -1) && fk.order.length === 2);
+var fd = fk.drawer;
+t('disegna solo chi è di turno, un tratto alla volta', E.act(fk, (fd + 1) % 4, { a: 'fstroke', k: 0, s: ['#e0402c', 10, 1, 1, 90, 90] }, T0) !== null && E.act(fk, fd, { a: 'fstroke', k: 0, s: ['#e0402c', 10, 1, 1, 90, 90] }, T0) === null && fk.drawer === (fd + 1) % 4 && fk.pic.s.length === 1);
+t('chi non disegna in tempo salta il turno', E.tick(fk, fk.until) && fk.drawer === (fd + 2) % 4 && fk.pic.s.length === 1);
+drawAll(fk);
+t('due tratti a testa, poi si vota', fk.phase === 'vote' && fk.fake.k === 8 && fk.pic.s.length === 7);
+t('non si vota per sé stessi', E.act(fk, 0, { a: 'vote', p: 0 }, T0) !== null);
+[[0, 1], [2, 1], [3, 0], [1, 0]].forEach(function (v) { E.act(fk, v[0], { a: 'vote', p: v[1] }, T0); });
+t('a pari voti l’impostore la fa franca: +3, e +1 a chi l’ha votato', fk.phase === 'reveal' && !fk.fake.caught && fk.teams.map(function (x) { return x.total; }).join() === '1,3,1,0', fk.teams.map(function (x) { return x.total; }).join());
+var fc = fakeGame(); drawAll(fc); [[0, 1], [2, 1], [3, 1], [1, 0]].forEach(function (v) { E.act(fc, v[0], { a: 'vote', p: v[1] }, T0); });
+t('scoperto: ha un tentativo solo lui', fc.phase === 'last' && E.canGuess(fc, 1) && !E.canGuess(fc, 0));
+var fs2 = JSON.parse(JSON.stringify(fc)); E.act(fc, 1, { a: 'guess', w: 'zzzzz' }, T0 + 1000);
+t('se sbaglia: +1 a tutti gli altri e +1 a chi l’ha votato', fc.phase === 'reveal' && fc.teams.map(function (x) { return x.total; }).join() === '2,0,2,2');
+E.act(fs2, 1, { a: 'guess', w: fs2.word }, T0 + 1000);
+t('se indovina si salva: +2', fs2.fake.saved && fs2.teams.map(function (x) { return x.total; }).join() === '1,2,1,1');
+for (var zf = 0; zf < 200 && fs2.phase !== 'over'; zf++) E.tick(fs2, fs2.until);
+t('l’impostore: la partita finisce anche se nessuno fa niente', fs2.phase === 'over' && fs2.album.length === 1);
 console.log('Disegna e indovina: ' + ok + ' prove superate, ' + ko + ' fallite');
 process.exit(ko ? 1 : 0);

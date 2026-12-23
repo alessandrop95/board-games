@@ -340,3 +340,23 @@ select.field { color: #13284f; }
 .cpic.ok .mini, .ctxt.ok { border-color: #8ff0a4; color: #8ff0a4; }
 .ctxt { padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 2px solid transparent; max-width: 140px; text-align: center; }
 .chainx small { font-size: 11.5px; color: color-mix(in srgb, var(--pc) 60%, #fff); }
+
+/* parola diabolica, lettere in aiuto, impostore, galleria e premi */
+.btn.ch.devil { background: linear-gradient(180deg, #b48cff, #6a35c9 60%, #4a1f9a); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 0 #2f1168, 0 8px 18px rgba(20, 6, 50, .35); }
+.mask i.lt { height: auto; margin-top: 0; min-width: 14px; width: auto; background: none; color: var(--gold); font: 800 18px/16px var(--f-disp); font-style: normal; border-bottom: 3px solid var(--gold); animation: up .3s var(--ease); }
+.rnote.fin { color: var(--gold); }
+.st.imp .word { color: var(--bad); }
+.votes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.vt { min-height: 42px; padding: 6px 14px; font-size: 15px; } .vt i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); }
+.vt.on { background: var(--gold); color: #3a2a00; border-color: var(--gold); }
+.ovh { margin: 10px 0 0; font: 800 18px var(--f-disp); }
+.awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; }
+.aw { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+.aw-i { font-size: 28px; } .aw > span:last-child { display: grid; min-width: 0; } .aw small { font-size: 12.5px; color: var(--muted); }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; width: 100%; }
+.alb { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 6px; border-radius: 14px; background: rgba(255, 255, 255, .08); text-align: left; border: 2px solid transparent; }
+.alb.on { border-color: var(--gold); }
+.alb .mini { grid-column: 1 / -1; width: 100%; height: auto; border-radius: 9px; display: block; }
+.alb-t { display: grid; min-width: 0; } .alb-t b { font-size: 14px; overflow-wrap: anywhere; } .alb-t small { font-size: 12px; color: var(--muted); }
+.like { min-height: 38px; } .like:disabled { opacity: .55; cursor: default; }
+.pp { white-space: nowrap; }

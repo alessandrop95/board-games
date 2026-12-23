@@ -182,7 +182,9 @@ A squadre, da 4 a 12 giocatori: uno disegna col dito, i compagni indovinano, gli
 
 **Gioca:** https://alessandrop95.github.io/board-games/disegna/
 
-- Parola facile (1 punto) o difficile (2), +1 se indovinata in fretta. Colori, spessori, gomma, annulla e cancella.
+- Oltre 3.200 parole, anche divise in 11 temi: facili (1 punto), difficili (2) o diaboliche (3), +1 se indovinate in fretta.
+- Modalità: a squadre, tutti contro tutti, staffetta, indovina tu per me, telefono senza fili, l’impostore. 12 regole a sorpresa, lettere in aiuto, gran finale doppio; alla fine premi e galleria dei disegni da votare.
+- Colori, spessori, gomma, annulla e cancella.
 - Il disegno arriva agli altri in diretta (canale «live» di `net.js`, senza passare dall’host) ed è salvato anche nel tavolo per chi arriva dopo. I giocatori automatici indovinano ma non disegnano.
 
 ## Briscola
@@ -241,13 +243,14 @@ Da 3 a 12 giocatori, ognuno per sé: esce una parola italiana vera e rarissima, 
 
 ## Emoji in scena
 
-Da 4 a 12 giocatori in 2, 3 o 4 squadre: a turno il regista racconta un titolo usando solo emoji e i compagni indovinano scrivendo dal telefono.
+Da 3 a 12 giocatori. A squadre: a turno il regista racconta un titolo usando solo emoji e i compagni indovinano scrivendo dal telefono. Altre modalità: tutti contro tutti, raffica (più titoli possibile nel tempo) e concorso (tutti raccontano lo stesso titolo e si vota).
 
 **Gioca:** https://alessandrop95.github.io/board-games/emoji/
 
-- Titolo facile (1 punto) o difficile (2 punti): film, modi di dire, personaggi, cibi, luoghi, cose. +1 se indovinato nella prima metà del tempo.
+- Oltre 1.500 titoli in 11 categorie: facili (1 punto), difficili (2) o diabolici (3). +1 se indovinato nella prima metà del tempo.
 - Il regista usa una tastiera di sole emoji (niente lettere né numeri scritti), segna le risposte con 🔥 o ❄️ e può cambiare titolo una volta.
 - A tempo scaduto le altre squadre hanno 15 secondi per rubare il titolo. I giocatori automatici fanno anche da registi, con indizi già pronti.
+- A scelta: una sola categoria, lettere in aiuto, gran finale doppio e 8 regole a sorpresa. Alla fine, premi e voto al racconto più bello.
 
 ## Dadi e rischio
 

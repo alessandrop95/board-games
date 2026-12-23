@@ -15,6 +15,7 @@
       guess: function () { S.tone({ f: N.G4, type: 'triangle', dur: .06, vol: .04 }); },
       mark: function () { S.arp([N.A5, N.E6], { type: 'triangle', step: .05, dur: .12, vol: .06 }); },
       hit: function () { S.arp([N.C5, N.E5, N.G5, N.C6], { bell: true, parts: [1, 2.76, 5.4], step: .07, dur: .9, vol: .1 }); applause(.2, 18); },
+      shot: function () { S.arp([N.E5, N.A5, N.E6], { type: 'triangle', step: .05, dur: .2, vol: .09 }); },
       steal: function () { S.arp([N.G4, N.D5, N.G5], { type: 'square', step: .1, dur: .3, vol: .06, lp: 2000 }); },
       miss: function () { S.tone({ f: [N.E4, N.A3], type: 'triangle', dur: .5, vol: .08 }); },
       tick: function () { S.tone({ f: N.A5, type: 'square', dur: .03, vol: .035, lp: 3000 }); },

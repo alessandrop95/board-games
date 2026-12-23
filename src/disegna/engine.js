@@ -10,11 +10,16 @@
    - chain  «Telefono senza fili»: tutti insieme; ognuno disegna la sua parola, il vicino scrive cosa vede, il
             successivo disegna quella scritta… Alla fine si rivedono le catene. Un punto a chi scrive la parola
             di partenza giusta e a chi l'ha disegnata.
+   - fake   «L'impostore»: tutti sanno la parola tranne uno, che conosce solo il tema. A turno ognuno aggiunge UN
+            tratto allo stesso disegno, poi si vota chi è l'impostore. Se lo scoprono può ancora salvarsi indovinando.
    Regole in più (opts.extra = sì): tra quelle scelte (line una linea sola, mono un colore senza gomma, dark a occhi
-   chiusi, hand con la mano sbagliata, shrink tempo ridotto a metà, bet scommessa da 1 a 3 punti) il gioco ne estrae
+   chiusi, hand con la mano sbagliata, shrink tempo ridotto a metà, bet scommessa da 1 a 3 punti, mirror allo specchio,
+   few al massimo 6 tratti, thick pennarellone, fade inchiostro che svanisce, torch torcia, double vale doppio) ne estrae
    una a caso; vale per un disegnatore di ogni squadra (un disegno in «Tutti contro tutti», un passaggio nel
    telefono senza fili) e poi se ne estrae un'altra, diversa dalla precedente.
-   Le parole difficili valgono 2 punti, le facili 1; indovinata entro metà del tempo: +1.
+   Le parole facili valgono 1 punto, le difficili 2, le diaboliche 3; indovinata entro metà del tempo: +1.
+   Opzioni: theme (tema delle parole), aid (a metà tempo compaiono una o due lettere), finale (l'ultimo giro vale
+   doppio, se i giri sono almeno 2). A fine partita: galleria dei disegni da votare e premi.
    Le funzioni che dipendono dall'ora ricevono «now» (millisecondi dell'host). */
 var DGEngine = (function () {
   var D = (typeof DGData !== 'undefined') ? DGData : require('./data.js');
@@ -22,11 +27,16 @@ var DGEngine = (function () {
   function setRandom(f) { rand = f || Math.random; }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var TEAMS = [['Rossi', 0], ['Blu', 1], ['Verdi', 2], ['Gialli', 3]];
-  var CHOOSE_MS = 15000, STEAL_MS = 12000, REVEAL_MS = 5000, HINT_MS = 45000, RELAY_MS = 10000, WRITE_MS = 35000, SHOW_MS = 3800, MAXPTS = 2600, MAXSTROKES = 400;
-  var MODES = ['teams', 'ffa', 'relay', 'blind', 'chain'];
-  var MODE_NAME = { teams: 'A squadre', ffa: 'Tutti contro tutti', relay: 'Staffetta', blind: 'Indovina tu per me', chain: 'Telefono senza fili' };
-  var RULES = ['line', 'mono', 'dark', 'hand', 'shrink', 'bet'];
-  var RULE_NAME = { line: 'Una linea sola', mono: 'Un colore, niente gomma', dark: 'A occhi chiusi', hand: 'Con la mano sbagliata', shrink: 'Tempo ridotto', bet: 'Scommessa' };
+  var CHOOSE_MS = 15000, STEAL_MS = 12000, REVEAL_MS = 5000, HINT_MS = 45000, RELAY_MS = 10000, WRITE_MS = 35000, SHOW_MS = 3800, MAXPTS = 2600, MAXSTROKES = 400, FEW = 6;
+  var FDRAW_MS = 20000, VOTE_MS = 45000, LAST_MS = 25000, FSHOW_MS = 10000, ALBUM = 24;
+  var MODES = ['teams', 'ffa', 'relay', 'blind', 'chain', 'fake'];
+  var MODE_NAME = { teams: 'A squadre', ffa: 'Tutti contro tutti', relay: 'Staffetta', blind: 'Indovina tu per me', chain: 'Telefono senza fili', fake: 'L’impostore' };
+  var RULES = ['line', 'mono', 'dark', 'hand', 'shrink', 'bet', 'mirror', 'few', 'thick', 'fade', 'torch', 'double'];
+  // dove una regola non avrebbe senso
+  var NOT = { chain: ['bet', 'fade', 'torch', 'double'], fake: ['line', 'mono', 'dark', 'bet', 'few', 'fade', 'torch'] };
+  var LEVELS = ['facile', 'difficile', 'diabolica'];
+  var RULE_NAME = { line: 'Una linea sola', mono: 'Un colore, niente gomma', dark: 'A occhi chiusi', hand: 'Con la mano sbagliata', shrink: 'Tempo ridotto', bet: 'Scommessa',
+    mirror: 'Allo specchio', few: 'Solo 6 tratti', thick: 'Pennarellone', fade: 'Inchiostro che svanisce', torch: 'La torcia', double: 'Vale doppio' };
   var OPT = { rounds: [1, 2, 3], time: [60, 80, 100, 120], teams: [2, 3, 4] };
   var INK = '#1d2333';
 
@@ -73,7 +83,7 @@ var DGEngine = (function () {
   // la regola in più in vigore adesso
   function on(g, r) { return !!(g && g.opts && g.opts.extra && g.rule === r); }
   function rulePool(o) {
-    var ok = function (r) { return !(r === 'bet' && o.mode === 'chain'); };
+    var ok = function (r) { return (NOT[o.mode] || []).indexOf(r) < 0; };
     var p = RULES.filter(function (r) { return o[r] && ok(r); });
     return p.length ? p : RULES.filter(ok);   // nessuna spuntata: valgono tutte
   }
@@ -90,7 +100,8 @@ var DGEngine = (function () {
     var o = { rounds: pick(OPT.rounds, opts.rounds, 2), time: pick(OPT.time, opts.time, 80), teams: pick(OPT.teams, opts.teams, 2), mode: MODES.indexOf(opts.mode) >= 0 ? opts.mode : 'teams' };
     o.extra = !!opts.extra;
     RULES.forEach(function (r) { o[r] = !!opts[r]; });
-    if (o.mode === 'chain') o.bet = false;
+    (NOT[o.mode] || []).forEach(function (r) { o[r] = false; });
+    o.theme = D.THEMES[opts.theme] ? opts.theme : ''; o.aid = !!opts.aid; o.finale = !!opts.finale;
     return o;
   }
 
@@ -99,6 +110,7 @@ var DGEngine = (function () {
     var mode = opts && MODES.indexOf(opts.mode) >= 0 ? opts.mode : 'teams';
     var people = seats.filter(function (s) { return !s.bot; }).length;
     if (mode === 'chain') return people < 3 ? 'Il telefono senza fili si gioca tra persone: servono almeno 3 persone (i giocatori automatici guardano).' : null;
+    if (mode === 'fake') return people < 3 ? 'L’impostore si gioca tra persone: ne servono almeno 3 (meglio 4 o più); i giocatori automatici guardano.' : null;
     if (mode === 'ffa') {
       if (seats.length < 2) return 'Servono almeno 2 giocatori.';
       return people ? null : 'Serve almeno una persona che disegni.';
@@ -116,7 +128,7 @@ var DGEngine = (function () {
   function newGame(seats, opts, now, seen) {
     now = now || Date.now();
     var o = cleanOpts(opts), teamsMode = teamed(o.mode), teams, team;
-    if (o.mode === 'chain') seats = seats.filter(function (s) { return !s.bot; });
+    if (o.mode === 'chain' || o.mode === 'fake') seats = seats.filter(function (s) { return !s.bot; });
     if (teamsMode) {
       var want = seats.map(function (s, i) { var t = +s.team; return t >= 0 && t < o.teams && t === Math.floor(t) ? t : i % o.teams; });
       var used = []; want.forEach(function (t) { if (used.indexOf(t) < 0) used.push(t); }); used.sort();
@@ -128,9 +140,9 @@ var DGEngine = (function () {
     }
     var g = {
       v: 1, phase: 'choose', seq: 0, turnN: 0, round: 0, turn: -1, clock: now, opts: o, teams: teams,
-      players: seats.map(function (s, i) { return { uid: s.uid, nick: s.nick, bot: !!s.bot, away: false, col: i, team: team(i) }; }),
+      players: seats.map(function (s, i) { return { uid: s.uid, nick: s.nick, bot: !!s.bot, away: false, col: i, team: team(i), st: { d: 0, ok: 0, hit: 0, steal: 0, miss: 0 } }; }),
       order: [], drawer: null, choices: null, word: null, pts: 0, bet: 1, until: 0, start: 0, pic: { t: 0, v: 0, s: [] }, guesses: [], hit: null,
-      words: [], offered: [], avoid: (seen || []).slice(-300), relay: null, hinter: null, clues: null, rule: null,
+      words: [], offered: [], avoid: (seen || []).slice(-300), relay: null, hinter: null, clues: null, rule: null, fake: null, album: [], likes: {},
       log: [], logN: 0, fx: [], fxN: 0, winners: null, final: null
     };
     if (o.mode === 'chain') { startChain(g, now); return g; }
@@ -141,6 +153,8 @@ var DGEngine = (function () {
   // l'ordine dei turni: un giro = ogni persona disegna una volta; le squadre si alternano
   function makeOrder(g) {
     var out = [], hs;
+    // l'impostore: due parole per giro; comincia ogni volta il giocatore dopo
+    if (g.opts.mode === 'fake') { for (var w = 0, from = Math.floor(rand() * g.players.length); w < g.opts.rounds * 2; w++) out.push({ p: (from + w) % g.players.length, r: Math.floor(w / 2) + 1, grp: w }); return out; }
     if (!teamed(g.opts.mode)) hs = [g.players.map(function (P, i) { return i; }).filter(function (i) { return !g.players[i].bot; })];
     else hs = g.teams.map(function (T, t) { return members(g, t).filter(function (i) { return !g.players[i].bot; }); });
     var max = Math.max.apply(null, hs.map(function (h) { return h.length; }));
@@ -149,14 +163,29 @@ var DGEngine = (function () {
     return out;
   }
   function draw(g, kind) {
-    var key = kind === 'h' ? 'h' : 'e';
-    var L = key === 'h' ? D.HARD : D.EASY, off = g.offered || [], av = g.avoid || [];
+    var T = D.THEMES[g.opts.theme];
+    var L = kind === 'x' ? D.DEVIL : kind === 'h' ? (T ? T.h : D.HARD) : (T ? T.e : D.EASY), off = g.offered || [], av = g.avoid || [];
     var pool = L.filter(function (w) { return off.indexOf(w) < 0 && av.indexOf(w) < 0; });
     if (!pool.length) pool = L.filter(function (w) { return off.indexOf(w) < 0; });
     if (!pool.length) { g.offered = []; pool = L; }
     var w = pool[Math.floor(rand() * pool.length)];
     (g.offered || (g.offered = [])).push(w);
     return w;
+  }
+  // le parole tra cui scegliere: facile, difficile e (se il tavolo non ha un tema) diabolica
+  function offer(g) { var c = [draw(g, 'e'), draw(g, 'h')]; if (!g.opts.theme && g.opts.mode !== 'blind') c.push(draw(g, 'x')); return c; }
+  // gran finale: l'ultimo giro vale doppio (solo se i giri sono almeno 2, così vale per tutti)
+  function finale(g) { return !!(g.opts.finale && g.opts.rounds > 1 && g.opts.mode !== 'chain' && g.round === g.opts.rounds); }
+  function mult(g) { return (on(g, 'double') ? 2 : 1) * (finale(g) ? 2 : 1); }
+  // quanto vale la parola di adesso (senza il bonus di velocità)
+  function worth(g) { return (on(g, 'bet') ? g.bet + Math.max(0, g.pts - 1) : g.pts) * mult(g); }
+  // lettere in aiuto: a metà tempo la prima, a tre quarti un'altra (posizioni nella parola senza spazi)
+  function aidLetters(g, now) {
+    if (!g.opts.aid || !g.word || (g.phase !== 'draw' && g.phase !== 'steal')) return [];
+    var f = g.phase === 'steal' ? 1 : (now - g.start) / (drawTime(g) * 1000), S = shape(g.word), n = S.reduce(function (a, x) { return a + x.n; }, 0), out = [];
+    if (f >= .5) out.push(0);
+    if (f >= .75 && n > 4) out.push(S.length > 1 ? n - S[S.length - 1].n : Math.floor(n / 2));
+    return out;
   }
   // il tempo per disegnare: con «Tempo che si accorcia» scende di 20 secondi a ogni giro (minimo 30)
   function drawTime(g) { return on(g, 'shrink') ? Math.max(30, Math.round(g.opts.time / 2)) : g.opts.time; }
@@ -167,14 +196,18 @@ var DGEngine = (function () {
     return cand[(g.turn + Math.floor(g.turn / Math.max(1, cand.length))) % cand.length];
   }
   function nextTurn(g, now) {
+    var wasFinal = finale(g);
     g.turn++;
     if (g.turn >= g.order.length) { finish(g); return; }
     var o = g.order[g.turn], prev = g.order[g.turn - 1];
     if (!prev || prev.grp !== o.grp) newRule(g);
-    g.round = o.r; g.drawer = o.p; g.phase = 'choose'; g.choices = [draw(g, 'e'), draw(g, 'h')]; g.word = null; g.pts = 0; g.hit = null; g.bet = 1; g.relay = null; g.clues = null; g.hinter = null;
+    g.round = o.r; g.drawer = o.p; g.phase = 'choose'; g.choices = []; g.word = null; g.pts = 0; g.fake = null; g.hit = null; g.bet = 1; g.relay = null; g.clues = null; g.hinter = null;
     // numero del disegno unico anche tra una partita e l'altra (così un disegno vecchio non torna)
     g.pic = { t: (Math.floor(now) % 1000000000) * 10 + (g.turn % 10) + 1, v: 0, s: [] }; g.guesses = [];
     g.until = now + CHOOSE_MS; g.clock = now; g.turnN++;
+    if (finale(g) && !wasFinal) { log(g, 'Gran finale: da adesso ogni punto vale doppio!', 'rule'); fx(g, { k: 'finale' }); }
+    if (g.opts.mode === 'fake') { startFake(g, now); return; }
+    g.choices = offer(g);
     if (g.opts.mode === 'blind') {
       g.hinter = pickHinter(g, o.p);
       g.phase = 'hint'; g.until = now + (g.hinter == null ? 1500 : HINT_MS);
@@ -191,9 +224,9 @@ var DGEngine = (function () {
     fx(g, { k: 'draw', p: g.drawer });
   }
   function choose(g, i, now, bet) {
-    g.word = g.choices[i]; g.pts = i ? 2 : 1; g.words.push(g.word);
+    g.word = g.choices[i]; g.pts = i + 1; g.words.push(g.word);
     if (on(g, 'bet') && bet != null) g.bet = Math.max(1, Math.min(3, +bet || 1));
-    log(g, nick(g, g.drawer) + ' disegna una parola ' + (i ? 'difficile' : 'facile') + (on(g, 'bet') ? ' e punta ' + g.bet + (g.bet > 1 ? ' punti' : ' punto') : '') + '.', 'sys', g.drawer);
+    log(g, nick(g, g.drawer) + ' disegna una parola ' + LEVELS[i] + (on(g, 'bet') ? ' e punta ' + g.bet + (g.bet > 1 ? ' punti' : ' punto') : '') + '.', 'sys', g.drawer);
     startDraw(g, now);
   }
   // «Indovina tu per me»: gli aiuti non devono contenere la parola (né un suo pezzo)
@@ -213,26 +246,86 @@ var DGEngine = (function () {
   function score(g, p, steal, now) {
     var m = g.opts.mode, t = g.players[p].team, dt = g.players[g.drawer].team;
     var bonus = !steal && now - g.start < drawTime(g) * 500 ? 1 : 0;
-    var base = on(g, 'bet') ? g.bet + (g.pts > 1 ? 1 : 0) : g.pts, pts = base + bonus;
+    var M = mult(g), pts = worth(g) + bonus * M;
+    g.players[p].st[steal ? 'steal' : 'hit']++;
+    if (!steal) g.players[g.drawer].st.ok++;
     if (m === 'ffa') {
       addTo(g, t, pts);
-      var dp = on(g, 'bet') ? g.bet : g.pts; addTo(g, dt, dp);
+      var dp = (on(g, 'bet') ? g.bet : g.pts) * M; addTo(g, dt, dp);
       g.hit = { p: p, t: t, pts: pts, steal: false, dp: dp };
     } else {
       addTo(g, t, pts);
-      if (steal && on(g, 'bet')) addTo(g, dt, -g.bet);
+      if (steal && on(g, 'bet')) addTo(g, dt, -g.bet * M);
       g.hit = { p: p, t: t, pts: pts, steal: !!steal };
     }
-    g.phase = 'reveal'; g.until = now + REVEAL_MS; g.clock = now;
+    g.phase = 'reveal'; g.until = now + REVEAL_MS; g.clock = now; keep(g);
     log(g, nick(g, p) + (steal ? ' ruba' : ' indovina') + ' «' + g.word + '»: +' + pts + (m === 'ffa' ? ' a ' + nick(g, p) + ' e +' + g.hit.dp + ' a ' + nick(g, g.drawer) : ' ai ' + g.teams[t].name) + '.', steal ? 'steal' : 'hit', p);
     fx(g, { k: 'hit', p: p, t: t, pts: pts, steal: !!steal, word: g.word });
   }
   function missed(g, now) {
-    g.hit = null; g.phase = 'reveal'; g.until = now + REVEAL_MS; g.clock = now;
-    var lost = on(g, 'bet') && g.drawer != null ? g.bet : 0;
+    g.hit = null; g.phase = 'reveal'; g.until = now + REVEAL_MS; g.clock = now; keep(g);
+    var lost = on(g, 'bet') && g.drawer != null ? g.bet * mult(g) : 0;
     if (lost) addTo(g, g.players[g.drawer].team, -lost);
     log(g, 'Nessuno ha indovinato «' + g.word + '»' + (lost ? ': ' + (g.opts.mode === 'ffa' ? nick(g, g.drawer) : 'i ' + g.teams[g.players[g.drawer].team].name) + ' perdono la scommessa (−' + lost + ').' : '.'), 'miss');
     fx(g, { k: 'miss', word: g.word, lost: lost });
+  }
+  // galleria: ogni disegno finito si tiene, compatto, per rivederlo (e votarlo) a fine partita
+  function keep(g) {
+    var by = g.fake ? null : g.order[g.turn].p;
+    if (by != null) g.players[by].st.d++;
+    var s = pack(g.pic.s, 260); if (!s.length) return;
+    g.album.push({ w: g.word, p: by, s: s, ok: !!(g.hit || (g.fake && g.fake.caught)) });
+    if (g.album.length > ALBUM) g.album.shift();
+  }
+  // i premi di fine partita: solo se qualcuno se li è meritati
+  function awards(g) {
+    var out = [], best = function (f) { var m = 0, w = []; g.players.forEach(function (P, i) { var v = P.st ? f(P.st) : 0; if (v > m) { m = v; w = [i]; } else if (v === m && v) w.push(i); }); return { n: m, w: w }; };
+    var add = function (k, ic, t, b, sub) { if (b.n && b.w.length <= 2) out.push({ k: k, ic: ic, t: t, w: b.w, n: b.n, sub: sub(b.n) }); };
+    var L = {}, top = 0; Object.keys(g.likes || {}).forEach(function (p) { var i = g.likes[p]; L[i] = (L[i] || 0) + 1; top = Math.max(top, L[i]); });
+    if (top) { var win = Object.keys(L).filter(function (i) { return L[i] === top; }), a = g.album[win[0]]; if (win.length === 1 && a) out.push({ k: 'art', ic: '❤️', t: 'Disegno della serata', w: a.p == null ? [] : [a.p], n: top, sub: '«' + a.w + '», ' + top + (top > 1 ? ' voti' : ' voto') }); }
+    add('brush', '🖌️', 'Pennello d’oro', best(function (s) { return s.ok; }), function (n) { return n + (n > 1 ? ' disegni capiti' : ' disegno capito') + ' dai compagni'; });
+    add('eye', '👁️', 'Occhio di falco', best(function (s) { return s.hit; }), function (n) { return n + (g.opts.mode === 'fake' ? (n > 1 ? ' impostori riconosciuti' : ' impostore riconosciuto') : n > 1 ? ' parole indovinate' : ' parola indovinata'); });
+    add('thief', '🦝', 'Ladro di parole', best(function (s) { return s.steal; }), function (n) { return n + (n > 1 ? ' furti riusciti' : ' furto riuscito'); });
+    add('wild', '🤪', 'Fantasia sfrenata', best(function (s) { return s.miss >= 3 ? s.miss : 0; }), function (n) { return n + ' risposte sbagliate'; });
+    return out;
+  }
+
+  /* ---------- L'impostore ---------- */
+  function startFake(g, now) {
+    var ks = Object.keys(D.THEMES), th = g.opts.theme || ks[Math.floor(rand() * ks.length)], n = g.players.length, first = g.order[g.turn].p;
+    var L = D.THEMES[th].e, pool = L.filter(function (w) { return g.offered.indexOf(w) < 0 && g.avoid.indexOf(w) < 0; });
+    if (!pool.length) pool = L;
+    g.word = pool[Math.floor(rand() * pool.length)]; g.offered.push(g.word); g.words.push(g.word); g.pts = 1;
+    var list = []; for (var i = 0; i < n; i++) list.push((first + i) % n);
+    g.fake = { imp: Math.floor(rand() * n), theme: th, list: list, k: 0, max: n * (n > 6 ? 1 : 2), votes: {}, caught: null, saved: false, word: null, top: null, gain: null };
+    g.phase = 'fdraw'; g.drawer = list[0]; g.start = now; g.until = now + fakeTime(g);
+    log(g, 'C’è un impostore al tavolo! Tema: ' + D.THEMES[th].n + '. Un tratto a testa.', 'sys');
+    fx(g, { k: 'fake', turn: g.turn });
+  }
+  function fakeTime(g) { return on(g, 'shrink') ? FDRAW_MS / 2 : FDRAW_MS; }
+  function fakeNext(g, now) {
+    var F = g.fake; F.k++; g.clock = now;
+    if (F.k >= F.max) { g.phase = 'vote'; g.drawer = null; g.until = now + VOTE_MS; log(g, 'Si vota: chi è l’impostore?', 'sys'); fx(g, { k: 'vote' }); return; }
+    g.drawer = F.list[F.k % F.list.length]; g.until = now + fakeTime(g);
+    fx(g, { k: 'fturn', p: g.drawer });
+  }
+  function voters(g) { return g.players.map(function (P, i) { return i; }).filter(function (i) { return !g.players[i].bot; }); }
+  function closeVote(g, now) {
+    var F = g.fake, c = {}, m = 0; Object.keys(F.votes).forEach(function (p) { var v = F.votes[p]; c[v] = (c[v] || 0) + 1; m = Math.max(m, c[v]); });
+    var top = Object.keys(c).filter(function (v) { return c[v] === m; });
+    F.top = top.length === 1 ? +top[0] : null; F.caught = F.top === F.imp;   // a pari voti l'impostore la fa franca
+    if (F.caught) { g.phase = 'last'; g.until = now + LAST_MS; g.clock = now; log(g, nick(g, F.imp) + ' era l’impostore! Può salvarsi indovinando la parola.', 'sys', F.imp); fx(g, { k: 'last', p: F.imp }); }
+    else fakeEnd(g, now);
+  }
+  // punti: impostore non scoperto +3, scoperto ma indovina +2; se non si salva +1 a tutti gli altri; +1 a chi l'ha votato
+  function fakeEnd(g, now) {
+    var F = g.fake, M = mult(g);
+    F.gain = g.players.map(function (P, i) { return ((i === F.imp ? (!F.caught ? 3 : F.saved ? 2 : 0) : (F.caught && !F.saved ? 1 : 0) + (F.votes[i] === F.imp ? 1 : 0))) * M; });
+    F.gain.forEach(function (n, i) { if (n) addTo(g, g.players[i].team, n); });
+    g.players.forEach(function (P, i) { if (i !== F.imp && F.votes[i] === F.imp) P.st.hit++; });
+    g.phase = 'reveal'; g.drawer = null; g.until = now + FSHOW_MS; g.clock = now; keep(g);
+    log(g, (!F.caught ? nick(g, F.imp) + ' era l’impostore e nessuno l’ha scoperto' : F.saved ? nick(g, F.imp) + ' è stato scoperto ma ha indovinato' : nick(g, F.imp) + ' è stato scoperto') + ': la parola era «' + g.word + '».', F.caught && !F.saved ? 'hit' : 'steal', F.imp);
+    fx(g, { k: 'fend', p: F.imp, caught: F.caught, saved: F.saved });
   }
   function finish(g) {
     var order = g.teams.map(function (T, t) { return t; }).sort(function (a, b) { return g.teams[b].total - g.teams[a].total || a - b; });
@@ -262,11 +355,15 @@ var DGEngine = (function () {
       else missed(g, now);
     } else if (g.phase === 'steal') missed(g, now);
     else if (g.phase === 'reveal') nextTurn(g, now);
+    else if (g.phase === 'fdraw') { log(g, nick(g, g.drawer) + ' non ha disegnato in tempo.', 'sys', g.drawer); fakeNext(g, now); }
+    else if (g.phase === 'vote') closeVote(g, now);
+    else if (g.phase === 'last') fakeEnd(g, now);
     g.seq++;
     return true;
   }
   // chi può scrivere le risposte adesso
   function canGuess(g, p) {
+    if (g.opts.mode === 'fake') return g.phase === 'last' && !!g.players[p] && p === g.fake.imp;
     if (g.opts.mode === 'chain' || g.drawer == null || !g.players[p]) return false;
     var m = g.opts.mode, dt = g.players[g.drawer].team, t = g.players[p].team;
     if (g.phase === 'draw') {
@@ -284,12 +381,13 @@ var DGEngine = (function () {
     if (p < 0 || !g.players[p] || g.word == null) return false;
     if (g.phase === 'reveal' || g.phase === 'over') return true;
     var m = g.opts.mode, dt = g.drawer != null ? g.players[g.drawer].team : -1;
+    if (m === 'fake') return !!g.fake && p !== g.fake.imp;
     if (m === 'blind') return g.players[p].team !== dt;
     if (m === 'relay') return !!g.relay && g.relay.seen.indexOf(p) >= 0;
     return p === g.drawer;
   }
   function decider() { return null; }
-  function pending(g) { if (g.opts && g.opts.mode === 'chain' && g.phase === 'chain') return g.players.map(function (P, i) { return i; }).filter(function (i) { return !g.chain.done[i]; }); return []; }
+  function pending(g) { if (g.phase === 'vote') return voters(g).filter(function (i) { return g.fake.votes[i] == null; }); if (g.opts && g.opts.mode === 'chain' && g.phase === 'chain') return g.players.map(function (P, i) { return i; }).filter(function (i) { return !g.chain.done[i]; }); return []; }
 
   /* ---------- Telefono senza fili ---------- */
   // i disegni della catena restano nello stato fino alla fine: si salvano compatti (tratti semplificati,
@@ -382,29 +480,41 @@ var DGEngine = (function () {
   function act(g, p, a, now) {
     now = now || Date.now();
     if (!a || typeof a.a !== 'string') return 'Mossa non valida.';
-    if (g.phase === 'over') return 'La partita è finita.';
     if (!g.players[p]) return 'Non sei al tavolo.';
+    // a partita finita si può ancora votare il disegno più bello (uno a testa, non il proprio)
+    if (a.a === 'like' && g.phase === 'over' && g.album) {
+      var al = g.album[+a.i]; if (!al) return 'Disegno sconosciuto.';
+      if (al.p === p) return 'Il tuo disegno non lo puoi votare!';
+      if (g.likes[p] === +a.i) delete g.likes[p]; else g.likes[p] = +a.i;
+      g.seq++; return null;
+    }
+    if (g.phase === 'over') return 'La partita è finita.';
     var r = doAct(g, p, a, now);
     if (!r) { g.seq++; g.clock = now; }
     return r;
   }
-  function cleanStroke(s, mono) {
+  // le regole che cambiano i tratti
+  function clean(g, list) {
+    var s = (Array.isArray(list) ? list : []).slice(0, MAXSTROKES).map(function (x) { return cleanStroke(x, on(g, 'mono'), on(g, 'thick')); }).filter(Boolean);
+    return on(g, 'line') ? s.slice(0, 1) : on(g, 'few') ? s.slice(0, FEW) : s;
+  }
+  function cleanStroke(s, mono, thick) {
     if (!Array.isArray(s) || s.length < 4) return null;
-    var col = String(s[0]).slice(0, 9), w = Math.max(1, Math.min(60, +s[1] || 6)), out = [mono ? INK : /^#[0-9a-f]{3,8}$/i.test(col) ? col : '#222', mono ? Math.min(w, 18) : w];
+    var col = String(s[0]).slice(0, 9), w = Math.max(1, Math.min(60, +s[1] || 6)), out = [mono ? INK : /^#[0-9a-f]{3,8}$/i.test(col) ? col : '#222', mono ? Math.min(w, 18) : thick ? Math.max(w, 44) : w];
     for (var i = 2; i + 1 < s.length && out.length < MAXPTS; i += 2) { out.push(Math.max(0, Math.min(1000, Math.round(+s[i] || 0)))); out.push(Math.max(0, Math.min(750, Math.round(+s[i + 1] || 0)))); }
     return out.length >= 4 ? out : null;
   }
   function cleanText(w, n) { return String(w == null ? '' : w).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 40); }
   function doAct(g, p, a, now) {
     if (g.opts.mode === 'chain') return chainAct(g, p, a, now);
-    if (now >= g.until && (g.phase === 'draw' || g.phase === 'steal' || g.phase === 'choose' || g.phase === 'hint')) { tick(g, now); if (a.a !== 'pic') return 'Tempo scaduto.'; }
+    if (now >= g.until && (g.phase === 'draw' || g.phase === 'steal' || g.phase === 'choose' || g.phase === 'hint' || g.opts.mode === 'fake')) { tick(g, now); if (a.a !== 'pic') return 'Tempo scaduto.'; }
     if (a.a === 'bet') {
       if (!on(g, 'bet') || p !== g.drawer || (g.phase !== 'choose' && g.phase !== 'hint')) return 'Adesso non si scommette.';
       g.bet = Math.max(1, Math.min(3, +a.b || 1)); return null;
     }
     if (a.a === 'choose') {
       if (g.phase !== 'choose' || p !== g.drawer) return 'Non tocca a te scegliere.';
-      choose(g, +a.i ? 1 : 0, now, a.b); return null;
+      choose(g, Math.max(0, Math.min(g.choices.length - 1, Math.floor(+a.i) || 0)), now, a.b); return null;
     }
     if (a.a === 'hint') {
       if (g.phase !== 'hint' || p !== g.hinter) return 'Non tocca a te dare gli aiuti.';
@@ -417,22 +527,35 @@ var DGEngine = (function () {
       for (var k = 0; k < cl.length; k++) if (!clueOk(cl[k], word)) return '«' + cl[k] + '» è troppo simile alla parola: scegline un altro.';
       giveHint(g, i, cl, now); return null;
     }
+    if (a.a === 'fstroke') {
+      if (g.phase !== 'fdraw' || p !== g.drawer) return 'Non tocca a te disegnare.';
+      if (+a.k !== g.fake.k) return null;
+      var fs = cleanStroke(a.s, false, on(g, 'thick')); if (!fs) return 'Disegna un tratto.';
+      g.pic.s.push(fs); g.pic.v++; fakeNext(g, now); return null;
+    }
+    if (a.a === 'vote') {
+      if (g.phase !== 'vote') return 'Adesso non si vota.';
+      var vt = Math.floor(+a.p); if (!g.players[vt]) return 'Voto non valido.';
+      if (vt === p) return 'Non puoi votare te stesso.';
+      g.fake.votes[p] = vt;
+      if (voters(g).every(function (i) { return g.fake.votes[i] != null; })) closeVote(g, now);
+      return null;
+    }
     if (a.a === 'pic') {
       // il disegno intero (chi disegna lo manda ogni tanto): così lo vede anche chi arriva dopo
       if (p !== g.drawer || (g.phase !== 'draw' && g.phase !== 'steal')) return 'Non stai disegnando.';
       if (+a.t !== g.pic.t || !Array.isArray(a.s)) return null;
       if ((+a.v || 0) < g.pic.v) return null;
       g.pic.v = +a.v || 0;
-      var s = a.s.slice(0, MAXSTROKES).map(function (x) { return cleanStroke(x, on(g, 'mono')); }).filter(Boolean);
-      if (on(g, 'line')) s = s.slice(0, 1);   // una linea sola: conta solo il primo tratto
-      g.pic.s = s;
+      g.pic.s = clean(g, a.s);   // una linea sola: conta solo il primo tratto
       return null;
     }
     if (a.a === 'guess') {
       if (!canGuess(g, p)) return g.phase === 'draw' ? 'Adesso indovina solo la squadra di chi disegna.' : 'Adesso non si indovina.';
       var w = cleanText(a.w); if (!w) return 'Scrivi una risposta.';
+      if (g.phase === 'last') { g.fake.word = w; g.fake.saved = right(w, g.word); fakeEnd(g, now); return null; }   // un tentativo solo
       if (right(w, g.word)) { score(g, p, g.phase === 'steal', now); return null; }
-      g.guesses.push({ p: p, w: w, near: near(w, g.word) }); if (g.guesses.length > 40) g.guesses.splice(0, g.guesses.length - 40);
+      g.guesses.push({ p: p, w: w, near: near(w, g.word) }); g.players[p].st.miss++; if (g.guesses.length > 40) g.guesses.splice(0, g.guesses.length - 40);
       return null;
     }
     if (a.a === 'skip') {
@@ -450,9 +573,7 @@ var DGEngine = (function () {
     var C = g.chain, c = C.list[chainOf(g, p, C.k)];
     if (a.a === 'cdraw') {
       if (task.kind !== 'draw') return 'Adesso si scrive.';
-      var s = (Array.isArray(a.s) ? a.s : []).slice(0, MAXSTROKES).map(function (x) { return cleanStroke(x, on(g, 'mono')); }).filter(Boolean);
-      if (on(g, 'line')) s = s.slice(0, 1);
-      c.it[C.k] = { p: p, s: pack(s) };
+      c.it[C.k] = { p: p, s: pack(clean(g, a.s)) };
     } else if (a.a === 'cwrite') {
       if (task.kind !== 'write') return 'Adesso si disegna.';
       var w = cleanText(a.w); if (!w) return 'Scrivi che cosa vedi.';
@@ -463,8 +584,8 @@ var DGEngine = (function () {
     return null;
   }
   return { newGame: newGame, act: act, tick: tick, decider: decider, pending: pending, canGuess: canGuess, knows: knows, checkSeats: checkSeats, members: members, humans: humans,
-    on: on, rulePool: rulePool, norm: norm, shape: shape, shapeText: shapeText, right: right, near: near, clueOk: clueOk, drawTime: drawTime, chainTask: chainTask, chainOf: chainOf, chainTime: chainTime, pack: pack, unpack: unpack, cleanOpts: cleanOpts, teamed: teamed,
-    setRandom: setRandom, shuffle: shuffle, TEAMS: TEAMS, OPT: OPT, MODES: MODES, MODE_NAME: MODE_NAME, RULES: RULES, RULE_NAME: RULE_NAME,
+    on: on, rulePool: rulePool, worth: worth, mult: mult, finale: finale, aidLetters: aidLetters, awards: awards, voters: voters, fakeTime: fakeTime, norm: norm, shape: shape, shapeText: shapeText, right: right, near: near, clueOk: clueOk, drawTime: drawTime, chainTask: chainTask, chainOf: chainOf, chainTime: chainTime, pack: pack, unpack: unpack, cleanOpts: cleanOpts, teamed: teamed,
+    setRandom: setRandom, shuffle: shuffle, TEAMS: TEAMS, OPT: OPT, MODES: MODES, MODE_NAME: MODE_NAME, RULES: RULES, RULE_NAME: RULE_NAME, NOT: NOT, LEVELS: LEVELS, FEW: FEW, VOTE_MS: VOTE_MS, LAST_MS: LAST_MS, FSHOW_MS: FSHOW_MS,
     STEAL_MS: STEAL_MS, REVEAL_MS: REVEAL_MS, CHOOSE_MS: CHOOSE_MS, HINT_MS: HINT_MS, RELAY_MS: RELAY_MS, WRITE_MS: WRITE_MS, SHOW_MS: SHOW_MS, D: D };
 })();
 if (typeof module !== 'undefined') module.exports = DGEngine;
