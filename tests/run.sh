@@ -6,7 +6,7 @@
 # (oppure la variabile GAMES con gli stessi nomi; «tutti» = tutto). Ogni prova nel browser dichiara il suo gioco
 # nella prima riga («# gioco: skyjo»); senza dichiarazione conta tra le «comuni».
 # Serve PostgreSQL (variabili PGHOST, PGPORT, PGUSER, PGPASSWORD; il database «bgtest» viene ricreato da zero),
-# Node 22 e Python con Playwright (python -m playwright install chromium).
+# Node 22 e Python con Playwright (python -m playwright install chromium webkit).
 set -u
 cd "$(dirname "$0")/.."
 export PGDATABASE=bgtest OUT="$PWD/tests/.out"

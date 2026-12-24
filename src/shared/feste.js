@@ -2,7 +2,7 @@
    Dal 1° dicembre all'Epifania (6 gennaio) cade la neve e la home augura buone feste; poi si spegne da sola.
    La neve scende solo fuori dai tavoli (home dell'app e home dei giochi): durante una partita non distrae e non
    consuma batteria. Chi non la vuole la spegne dalle impostazioni («Neve di Natale»); la scelta vale per tutti i
-   giochi. Con «riduci movimento» del telefono i fiocchi restano fermi. Per provarla fuori stagione: ?feste=1. */
+   giochi. Sui telefoni, e con «riduci movimento», i fiocchi restano fermi. Per provarla fuori stagione: ?feste=1. */
 var Feste = (function () {
   var KEY = 'pp-feste';
   var force = /[?&]feste=1\b/.test(location.search);
@@ -10,7 +10,10 @@ var Feste = (function () {
   function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function on() { return season() && enabled() && !(window.Calm && Calm.eco); }
   function rest() { return document.hidden || !!(window.Calm && Calm.calm); }   // nessuno la guarda: i fiocchi si fermano dove sono
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Sui telefoni i fiocchi restano fermi: la neve sta dietro a tutta la pagina, e a ogni suo movimento Safari ridisegnava
+     tutto quello che c'è sopra. Misurato: da 60 a 7-10 fotogrammi al secondo, proprio dove si cerca un tavolo o ci si registra. */
+  function mq(q) { return !!(window.matchMedia && matchMedia(q).matches); }
+  var still = mq('(prefers-reduced-motion: reduce)') || mq('(hover: none)') || mq('(pointer: coarse)');
   var cv = null, ctx = null, flakes = [], raf = 0, w = 0, h = 0, dpr = 1, last = 0;
 
   // al tavolo (sala d'attesa o partita) niente neve

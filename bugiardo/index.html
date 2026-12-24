@@ -14,10 +14,11 @@
 <meta name="apple-mobile-web-app-title" content="Bugiardo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="6e50fae7910a" data-game="bugiardo">
+<meta name="pp-build" content="3d06a687e713" data-game="bugiardo">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
+@media (hover:none),(pointer:coarse){:root{--loop-s:3 forwards;--loop-l:infinite paused both;--glass:none;--ds: ;}}
 :root {
   --bg: #3a0f14; --deep: #1c0608; --panel: rgba(52, 14, 20, .9); --panel-2: rgba(110, 30, 40, .72);
   --ink: #f4f8ff; --muted: #c5d4ef; --dim: #8ea6cf; --gold: #ffd75e; --gold-2: #f0a91c; --coral: #ff7a59; --good: #8ff0a4; --bad: #ff8f80;
@@ -50,7 +51,7 @@ a { color: var(--gold); }
 .wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .lobby { display: grid; gap: 16px; padding-block: 16px 40px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.panel { background: linear-gradient(180deg, var(--panel-2), var(--panel)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: 18px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 12px 30px rgba(14, 3, 5, .35); min-width: 0; }
+.panel { background: linear-gradient(180deg, var(--panel-2), var(--panel)); backdrop-filter:var(--glass,blur(10px)); -webkit-backdrop-filter:var(--glass,blur(10px)); border: 1px solid var(--line-2); border-radius: 18px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 12px 30px rgba(14, 3, 5, .35); min-width: 0; }
 .panel h2 { font-size: 24px; }
 .grid2 { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 820px) { .grid2 { grid-template-columns: 1fr 1fr; } }
@@ -74,7 +75,7 @@ a { color: var(--gold); }
 select.field { color: #13284f; }
 .back-link { color: #eaf3ff; text-decoration: none; font-size: 15px; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
 .codebig { font-family: var(--f-disp); font-weight: 800; font-size: 56px; letter-spacing: .14em; color: var(--gold); line-height: 1; text-shadow: 0 3px 0 rgba(8, 24, 64, .45); }
-.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(13, 36, 84, .9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-2); }
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(13, 36, 84, .9); backdrop-filter:var(--glass,blur(8px)); border-bottom: 1px solid var(--line-2); }
 .topbar .wrap { display: flex; align-items: center; gap: 8px; min-height: 52px; flex-wrap: wrap; row-gap: 6px; justify-content: flex-end; }
 .brand { font-family: var(--f-disp); font-weight: 800; font-size: 24px; color: var(--gold); min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info { flex: 1; color: var(--muted); font-size: 14px; min-width: 0; }
@@ -115,14 +116,14 @@ select.field { color: #13284f; }
 /* ---------- home ---------- */
 .hero { display: grid; gap: 14px; align-items: center; grid-template-columns: 1fr; padding: 22px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .35); overflow: hidden; position: relative;
   background: radial-gradient(60% 70% at 85% 15%, rgba(255, 207, 63, .35), transparent 60%), linear-gradient(180deg, #d6a800 0%, #7a1f2b 55%, #2a0a0e 100%); box-shadow: 0 16px 40px rgba(8, 24, 64, .35); }
-.hero::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: -30px; height: 90px; background: radial-gradient(closest-side, rgba(255, 255, 255, .85), transparent) 0 0 / 120px 90px repeat-x; opacity: .7; pointer-events: none; animation: drift 40s linear infinite; }
+.hero::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: -30px; height: 90px; background: radial-gradient(closest-side, rgba(255, 255, 255, .85), transparent) 0 0 / 120px 90px repeat-x; opacity: .7; pointer-events: none; animation: drift 40s linear var(--loop-l,infinite); }
 @media (min-width: 820px) { .hero { grid-template-columns: 1.1fr .9fr; } }
 .hero-txt { position: relative; }
 .hero .kicker { color: #7a2c10; }
 .hero h1 { font-size: clamp(56px, 15vw, 104px); line-height: .9; color: #fff; text-shadow: 0 4px 0 #7a1f2b, 0 10px 26px rgba(34, 8, 12, .45); margin-top: 6px; letter-spacing: .01em; }
 .hero .tag { color: #12305f; margin-top: 12px; max-width: 54ch; font-weight: 700; }
 .hero-art { position: relative; height: 200px; max-width: 380px; width: 100%; justify-self: center; }
-.hero-balloon { position: absolute; width: 120px; left: 50%; top: -14px; margin-left: -60px; animation: bob 6s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(34, 8, 12, .35)); }
+.hero-balloon { position: absolute; width: 120px; left: 50%; top: -14px; margin-left: -60px; animation: bob 6s ease-in-out var(--loop-l,infinite); filter: drop-shadow(0 8px 10px rgba(34, 8, 12, .35)); }
 @keyframes bob { 50% { transform: translateY(-10px) rotate(3deg); } }
 .hero-art .hc { position: absolute; bottom: 0; filter: drop-shadow(0 8px 12px rgba(34, 8, 12, .4)); }
 .hero-art .skc { --cw: 70px; }
@@ -132,7 +133,7 @@ select.field { color: #13284f; }
 
 
 /* ---------- schermata di gioco: barra in alto, cartellini, istruzioni ---------- */
-.gv-top { display: flex; align-items: center; gap: 6px; padding: 5px max(10px, env(safe-area-inset-right, 0px)) 5px max(10px, env(safe-area-inset-left, 0px)); background: rgba(34, 8, 12, .72); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-2); min-width: 0; }
+.gv-top { display: flex; align-items: center; gap: 6px; padding: 5px max(10px, env(safe-area-inset-right, 0px)) 5px max(10px, env(safe-area-inset-left, 0px)); background: rgba(34, 8, 12, .72); backdrop-filter:var(--glass,blur(8px)); border-bottom: 1px solid var(--line-2); min-width: 0; }
 .gv-info { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gv-info b { font-family: var(--f-disp); font-size: 19px; font-weight: 800; color: var(--gold); }
 .brandbtn { font-size: 18px; padding: 4px 10px; }
@@ -140,10 +141,10 @@ select.field { color: #13284f; }
 .pv { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 15px var(--f-disp); color: #fff; background: var(--pc); flex: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); }
 .pv.big { width: 54px; height: 54px; font-size: 30px; }
 .tag { display: inline-flex; align-items: center; gap: 3px; font: 800 10px var(--f-body); text-transform: uppercase; letter-spacing: .04em; border-radius: 6px; padding: 1px 5px; background: rgba(255, 255, 255, .14); }
-.tag.end { background: var(--gold); color: #4a2a00; } .tag.away { background: #c8402c; } .tag.bot { background: #3a5a8a; } .tag.wait { background: rgba(255, 255, 255, .18); animation: pulse 1.4s ease-in-out infinite; } .tag.ok { background: #2f9a58; }
+.tag.end { background: var(--gold); color: #4a2a00; } .tag.away { background: #c8402c; } .tag.bot { background: #3a5a8a; } .tag.wait { background: rgba(255, 255, 255, .18); animation: pulse 1.4s ease-in-out var(--loop-s,infinite); } .tag.ok { background: #2f9a58; }
 @keyframes pulse { 50% { opacity: .5; } }
 /* barra delle istruzioni */
-.gv-prompt { display: flex; align-items: center; gap: 8px; margin: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); padding: 7px 8px 7px 12px; border-radius: 14px; background: rgba(34, 8, 12, .78); backdrop-filter: blur(8px); border: 1px solid var(--line); flex-wrap: wrap; box-shadow: 0 6px 18px rgba(14, 3, 5, .3); }
+.gv-prompt { display: flex; align-items: center; gap: 8px; margin: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); padding: 7px 8px 7px 12px; border-radius: 14px; background: rgba(34, 8, 12, .78); backdrop-filter:var(--glass,blur(8px)); border: 1px solid var(--line); flex-wrap: wrap; box-shadow: 0 6px 18px rgba(14, 3, 5, .3); }
 .pr-txt { flex: 1; font-size: 14.5px; line-height: 1.3; min-width: 160px; }
 .pr-txt b { color: #ffe7a0; }
 .pr-b { display: flex; gap: 6px; align-items: center; margin-left: auto; flex: none; }
@@ -232,7 +233,7 @@ select.field { color: #13284f; }
 .scard tr.tot td.best { color: #c22a22; }
 /* fine partita */
 .over { display: grid; gap: 10px; text-align: center; justify-items: center; }
-.over-balloon { width: 110px; animation: bob 4s ease-in-out infinite; }
+.over-balloon { width: 110px; animation: bob 4s ease-in-out var(--loop-l,infinite); }
 .podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; margin-top: 6px; }
 .pod { display: grid; justify-items: center; gap: 4px; width: 30%; max-width: 140px; }
 .pod b { font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -253,8 +254,8 @@ body { background: radial-gradient(120% 70% at 50% 0%, #6a1a26 0%, #3a0f14 50%, 
 .hero h1 { font-size: clamp(46px, 12vw, 88px); text-shadow: 0 4px 0 #5e1822, 0 10px 26px rgba(0, 0, 0, .5); }
 .hero p.tag { display: block; font: 600 16px/1.45 var(--f-body); text-transform: none; letter-spacing: 0; background: none; padding: 0; border-radius: 0; color: #fff1e6; }
 .hero-dice { position: absolute; inset: 0; }
-.hero-dice .cupsvg { position: absolute; width: 120px; left: 8%; top: 6px; transform: rotate(-14deg); filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)); }
-.hd { position: absolute; width: 52px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+.hero-dice .cupsvg { position: absolute; width: 120px; left: 8%; top: 6px; transform: rotate(-14deg); filter: var(--ds,drop-shadow(0 10px 14px rgba(0, 0, 0, .5))); }
+.hd { position: absolute; width: 52px; filter: var(--ds,drop-shadow(0 6px 8px rgba(0, 0, 0, .45))); }
 .hd .die { width: 100%; height: auto; display: block; }
 .hd.d1 { left: 46%; top: 92px; transform: rotate(-10deg); } .hd.d2 { left: 62%; top: 120px; transform: rotate(14deg); } .hd.d3 { left: 76%; top: 80px; transform: rotate(-4deg); } .hd.d4 { left: 30%; top: 136px; transform: rotate(22deg); }
 .hero-say { position: absolute; right: 4%; top: 10px; font: 800 22px var(--f-disp); color: #fff; background: rgba(0, 0, 0, .35); border-radius: 16px 16px 4px 16px; padding: 4px 12px; }
@@ -279,7 +280,7 @@ body { background: radial-gradient(120% 70% at 50% 0%, #6a1a26 0%, #3a0f14 50%, 
 .pl-t { display: grid; min-width: 0; line-height: 1.15; }
 .pl-t b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--pc) 45%, #fff); }
 .pl-t small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl-t small.lb { color: #fff; font-weight: 800; } .pl-t small.th { color: var(--gold); animation: pulse 1.2s ease-in-out infinite; }
+.pl-t small.lb { color: #fff; font-weight: 800; } .pl-t small.th { color: var(--gold); animation: pulse 1.2s ease-in-out var(--loop-s,infinite); }
 .dots { display: flex; gap: 2px; margin: 2px 0 1px; }
 .dots i { width: 7px; height: 7px; border-radius: 2px; background: rgba(255, 255, 255, .15); }
 .dots i.on { background: #fbf6ea; }
@@ -300,7 +301,7 @@ body { background: radial-gradient(120% 70% at 50% 0%, #6a1a26 0%, #3a0f14 50%, 
 .bidv b { font: 800 26px/1 var(--f-disp); color: #fff; }
 .bidv .x { color: var(--muted); font-weight: 800; }
 .bidv.big b { font-size: 54px; text-shadow: 0 3px 0 rgba(0, 0, 0, .4); }
-.bidv.big .die { width: 58px; height: 58px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
+.bidv.big .die { width: 58px; height: 58px; filter: var(--ds,drop-shadow(0 4px 6px rgba(0, 0, 0, .5))); }
 .say { font: 800 18px var(--f-disp); color: var(--gold); } .say small { font: 600 13px var(--f-body); color: var(--muted); }
 .hist { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
 .hb { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; padding: 1px 7px 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); border-left: 3px solid var(--pc); color: var(--muted); }
@@ -328,7 +329,7 @@ body { background: radial-gradient(120% 70% at 50% 0%, #6a1a26 0%, #3a0f14 50%, 
 .myd { display: grid; gap: 6px; justify-items: center; }
 .myd-l { font-size: 13.5px; color: var(--muted); }
 .myd-d { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.myd-d .die { width: 50px; height: 50px; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .45)); }
+.myd-d .die { width: 50px; height: 50px; filter: var(--ds,drop-shadow(0 4px 5px rgba(0, 0, 0, .45))); }
 .myd-d .die.hit { filter: drop-shadow(0 0 7px rgba(255, 215, 94, 1)); transform: translateY(-3px); }
 .pick { display: grid; gap: 10px; border-top: 1px solid var(--line-2); padding-top: 10px; }
 .faces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
@@ -1113,7 +1114,8 @@ MQ.prototype.unsubscribe = function (topic) {
 // così una mossa vecchia non può arrivare in ritardo dopo che l'app ha detto che non è passata.
 MQ.prototype.publish = function (topic, payload, retain) {
   if (!this.connected) return false;
-  var body = MQ.str(topic).concat(Array.from(MQ.enc.encode(payload)));
+  var t = MQ.enc.encode(topic), p = MQ.enc.encode(payload), body = new Uint8Array(2 + t.length + p.length);
+  body[0] = t.length >> 8; body[1] = t.length & 255; body.set(t, 2); body.set(p, 2 + t.length);
   return this._raw(MQ.packet(0x30 | (retain ? 1 : 0), body));
 };
 MQ.prototype.onMessage = function (f) { this.handlers.push(f); };
@@ -1168,9 +1170,21 @@ var Net = (function () {
   var qs = NETQ;
   var BROKERS = qs.get('broker') ? qs.get('broker').split(',') : [
     'wss://broker.hivemq.com:8884/mqtt',
-    'wss://broker.emqx.io:8084/mqtt',
-    'wss://test.mosquitto.org:8081/mqtt'
+    'wss://broker.emqx.io:8084/mqtt'
   ];
+  /* Su Safari una connessione a un server spento può tenere ferme anche quelle verso i server buoni (visto con
+     test.mosquitto.org, che per questo non si usa più: l'app restava scollegata e la lista dei tavoli vuota).
+     Quindi i server non si chiamano mai tutti insieme: prima uno, gli altri quando il primo ha risposto o tarda.
+     Quello che non risponde si segna (pp-srv): per un po' va in fondo alla fila, anche alla prossima apertura. */
+  var SRV = 'pp-srv', LEAD_MS = 1500, SICK_MS = 10 * 60e3, SKIP_MS = 90e3;
+  function sickList() { try { return JSON.parse(localStorage.getItem(SRV) || '{}') || {}; } catch (e) { return {}; } }
+  function sickFor(i) { var t = +sickList()[BROKERS[i]] || 0, d = Date.now() - t; return t && d >= 0 && d < SICK_MS ? d : -1; }
+  function setSick(i, on) { var m = sickList(); if (on) m[BROKERS[i]] = Date.now(); else if (m[BROKERS[i]]) delete m[BROKERS[i]]; else return; try { localStorage.setItem(SRV, JSON.stringify(m)); } catch (e) {} }
+  // i server nell'ordine in cui conviene provarli: prima chi è già collegato, in fondo chi di recente non ha risposto
+  function order() {
+    function rank(i) { return clients[i] && clients[i].connected ? -1 : sickFor(i) >= 0 ? 1 : 0; }
+    return BROKERS.map(function (_, i) { return i; }).sort(function (a, b) { return rank(a) - rank(b) || a - b; });
+  }
   var HOST_TIMEOUT = +(qs.get('hostTimeout') || 12000);          // dopo quanto mostrare l'avviso
   var AUTO_TAKEOVER = +(qs.get('autoTakeover') || HOST_TIMEOUT * 1.25); // dopo quanto subentrare da soli in partita (in sala d'attesa il doppio)
   var STAGGER = +(qs.get('stagger') || 5000);                     // attesa extra per ogni giocatore prima di me
@@ -1210,13 +1224,28 @@ var Net = (function () {
   function rid() { return Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6); }
   var T = null; // sessione del tavolo aperto
 
-  function client(i) {
+  function start(i) {
     if (!clients[i]) {
-      clients[i] = new MQ(BROKERS[i]);
-      clients[i].ready.catch(function () { delete clients[i]; });
+      var c = clients[i] = new MQ(BROKERS[i]);
+      c.ready.then(function () { setSick(i, false); }, function () { if (clients[i] === c) delete clients[i]; setSick(i, true); });
     }
     return clients[i].ready;
   }
+  var waiting = {};
+  // must: serve proprio (si cerca un tavolo): si prova anche il server che poco fa non rispondeva
+  function client(i, must) {
+    if (clients[i]) return clients[i].ready;
+    if (waiting[i]) return waiting[i];
+    var lead = order()[0];
+    if (i === lead) return start(i);
+    if (!must && clients[lead] && clients[lead].connected) { var d = sickFor(i); if (d >= 0 && d < SKIP_MS) return Promise.reject(new Error('server in pausa')); }
+    if (clients[lead] && clients[lead].connected) return start(i);
+    return waiting[i] = new Promise(function (res) {
+      var go = function () { res(); }; start(lead).then(go, go); setTimeout(go, LEAD_MS);
+    }).then(function () { delete waiting[i]; return start(i); });
+  }
+  // collegati ad almeno un server?
+  function online() { return Object.keys(clients).some(function (k) { return clients[k].connected; }); }
   function topic(code, t) { return PREFIX + code + '/' + t; }
   // Seduti a un tavolo basta il server del tavolo: gli altri si salutano (si ricollegano da soli quando servono).
   function rest() {
@@ -1265,7 +1294,8 @@ var Net = (function () {
   }
   function safeParse(p) { try { return JSON.parse(p); } catch (e) { return null; } }
   async function firstBroker() {
-    for (var i = 0; i < BROKERS.length; i++) { try { return { i: i, c: await client(i) }; } catch (e) {} }
+    var o = order();
+    for (var k = 0; k < o.length; k++) { try { return { i: o[k], c: await client(o[k], true) }; } catch (e) {} }
     throw 'Nessun server di gioco raggiungibile. Controlla la connessione e riprova.';
   }
   // Cerca un tavolo su tutti i server in parallelo, con un'attesa generosa (reti lente, pagina appena riaperta).
@@ -1277,7 +1307,7 @@ var Net = (function () {
       function finish(v) { if (!done) { done = true; resolve(v); } }
       find.partial = false;
       BROKERS.forEach(function (_, i) {
-        client(i).then(function (c) {
+        client(i, true).then(function (c) {
           reached = true;
           if (done) return;
           return probeState(c, code, ms).then(function (doc) {
@@ -1328,7 +1358,7 @@ var Net = (function () {
       var st = prefix + code + '/state', pending = BROKERS.length, done = false, closed = false;
       function fin(v) { if (!done) { done = true; resolve(v); } }
       BROKERS.forEach(function (_, i) {
-        client(i).then(function (c) {
+        client(i, true).then(function (c) {
           return new Promise(function (res) {
             var t0 = setTimeout(function () { c.handlers = c.handlers.filter(function (x) { return x !== h; }); c.unsubscribe(st); res(); }, ms || 4000);
             function h(t, p) { if (t !== st) return; var d = p ? safeParse(p) : null; if (expired(d)) d = { closed: true }; if (d && d.closed) closed = true; else if (d && d.code === code) { clearTimeout(t0); c.handlers = c.handlers.filter(function (x) { return x !== h; }); c.unsubscribe(st); fin({ doc: d }); } }
@@ -1383,15 +1413,17 @@ var Net = (function () {
         if (!retained && !d.closed) me.hostHeard = Date.now();   // stato appena pubblicato: chi regge il tavolo è vivo
         if (d.closed) { if (!me.doc || (d.rev || 0) >= (me.doc.rev || 0)) { me.doc = null; me.closed = true; onDoc(null); } return; }
         if (me.resync) { endResync(me, d); return; }
+        if (me.isHost && me.doc && d.host === uid && (d.rev || 0) === (me.doc.rev || 0)) { me.echo = d.rev || 0; return; }   // il mio stato, tornato indietro dal server: è arrivato
         if (me.doc) {
           var dr = d.rev || 0, mr = me.doc.rev || 0;
+          if (dr === mr && me.askSame && d.host === me.doc.host && d.updated !== me.doc.updated) { me.askSame = false; me.lastPing = Date.now(); accept(d); return; }
           // stessa versione ma host diverso (due subentri quasi simultanei): vince l'id più basso
           var tie = dr === mr && d.host !== me.doc.host && String(d.host) < String(me.doc.host);
           if (dr < mr || (dr === mr && !tie)) return;
         }
         me.lastPing = Date.now();
         accept(d);
-      } else if (t === tPing) { me.lastPing = me.hostHeard = Date.now(); if (me.doc) heard(me, me.doc.host); }
+      } else if (t === tPing) { me.lastPing = me.hostHeard = Date.now(); if (me.doc) heard(me, me.doc.host); compare(me, p); }
       else if (t === tHb) { var hu = String(p || '').slice(0, 40); if (hu) heard(me, hu); }
       else if (t === tVis) { var vm = /^([^|]{1,40})\|([hv])$/.exec(String(p || '')); if (vm) heard(me, vm[1], vm[2] === 'h'); }
       else if (t === tRes) {
@@ -1447,7 +1479,8 @@ var Net = (function () {
       if (T !== me) return;
       heartbeat(me, false);
       if (me.isHost) {
-        if (Date.now() - (me.pingTx || 0) >= pingEvery && c.publish(tPing, String(Date.now()), false)) me.pingTx = Date.now();
+        if (Date.now() - (me.pingTx || 0) >= pingEvery) sayPing(me);
+        if (me.up && !me.closed && me.pubAt && (me.echo || 0) < (me.doc && me.doc.rev || 0)) again(me);
         if (Date.now() - (me.lastAnn || 0) > LOBBY_BEAT) announce(true);
         maybeHandOver(me); maybeGiveBack(me);
       } else maybeTakeOver(me);
@@ -1455,6 +1488,34 @@ var Net = (function () {
     }));
     return true;
   }
+  /* --- Aggiornamenti persi ---
+     I messaggi viaggiano senza ricevuta: se uno stato si perde (rete che traballa, cambio di connessione), quel
+     telefono resterebbe indietro fino alla mossa dopo. Perciò il segnale dell'host (ogni 3 secondi, e subito dopo
+     ogni mossa) porta con sé la versione dello stato: chi si accorge di essere indietro lo richiede al server.
+     L'host fa lo stesso controllo su di sé: se il suo stato non gli torna indietro dal server, lo ripubblica. */
+  var ECHO_MS = 2500;
+  function sayPing(me) {
+    var d = me.doc; if (T !== me || !d || !me.isHost || !me.up) return false;
+    if (!me.c.publish(topic(me.code, 'ping'), [Date.now(), d.rev || 0, uid, d.updated || 0].join('|'), false)) return false;
+    me.pingTx = Date.now(); return true;
+  }
+  function compare(me, p) {
+    var q = String(p || '').split('|'), pr = +q[1] || 0, pu = q[2];
+    if (!me.doc || me.resync || me.closed || !pr || !pu || pu === uid) return;   // (le versioni vecchie mandano solo l'ora)
+    var mr = me.doc.rev || 0;
+    if (me.isHost) { if (pr < mr) again(me); else ask(me); return; }              // due host insieme: vale lo stato più avanti
+    if (pr > mr) ask(me);
+    else if (pr === mr && pu === me.doc.host && +q[3] && +q[3] !== me.doc.updated) { me.askSame = true; ask(me); }
+  }
+  function ask(me) {
+    if (Date.now() - (me.askAt || 0) < 1200) return;
+    me.askAt = Date.now(); me.healed = (me.healed || 0) + 1; me.c.resub(topic(me.code, 'state'));
+  }
+  function again(me) {
+    if (me.unpub || me.resync || Date.now() - (me.pubAt || 0) < ECHO_MS) return;
+    me.pubAt = Date.now(); me.c.publish(topic(me.code, 'state'), JSON.stringify(me.doc), true);
+  }
+  function published(me) { me.pubAt = Date.now(); clearTimeout(me.sayT); me.sayT = setTimeout(function () { sayPing(me); }, 600); }
   // Ho sentito un giocatore. hidden: true = ha l'app in secondo piano, false = la sta guardando, niente = non lo dice.
   function heard(me, u, hidden) {
     var now = Date.now(), prev = me.seen[u] || 0;
@@ -1479,7 +1540,7 @@ var Net = (function () {
   function flush(me) {
     me.doc.updated = Date.now();
     me.unpub = !(me.up && me.c.publish(topic(me.code, 'state'), JSON.stringify(me.doc), true));
-    if (!me.unpub) announce(true);
+    if (!me.unpub) { published(me); announce(true); }
   }
   // Segnale di presenza: ogni giocatore lo manda ogni 10 secondi finché la pagina gira ed è collegata.
   // Con l'app in secondo piano aggiunge «sono in pausa»: gli altri lo vedono distinto da chi è sparito davvero.
@@ -1566,7 +1627,7 @@ var Net = (function () {
   function accept(d) {
     T.doc = d;
     var shouldHost = d.host === uid;
-    if (shouldHost && !T.isHost) { T.isHost = true; T.hostRev = d.rev || 0; T.c.subscribe(topic(T.code, 'act')); T.c.publish(topic(T.code, 'ping'), String(Date.now()), false); }
+    if (shouldHost && !T.isHost) { T.isHost = true; T.hostRev = d.rev || 0; T.echo = d.rev || 0; T.c.subscribe(topic(T.code, 'act')); sayPing(T); }
     if (!shouldHost && T.isHost) { T.isHost = false; T.c.unsubscribe(topic(T.code, 'act')); }
     if (T.isHost && !d.lobbyId) { setTimeout(function () { hostApply(function (w) { if (w.lobbyId) return false; w.lobbyId = rid(); w.vis = w.vis || 'public'; return true; }); }, 0); }
     else if (T.isHost && !T.unpub && !T.resync) announce(false);
@@ -1649,10 +1710,10 @@ var Net = (function () {
         e.u = typeof e.u === 'string' ? e.u.slice(0, 18) : null;
         if (retained && e.t > Date.now()) e.t = Date.now(); // orologio dell'host avanti: il tavolo non resta in lista più del dovuto
         var old = items[id];
-        if (old && old.t > e.t) { old.seen = Date.now(); return; }
+        if (old && old.t > e.t) { old.seen = Date.now(); old.b = i; return; }
         e.rx = retained ? (old && old.rx) : Date.now(); // conferma arrivata adesso: vale anche se gli orologi dei telefoni non coincidono
         e.seen = Date.now();
-        items[id] = e; emit();
+        e.b = i; items[id] = e; emit();
       }
       c.onMessage(h); c.subscribe(filt); att[i] = { c: c, h: h };
     }
@@ -1667,17 +1728,17 @@ var Net = (function () {
     var sweepT = null;
     function refresh() {
       if (stopped) return;
-      var t0 = Date.now(), all = true;
+      var t0 = Date.now(), asked = {};
       BROKERS.forEach(function (_, i) {
-        if (!att[i]) { all = false; client(i).then(function (c) { if (!stopped) { attach(i, c); emit(); } }, function () {}); return; }
-        if (!att[i].c.resub(filt)) all = false;
+        if (!att[i]) { client(i).then(function (c) { if (!stopped) { attach(i, c); emit(); } }, function () {}); return; }
+        if (att[i].c.resub(filt)) asked[i] = 1;
       });
       emit();
-      // tavoli che nessun server ha più rimandato: chiusi mentre non ascoltavamo
+      // tavoli che il loro server non ha più rimandato: chiusi mentre non ascoltavamo
       clearTimeout(sweepT);
-      if (all) sweepT = setTimeout(function () {
-        if (stopped || !att.every(function (a) { return a && a.c.connected; }) || att.length < BROKERS.length) return;
-        var gone = false; Object.keys(items).forEach(function (id) { if ((items[id].seen || 0) < t0) { delete items[id]; gone = true; } });
+      sweepT = setTimeout(function () {
+        if (stopped) return;
+        var gone = false; Object.keys(items).forEach(function (id) { var b = items[id].b; if (asked[b] && att[b] && att[b].c.connected && (items[id].seen || 0) < t0) { delete items[id]; gone = true; } });
         if (gone) emit();
       }, LOBBY_SWEEP);
     }
@@ -1702,6 +1763,7 @@ var Net = (function () {
     if (beforePublish) beforePublish(T.doc);
     T.doc.rev = (T.doc.rev || 0) + 1; T.doc.updated = Date.now();
     T.unpub = !(T.up && !T.resync && T.c.publish(topic(T.code, 'state'), JSON.stringify(T.doc), true));
+    if (!T.unpub) published(T);
     accept(T.doc);
   }
   function hostHandle(m) {
@@ -1817,7 +1879,7 @@ var Net = (function () {
     if (!me.up) me.c.wake(); else if (Date.now() - me.c.lastRx > 8000) me.c.probe();
     return new Promise(function (res, rej) {
       var tries = 0;
-      function stop() { clearInterval(pd.timer); delete me.pending[id]; }
+      function stop() { clearTimeout(pd.timer); delete me.pending[id]; }
       function fire() {
         if (T !== me) { stop(); rej('Hai lasciato il tavolo.'); return; }
         // nel frattempo il comando è passato a me: la mossa la applico io
@@ -1829,15 +1891,17 @@ var Net = (function () {
           if (own) { stop(); if (own.err) rej(own.err); else res(own.out || null); return; }
         }
         // host sparito: si insiste finché un altro giocatore non prende il comando (la stessa mossa arriva a lui, una volta sola)
-        var max = me.up && me.doc && me.doc.phase !== 'lobby' && Date.now() - me.lastPing > HOST_TIMEOUT ? 4 + Math.ceil((AUTO_TAKEOVER + 2 * STAGGER) / 3000) : 4;
+        var max = me.up && me.doc && me.doc.phase !== 'lobby' && Date.now() - me.lastPing > HOST_TIMEOUT ? 5 + Math.ceil((AUTO_TAKEOVER + 2 * STAGGER) / 3000) : 5;
         if (tries++ >= max) {
           stop();
           rej(me.up ? 'L’host non risponde. Se è uscito, il comando passa a un altro giocatore tra poco.' : 'Sei offline: la mossa non è partita. Riprova quando torna la connessione.');
           return;
         }
         me.c.publish(topic(me.code, 'act'), msg, false);
+        // risposta persa o mossa persa: si riprova presto la prima volta, poi con calma (l'host la applica una volta sola)
+        clearTimeout(pd.timer); pd.timer = setTimeout(fire, tries === 1 ? 1200 : tries === 2 ? 2000 : 3000);
       }
-      var pd = { res: res, rej: rej, timer: setInterval(fire, 3000), fire: fire };
+      var pd = { res: res, rej: rej, timer: null, fire: fire };
       me.pending[id] = pd; fire();
     });
   }
@@ -1991,7 +2055,7 @@ var Net = (function () {
     // (né nei «tavoli recenti» degli altri, né in «Continua la partita»).
     if (!(opts && opts.quiet) && me.up && !me.resync && !me.closed && me.doc && me.doc.phase === 'over' && seatedHuman(me.doc, uid) &&
         me.doc.seats.every(function (s) { return s.bot || s.uid === uid || presence(s.uid) === 'off'; })) { tombstone(me.c, me.code, me.doc); me.closed = true; }
-    T = null; clearTimeout(me.resyncTimer);
+    T = null; clearTimeout(me.resyncTimer); clearTimeout(me.sayT);
     me.c.fast = Math.max(0, (me.c.fast || 0) - 1);
     Beat.boost(false);
     me.stops.forEach(function (f) { f(); });
@@ -2014,7 +2078,7 @@ var Net = (function () {
     get connected() { return !!(T && T.up); },
     hostAlive: function () { return !T || T.isHost || Date.now() - T.lastPing < HOST_TIMEOUT; },
     presence: presence, offlineFor: offlineFor, dot: dot, offTag: offTag, presenceSig: presenceSig,
-    _client: function (i) { return client(i); }, rest: rest, get brokers() { return BROKERS.length; },
+    _client: function (i) { return client(i); }, online: online, wake: wakeAll, rest: rest, get brokers() { return BROKERS.length; },
     _debug: function () { return { clients: clients, T: T }; }
   };
 })();
@@ -2082,8 +2146,10 @@ var Calm = (function () {
       try { var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); return !!t && t.iterations === Infinity; } catch (e) { return false; }
     });
   }
-  function pauseAll() { infinite().forEach(function (a) { try { if (a.playState === 'running') a.pause(); } catch (e) {} }); }
-  function resumeAll() { infinite().forEach(function (a) { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); }
+  // si riavvia solo quello che si è fermato qui: sui telefoni le animazioni decorative nascono già ferme (vedi leggero in build.py)
+  var held = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  function pauseAll() { infinite().forEach(function (a) { try { if (a.playState === 'running') { a.pause(); if (held) held.add(a); } } catch (e) {} }); }
+  function resumeAll() { infinite().forEach(function (a) { try { if (a.playState === 'paused' && (!held || held.has(a))) { a.play(); if (held) held.delete(a); } } catch (e) {} }); }
   function setCalm(on) { calm = on; root.classList.toggle('calm', on); if (on) pauseAll(); else resumeAll(); document.dispatchEvent(new CustomEvent('calm', { detail: on })); }
   function wake() { last = Date.now(); if (calm && !document.hidden) setCalm(false); }
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true, passive: true }); });
@@ -3267,7 +3333,7 @@ var Chat = (function () {
    Dal 1° dicembre all'Epifania (6 gennaio) cade la neve e la home augura buone feste; poi si spegne da sola.
    La neve scende solo fuori dai tavoli (home dell'app e home dei giochi): durante una partita non distrae e non
    consuma batteria. Chi non la vuole la spegne dalle impostazioni («Neve di Natale»); la scelta vale per tutti i
-   giochi. Con «riduci movimento» del telefono i fiocchi restano fermi. Per provarla fuori stagione: ?feste=1. */
+   giochi. Sui telefoni, e con «riduci movimento», i fiocchi restano fermi. Per provarla fuori stagione: ?feste=1. */
 var Feste = (function () {
   var KEY = 'pp-feste';
   var force = /[?&]feste=1\b/.test(location.search);
@@ -3275,7 +3341,10 @@ var Feste = (function () {
   function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function on() { return season() && enabled() && !(window.Calm && Calm.eco); }
   function rest() { return document.hidden || !!(window.Calm && Calm.calm); }   // nessuno la guarda: i fiocchi si fermano dove sono
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Sui telefoni i fiocchi restano fermi: la neve sta dietro a tutta la pagina, e a ogni suo movimento Safari ridisegnava
+     tutto quello che c'è sopra. Misurato: da 60 a 7-10 fotogrammi al secondo, proprio dove si cerca un tavolo o ci si registra. */
+  function mq(q) { return !!(window.matchMedia && matchMedia(q).matches); }
+  var still = mq('(prefers-reduced-motion: reduce)') || mq('(hover: none)') || mq('(pointer: coarse)');
   var cv = null, ctx = null, flakes = [], raf = 0, w = 0, h = 0, dpr = 1, last = 0;
 
   // al tavolo (sala d'attesa o partita) niente neve
@@ -3990,38 +4059,39 @@ var Alerts = (function () {
     }
     if (parked) { parked = false; Object.keys(tables).forEach(function (k) { delete tables[k]; }); listen(); return; }
     if (document.visibilityState === 'hidden') return;
+    if (Net.online && !Net.online()) { listen(); paintHome(); return; }   // ancora nessun server: si riprova subito, senza aspettare il giro lungo
     if (Date.now() - lastR >= (window.Calm && (Calm.calm || Calm.eco) ? EVERY * 3 : EVERY)) refresh();
   }
   // la lista intera: tavoli nuovi subito, quelli chiusi spariscono
   function refresh() {
     if (parked || busy()) return;
-    var t0 = lastR = Date.now(), all = true;
-    for (var i = 0; i < Net.brokers; i++) if (!att[i]) all = false; else if (!att[i].resub(FILT)) all = false;
+    var t0 = lastR = Date.now(), all = true, asked = {};
+    for (var i = 0; i < Net.brokers; i++) if (att[i] && att[i].resub(FILT)) asked[i] = 1; else all = false;
     if (!all) listen();
     paintHome();
     clearTimeout(sweepT);
-    if (all) sweepT = setTimeout(function () {
-      if (att.length < Net.brokers || !att.every(function (c) { return c && c.connected; })) return;
-      var gone = false; Object.keys(tables).forEach(function (k) { if ((tables[k].seen || 0) < t0) { delete tables[k]; gone = true; } });
+    // ogni server risponde per i suoi tavoli: se uno è spento, quelli degli altri si ripuliscono lo stesso
+    sweepT = setTimeout(function () {
+      var gone = false; Object.keys(tables).forEach(function (k) { var b = tables[k].b; if (asked[b] && att[b] && att[b].connected && (tables[k].seen || 0) < t0) { delete tables[k]; gone = true; } });
       if (gone) paintHome();
     }, 3000);
   }
   function attach(i, c) {
     if (att[i] || parked) return; att[i] = c;
-    if (!c.ppAlerts) { c.ppAlerts = true; c.onMessage(function (topic, p, retained) { if (att[i] === c) heard(topic, p, retained); }); }
+    if (!c.ppAlerts) { c.ppAlerts = true; c.onMessage(function (topic, p, retained) { if (att[i] === c) heard(topic, p, retained, i); }); }
     c.subscribe(FILT);
   }
   var paintT = null;
   function paintSoon() { if (!paintT) paintT = setTimeout(function () { paintT = null; paintHome(); }, 60); }   // decine di messaggi insieme: un ridisegno solo
-  function heard(topic, p, retained) {
+  function heard(topic, p, retained, b) {
     var g = gameOf(topic); if (!g) return;
     var id = topic.slice((g.p + 'lobby/').length), k = g.p + id;
     if (!p) { delete tables[k]; paintSoon(); return; }
     var e; try { e = JSON.parse(p); } catch (x) { return; }
     if (!e || e.id !== id || typeof e.t !== 'number') return;
     var old = tables[k];
-    if (old && old.e.t > e.t) { old.seen = Date.now(); return; }
-    tables[k] = { e: e, g: g, rx: retained ? (old ? old.rx : 0) : Date.now(), t: retained ? Math.min(e.t, Date.now()) : e.t, seen: Date.now() };
+    if (old && old.e.t > e.t) { old.seen = Date.now(); old.b = b; return; }
+    tables[k] = { e: e, g: g, rx: retained ? (old ? old.rx : 0) : Date.now(), t: retained ? Math.min(e.t, Date.now()) : e.t, seen: Date.now(), b: b };
     paintSoon();
     if (!retained) maybeAlert(k, tables[k]);
   }
@@ -4266,14 +4336,27 @@ var Alerts = (function () {
 
   /* --- home: tutti i tavoli aperti adesso, di tutti i giochi --- */
   function icon(g) { return '<img src="' + esc(ROOT + g.path + 'icon-192.png') + '" alt="" width="44" height="44" loading="lazy">'; }
-  function mountHome(el) { homeEl = el; css(); start(); paintHome(); setTimeout(function () { if (homeEl && !list().length) paintHome(true); }, 6000); }
+  var upAt = 0, homeAt = 0;
+  function mountHome(el) {
+    homeEl = el; homeAt = Date.now(); css(); start(); paintHome();
+    var iv = setInterval(function () { paintHome(); if (upAt && Date.now() - upAt > 3000) clearInterval(iv); }, 1000);   // finché non si sa com'è andata
+    el.addEventListener('click', function (e) { if (e.target.closest('[data-retry]')) { homeAt = Date.now(); if (Net.wake) Net.wake(); listen(); paintHome(); } });
+  }
   function put(h) { if (homeEl._h !== h) { homeEl._h = h; homeEl.innerHTML = h; } }
-  function paintHome(waited) {
+  /* «Nessun tavolo aperto» si dice solo se un server ha risposto davvero: senza collegamento sarebbe una bugia, e chi
+     cerca gli amici penserebbe che non hanno ancora aperto niente. */
+  function paintHome() {
     if (!homeEl) return;
+    var up = !Net.online || Net.online(), now = Date.now();
+    if (up) upAt = upAt || now; else upAt = 0;
     var l = list().filter(visible);
     if (homeEl.parentNode && homeEl.parentNode.setAttribute) homeEl.parentNode.setAttribute('data-count', l.length);
     if (!l.length) {
-      put('<div class="kit-empty">' + (waited || started && Object.keys(tables).length ? Kit.icon('users', 26) + '<b style="color:var(--k-text)">Nessun tavolo aperto in questo momento.</b> Aprine uno tu: comparirà qui per tutti.' : 'Cerco i tavoli aperti…') + '</div>');
+      if (!up && now - homeAt > 7000) {
+        put('<div class="kit-empty">' + Kit.icon('users', 26) + '<b style="color:var(--k-text)">Non riesco a collegarmi ai server di gioco.</b> Continuo a provare. Se non cambia, passa dal Wi-Fi alla rete del telefono (o viceversa).<button type="button" class="kit-btn sm" data-retry>Riprova</button></div>');
+        return;
+      }
+      put('<div class="kit-empty">' + (up && now - upAt > 1800 ? Kit.icon('users', 26) + '<b style="color:var(--k-text)">Nessun tavolo aperto in questo momento.</b> Aprine uno tu: comparirà qui per tutti.' : 'Cerco i tavoli aperti…') + '</div>');
       return;
     }
     put('<div class="h-rows">' + l.slice(0, 8).map(function (t) {
@@ -4343,25 +4426,48 @@ var Account = (function () {
   var readyRes; var ready = new Promise(function (r) { readyRes = r; });
 
   /* ---------- server ---------- */
+  // Copia di server.json, solo per quando non si riesce a scaricarlo (prima visita con la rete lenta): senza, il
+  // pulsante «Accedi» non compariva proprio e non si riprovava più. Sono dati pubblici, gli stessi del file.
+  var SPARE = {"url": "https://gwvrujyxhetbheimpsun.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3dnJ1anl4aGV0YmhlaW1wc3VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMjU2NzQsImV4cCI6MjEwODcwMTY3NH0.saoB0waLUPodgj73Emk0ZvObyze66D1A25vrFO64Bcw", "fn": "https://gwvrujyxhetbheimpsun.supabase.co/functions/v1/notify", "vapid": "BJFe-2YwJi5KLLsRub_xuu1xSTBWY0DOJZLGR9IqmM0u-K2LzspkgooITh0qkK76jfIp5xQ9TrXwE_-Zs5ks4gM"};
+  // fetch con una scadenza: su iPhone una richiesta può restare appesa per minuti (cambio di rete, telefono in tasca)
+  function timed(url, o, ms) {
+    var ac = window.AbortController ? new AbortController() : null, tm;
+    if (ac) o.signal = ac.signal;
+    return Promise.race([fetch(url, o), new Promise(function (_, rej) { tm = setTimeout(function () { if (ac) ac.abort(); rej(new Error('scaduta')); }, ms); })])
+      .then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); throw e; });
+  }
+  function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Il telefono conserva quello che salviamo? Con «Blocca tutti i cookie» (Safari) no: l'accesso andrebbe perso alla pagina dopo.
+  function keeps() { try { localStorage.setItem('pp-try', '1'); var ok = localStorage.getItem('pp-try') === '1'; localStorage.removeItem('pp-try'); return ok; } catch (e) { return false; } }
+  var NOKEEP = 'Questo browser non conserva i dati del sito, quindi l’accesso non può restare attivo. Su iPhone: Impostazioni → App → Safari → Avanzate, disattiva «Blocca tutti i cookie», poi riprova.';
+  var loads = 0;
   function load() {
     sig = configured() + ':' + !!user();
-    fetch(ROOT + 'server.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : (r.status === 404 ? false : null); }).then(function (j) {
+    timed(ROOT + 'server.json', { cache: 'no-cache' }, 5000).then(function (r) { return r.ok ? r.json() : (r.status === 404 ? false : null); }).then(function (j) {
       if (j && j.url && j.anon) { cfg = j; set('pp-server', JSON.stringify(j)); }
       else if (j === false) { cfg = null; set('pp-server', null); }
+      else if (!cfg) cfg = SPARE;
       var was = sig; sig = configured() + ':' + !!user();
       readyRes(); repaint(); check();
       // La scelta «chi può sedersi» era stata disegnata prima di sapere se c'è l'account: la si aggiorna (opzione «Solo amici»).
       if (was !== sig && window.Lobby && Lobby.pickHTML) document.querySelectorAll('.vis-pick').forEach(function (el) { el.outerHTML = Lobby.pickHTML(); });
-    }, function () { readyRes(); });
+    }, function () {
+      if (!cfg) cfg = SPARE;
+      readyRes(); repaint(); check();
+      if (++loads < 4) setTimeout(load, 4000 * loads);
+    });
   }
   function configured() { return !!(cfg && cfg.url); }
   function rpc(fn, args) {
     if (!configured()) return Promise.reject('Il server non è ancora attivo.');
-    return fetch(cfg.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: cfg.anon, Authorization: 'Bearer ' + cfg.anon, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) })
+    function go() { return timed(cfg.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: cfg.anon, Authorization: 'Bearer ' + cfg.anon, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) }, 12000); }
+    // richiesta non arrivata: si riprova una volta da soli, ma solo dove rifarla non cambia niente
+    return go().catch(function (e) { if (!AGAIN[fn]) throw e; return pause(700).then(go); })
       .then(function (r) { return r.text().then(function (t) { var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { d = t; } if (!r.ok) throw (d && d.message) || 'Errore del server.'; if (d && d.error) throw d.error; return d; }); },
         function () { throw 'Nessuna connessione con il server: riprova tra poco.'; })
       .catch(function (e) { if (/Sessione scaduta/.test(String(e))) dropSession(); throw e; });
   }
+  var AGAIN = { login: 1, me: 1, friends: 1, presence: 1, my_sessions: 1, my_stats: 1, my_profile: 1, friends_board: 1, tourn_list: 1, tourn_view: 1 };
   function notify(body) {
     if (!configured() || !session) return Promise.reject('Accedi per mandare avvisi.');
     body.token = session.token;
@@ -4433,14 +4539,29 @@ var Account = (function () {
   function entered(s, hello) {
     var code = s.recovery || null, pend = view && view.x && view.x.intent; delete s.recovery;
     setSession(s); set('pp-nick', s.username);
+    if (!keeps()) {   // ricaricando si perderebbe l'accesso: si resta su questa pagina, e lo si dice
+      if (code) { hasRecovery = true; view = { v: 'code', x: { code: code, fresh: true } }; msg = { t: NOKEEP }; render(); }
+      else { view = { v: 'settings', x: {} }; msg = { t: NOKEEP }; render(); }
+      repaint(); check(); return Promise.resolve();
+    }
     sset(AFTER, { toast: hello, act: pend && pend.act, code: pend && pend.code, at: Date.now() });
-    return (window.Alerts && Alerts.resync ? Alerts.resync() : Promise.resolve()).catch(function () {}).then(function () {
+    return Promise.race([window.Alerts && Alerts.resync ? Alerts.resync() : Promise.resolve(), pause(3000)]).catch(function () {}).then(function () {
       if (code) { hasRecovery = true; reloadOnClose = true; view = { v: 'code', x: { code: code, fresh: true } }; msg = null; render(); return; }
       close(); toastMsg(hello); reloadSoon();
     });
   }
   function login(u, p, isNew) {
-    return rpc(isNew ? 'register' : 'login', { p_username: u, p_password: p, p_device: device() }).then(function (s) {
+    var a = { p_username: u, p_password: p, p_device: device() };
+    function sign() {
+      return rpc('register', a).catch(function (e) {
+        if (!/Nessuna connessione/.test(String(e))) throw e;
+        // la risposta non è arrivata, ma l'account può essere nato lo stesso: si prova a entrare, e si chiede il codice di recupero che non si è visto
+        return rpc('login', a).then(function (s) {
+          return rpc('new_recovery', { p_token: s.token, p_password: p }).then(function (r) { s.recovery = r.recovery; return s; }, function () { return s; });
+        }, function () { return pause(500).then(function () { return rpc('register', a); }); });
+      });
+    }
+    return (isNew ? sign() : rpc('login', a)).then(function (s) {
       return entered(s, isNew ? 'Benvenuto, ' + s.username + '! Account creato.' : 'Bentornato, ' + s.username + '!');
     });
   }

@@ -15,25 +15,48 @@ var Account = (function () {
   var readyRes; var ready = new Promise(function (r) { readyRes = r; });
 
   /* ---------- server ---------- */
+  // Copia di server.json, solo per quando non si riesce a scaricarlo (prima visita con la rete lenta): senza, il
+  // pulsante «Accedi» non compariva proprio e non si riprovava più. Sono dati pubblici, gli stessi del file.
+  var SPARE = {"url": "https://gwvrujyxhetbheimpsun.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3dnJ1anl4aGV0YmhlaW1wc3VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMjU2NzQsImV4cCI6MjEwODcwMTY3NH0.saoB0waLUPodgj73Emk0ZvObyze66D1A25vrFO64Bcw", "fn": "https://gwvrujyxhetbheimpsun.supabase.co/functions/v1/notify", "vapid": "BJFe-2YwJi5KLLsRub_xuu1xSTBWY0DOJZLGR9IqmM0u-K2LzspkgooITh0qkK76jfIp5xQ9TrXwE_-Zs5ks4gM"};
+  // fetch con una scadenza: su iPhone una richiesta può restare appesa per minuti (cambio di rete, telefono in tasca)
+  function timed(url, o, ms) {
+    var ac = window.AbortController ? new AbortController() : null, tm;
+    if (ac) o.signal = ac.signal;
+    return Promise.race([fetch(url, o), new Promise(function (_, rej) { tm = setTimeout(function () { if (ac) ac.abort(); rej(new Error('scaduta')); }, ms); })])
+      .then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); throw e; });
+  }
+  function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Il telefono conserva quello che salviamo? Con «Blocca tutti i cookie» (Safari) no: l'accesso andrebbe perso alla pagina dopo.
+  function keeps() { try { localStorage.setItem('pp-try', '1'); var ok = localStorage.getItem('pp-try') === '1'; localStorage.removeItem('pp-try'); return ok; } catch (e) { return false; } }
+  var NOKEEP = 'Questo browser non conserva i dati del sito, quindi l’accesso non può restare attivo. Su iPhone: Impostazioni → App → Safari → Avanzate, disattiva «Blocca tutti i cookie», poi riprova.';
+  var loads = 0;
   function load() {
     sig = configured() + ':' + !!user();
-    fetch(ROOT + 'server.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : (r.status === 404 ? false : null); }).then(function (j) {
+    timed(ROOT + 'server.json', { cache: 'no-cache' }, 5000).then(function (r) { return r.ok ? r.json() : (r.status === 404 ? false : null); }).then(function (j) {
       if (j && j.url && j.anon) { cfg = j; set('pp-server', JSON.stringify(j)); }
       else if (j === false) { cfg = null; set('pp-server', null); }
+      else if (!cfg) cfg = SPARE;
       var was = sig; sig = configured() + ':' + !!user();
       readyRes(); repaint(); check();
       // La scelta «chi può sedersi» era stata disegnata prima di sapere se c'è l'account: la si aggiorna (opzione «Solo amici»).
       if (was !== sig && window.Lobby && Lobby.pickHTML) document.querySelectorAll('.vis-pick').forEach(function (el) { el.outerHTML = Lobby.pickHTML(); });
-    }, function () { readyRes(); });
+    }, function () {
+      if (!cfg) cfg = SPARE;
+      readyRes(); repaint(); check();
+      if (++loads < 4) setTimeout(load, 4000 * loads);
+    });
   }
   function configured() { return !!(cfg && cfg.url); }
   function rpc(fn, args) {
     if (!configured()) return Promise.reject('Il server non è ancora attivo.');
-    return fetch(cfg.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: cfg.anon, Authorization: 'Bearer ' + cfg.anon, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) })
+    function go() { return timed(cfg.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: cfg.anon, Authorization: 'Bearer ' + cfg.anon, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) }, 12000); }
+    // richiesta non arrivata: si riprova una volta da soli, ma solo dove rifarla non cambia niente
+    return go().catch(function (e) { if (!AGAIN[fn]) throw e; return pause(700).then(go); })
       .then(function (r) { return r.text().then(function (t) { var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { d = t; } if (!r.ok) throw (d && d.message) || 'Errore del server.'; if (d && d.error) throw d.error; return d; }); },
         function () { throw 'Nessuna connessione con il server: riprova tra poco.'; })
       .catch(function (e) { if (/Sessione scaduta/.test(String(e))) dropSession(); throw e; });
   }
+  var AGAIN = { login: 1, me: 1, friends: 1, presence: 1, my_sessions: 1, my_stats: 1, my_profile: 1, friends_board: 1, tourn_list: 1, tourn_view: 1 };
   function notify(body) {
     if (!configured() || !session) return Promise.reject('Accedi per mandare avvisi.');
     body.token = session.token;
@@ -105,14 +128,29 @@ var Account = (function () {
   function entered(s, hello) {
     var code = s.recovery || null, pend = view && view.x && view.x.intent; delete s.recovery;
     setSession(s); set('pp-nick', s.username);
+    if (!keeps()) {   // ricaricando si perderebbe l'accesso: si resta su questa pagina, e lo si dice
+      if (code) { hasRecovery = true; view = { v: 'code', x: { code: code, fresh: true } }; msg = { t: NOKEEP }; render(); }
+      else { view = { v: 'settings', x: {} }; msg = { t: NOKEEP }; render(); }
+      repaint(); check(); return Promise.resolve();
+    }
     sset(AFTER, { toast: hello, act: pend && pend.act, code: pend && pend.code, at: Date.now() });
-    return (window.Alerts && Alerts.resync ? Alerts.resync() : Promise.resolve()).catch(function () {}).then(function () {
+    return Promise.race([window.Alerts && Alerts.resync ? Alerts.resync() : Promise.resolve(), pause(3000)]).catch(function () {}).then(function () {
       if (code) { hasRecovery = true; reloadOnClose = true; view = { v: 'code', x: { code: code, fresh: true } }; msg = null; render(); return; }
       close(); toastMsg(hello); reloadSoon();
     });
   }
   function login(u, p, isNew) {
-    return rpc(isNew ? 'register' : 'login', { p_username: u, p_password: p, p_device: device() }).then(function (s) {
+    var a = { p_username: u, p_password: p, p_device: device() };
+    function sign() {
+      return rpc('register', a).catch(function (e) {
+        if (!/Nessuna connessione/.test(String(e))) throw e;
+        // la risposta non è arrivata, ma l'account può essere nato lo stesso: si prova a entrare, e si chiede il codice di recupero che non si è visto
+        return rpc('login', a).then(function (s) {
+          return rpc('new_recovery', { p_token: s.token, p_password: p }).then(function (r) { s.recovery = r.recovery; return s; }, function () { return s; });
+        }, function () { return pause(500).then(function () { return rpc('register', a); }); });
+      });
+    }
+    return (isNew ? sign() : rpc('login', a)).then(function (s) {
       return entered(s, isNew ? 'Benvenuto, ' + s.username + '! Account creato.' : 'Bentornato, ' + s.username + '!');
     });
   }

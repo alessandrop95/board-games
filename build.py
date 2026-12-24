@@ -1,11 +1,34 @@
 #!/usr/bin/env python3
 """Genera le pagine dei giochi (un unico index.html autonomo per gioco) dai file in src/.
 Uso: python3 build.py"""
-import os
+import os, re
 ROOT = os.path.dirname(os.path.abspath(__file__))
 def r(*p): return open(os.path.join(ROOT, *p), encoding='utf-8').read()
 
+# Sui telefoni (Safari soprattutto) tre cose costano molto più di quanto si vedano, e a volte portavano una partita sotto i
+# 10 fotogrammi al secondo: le animazioni che non finiscono mai, i vetri sfocati e le ombre nere calcolate sulla sagoma.
+# Qui si riscrivono una volta per tutti i giochi, con variabili che valgono solo sugli schermi a tocco:
+#  - decorazioni lente (da 3 secondi in su): ferme al primo fotogramma;
+#  - richiami brevi («puoi giocare questa», «in attesa»): tre volte e poi restano accesi sull'ultimo fotogramma;
+#  - vetri sfocati e ombre nere: via (le luci colorate restano, dicono qualcosa). Sul computer non cambia niente.
+def leggero(css):
+    def anim(m):
+        out = []
+        for a in re.split(r',(?![^()]*\))', m.group(2)):
+            if re.search(r'\binfinite\b', a):
+                d = re.search(r'(\d*\.?\d+)(ms|s)\b', a)
+                short = 'calc(' in a or (d and float(d.group(1)) / (1000 if d.group(2) == 'ms' else 1) < 3)
+                a = re.sub(r'\binfinite\b', 'var(--loop-s,infinite)' if short else 'var(--loop-l,infinite)', a)
+            out.append(a)
+        return m.group(1) + ','.join(out)
+    css = re.sub(r'((?<![\w-])animation:)([^;}]*)', anim, css)
+    css = re.sub(r'(backdrop-filter:)\s*(?!none)([^;}!]+)', r'\1var(--glass,\2)', css)
+    dark = lambda m: 'var(--ds,' + m.group(0) + ')' if re.search(r'rgba?\(0, ?0, ?0|#000\b', m.group(0)) else m.group(0)
+    css = re.sub(r'drop-shadow\((?:[^()]|\([^()]*\))*\)', dark, css)
+    return '@media (hover:none),(pointer:coarse){:root{--loop-s:3 forwards;--loop-l:infinite paused both;--glass:none;--ds: ;}}\n' + css
+
 def page(title, desc, theme, fonts, css, js, short):
+    css = leggero(css)
     return f'''<!doctype html>
 <html lang="it">
 <head>

@@ -90,7 +90,7 @@ jobs:
         if: steps.which.outputs.games != ''
         run: |
           pip install -q playwright
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
       - name: Prove
         if: steps.which.outputs.games != ''
         env:

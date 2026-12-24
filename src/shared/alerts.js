@@ -87,38 +87,39 @@ var Alerts = (function () {
     }
     if (parked) { parked = false; Object.keys(tables).forEach(function (k) { delete tables[k]; }); listen(); return; }
     if (document.visibilityState === 'hidden') return;
+    if (Net.online && !Net.online()) { listen(); paintHome(); return; }   // ancora nessun server: si riprova subito, senza aspettare il giro lungo
     if (Date.now() - lastR >= (window.Calm && (Calm.calm || Calm.eco) ? EVERY * 3 : EVERY)) refresh();
   }
   // la lista intera: tavoli nuovi subito, quelli chiusi spariscono
   function refresh() {
     if (parked || busy()) return;
-    var t0 = lastR = Date.now(), all = true;
-    for (var i = 0; i < Net.brokers; i++) if (!att[i]) all = false; else if (!att[i].resub(FILT)) all = false;
+    var t0 = lastR = Date.now(), all = true, asked = {};
+    for (var i = 0; i < Net.brokers; i++) if (att[i] && att[i].resub(FILT)) asked[i] = 1; else all = false;
     if (!all) listen();
     paintHome();
     clearTimeout(sweepT);
-    if (all) sweepT = setTimeout(function () {
-      if (att.length < Net.brokers || !att.every(function (c) { return c && c.connected; })) return;
-      var gone = false; Object.keys(tables).forEach(function (k) { if ((tables[k].seen || 0) < t0) { delete tables[k]; gone = true; } });
+    // ogni server risponde per i suoi tavoli: se uno è spento, quelli degli altri si ripuliscono lo stesso
+    sweepT = setTimeout(function () {
+      var gone = false; Object.keys(tables).forEach(function (k) { var b = tables[k].b; if (asked[b] && att[b] && att[b].connected && (tables[k].seen || 0) < t0) { delete tables[k]; gone = true; } });
       if (gone) paintHome();
     }, 3000);
   }
   function attach(i, c) {
     if (att[i] || parked) return; att[i] = c;
-    if (!c.ppAlerts) { c.ppAlerts = true; c.onMessage(function (topic, p, retained) { if (att[i] === c) heard(topic, p, retained); }); }
+    if (!c.ppAlerts) { c.ppAlerts = true; c.onMessage(function (topic, p, retained) { if (att[i] === c) heard(topic, p, retained, i); }); }
     c.subscribe(FILT);
   }
   var paintT = null;
   function paintSoon() { if (!paintT) paintT = setTimeout(function () { paintT = null; paintHome(); }, 60); }   // decine di messaggi insieme: un ridisegno solo
-  function heard(topic, p, retained) {
+  function heard(topic, p, retained, b) {
     var g = gameOf(topic); if (!g) return;
     var id = topic.slice((g.p + 'lobby/').length), k = g.p + id;
     if (!p) { delete tables[k]; paintSoon(); return; }
     var e; try { e = JSON.parse(p); } catch (x) { return; }
     if (!e || e.id !== id || typeof e.t !== 'number') return;
     var old = tables[k];
-    if (old && old.e.t > e.t) { old.seen = Date.now(); return; }
-    tables[k] = { e: e, g: g, rx: retained ? (old ? old.rx : 0) : Date.now(), t: retained ? Math.min(e.t, Date.now()) : e.t, seen: Date.now() };
+    if (old && old.e.t > e.t) { old.seen = Date.now(); old.b = b; return; }
+    tables[k] = { e: e, g: g, rx: retained ? (old ? old.rx : 0) : Date.now(), t: retained ? Math.min(e.t, Date.now()) : e.t, seen: Date.now(), b: b };
     paintSoon();
     if (!retained) maybeAlert(k, tables[k]);
   }
@@ -363,14 +364,27 @@ var Alerts = (function () {
 
   /* --- home: tutti i tavoli aperti adesso, di tutti i giochi --- */
   function icon(g) { return '<img src="' + esc(ROOT + g.path + 'icon-192.png') + '" alt="" width="44" height="44" loading="lazy">'; }
-  function mountHome(el) { homeEl = el; css(); start(); paintHome(); setTimeout(function () { if (homeEl && !list().length) paintHome(true); }, 6000); }
+  var upAt = 0, homeAt = 0;
+  function mountHome(el) {
+    homeEl = el; homeAt = Date.now(); css(); start(); paintHome();
+    var iv = setInterval(function () { paintHome(); if (upAt && Date.now() - upAt > 3000) clearInterval(iv); }, 1000);   // finché non si sa com'è andata
+    el.addEventListener('click', function (e) { if (e.target.closest('[data-retry]')) { homeAt = Date.now(); if (Net.wake) Net.wake(); listen(); paintHome(); } });
+  }
   function put(h) { if (homeEl._h !== h) { homeEl._h = h; homeEl.innerHTML = h; } }
-  function paintHome(waited) {
+  /* «Nessun tavolo aperto» si dice solo se un server ha risposto davvero: senza collegamento sarebbe una bugia, e chi
+     cerca gli amici penserebbe che non hanno ancora aperto niente. */
+  function paintHome() {
     if (!homeEl) return;
+    var up = !Net.online || Net.online(), now = Date.now();
+    if (up) upAt = upAt || now; else upAt = 0;
     var l = list().filter(visible);
     if (homeEl.parentNode && homeEl.parentNode.setAttribute) homeEl.parentNode.setAttribute('data-count', l.length);
     if (!l.length) {
-      put('<div class="kit-empty">' + (waited || started && Object.keys(tables).length ? Kit.icon('users', 26) + '<b style="color:var(--k-text)">Nessun tavolo aperto in questo momento.</b> Aprine uno tu: comparirà qui per tutti.' : 'Cerco i tavoli aperti…') + '</div>');
+      if (!up && now - homeAt > 7000) {
+        put('<div class="kit-empty">' + Kit.icon('users', 26) + '<b style="color:var(--k-text)">Non riesco a collegarmi ai server di gioco.</b> Continuo a provare. Se non cambia, passa dal Wi-Fi alla rete del telefono (o viceversa).<button type="button" class="kit-btn sm" data-retry>Riprova</button></div>');
+        return;
+      }
+      put('<div class="kit-empty">' + (up && now - upAt > 1800 ? Kit.icon('users', 26) + '<b style="color:var(--k-text)">Nessun tavolo aperto in questo momento.</b> Aprine uno tu: comparirà qui per tutti.' : 'Cerco i tavoli aperti…') + '</div>');
       return;
     }
     put('<div class="h-rows">' + l.slice(0, 8).map(function (t) {

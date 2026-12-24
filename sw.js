@@ -2,51 +2,11 @@
    saltando anche la cache del browser) e, se la rete manca o è troppo lenta, dalla copia salvata. Le immagini e i
    font si prendono dalla copia salvata e si aggiornano dietro le quinte. version.json (la versione pubblicata di
    ogni gioco, vedi build.py) va sempre e solo in rete. La partita vera passa da WebSocket e non tocca questo file. */
-var CACHE = 'board-games-v58';
+var CACHE = 'board-games-v59';
 var NET_WAIT = 3500;   // rete lenta: oltre questa attesa si usa la copia salvata (quella nuova si salva per la volta dopo)
-var CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './src/shared/kit.js', './src/shared/install.js', './src/shared/net.js', './src/shared/alerts.js', './src/shared/account.js', './src/shared/news.js', './src/shared/feste.js',
-  './polvere-e-piombo/', './polvere-e-piombo/manifest.webmanifest', './polvere-e-piombo/icon-192.png',
-  './presagio/', './presagio/manifest.webmanifest', './presagio/icon-192.png',
-  './gattomina/', './gattomina/manifest.webmanifest', './gattomina/icon-192.png',
-  './campi-acciaio/', './campi-acciaio/manifest.webmanifest', './campi-acciaio/icon-192.png',
-  './binari-italia/', './binari-italia/manifest.webmanifest', './binari-italia/icon-192.png',
-  './catan/', './catan/manifest.webmanifest', './catan/icon-192.png',
-  './machiavelli/', './machiavelli/manifest.webmanifest', './machiavelli/icon-192.png',
-  './unlock/', './unlock/manifest.webmanifest', './unlock/icon-192.png',
-  './skyjo/', './skyjo/manifest.webmanifest', './skyjo/icon-192.png',
-  './flip7/', './flip7/manifest.webmanifest', './flip7/icon-192.png',
-  './citadels/', './citadels/manifest.webmanifest', './citadels/icon-192.png',
-  './cabo/', './cabo/manifest.webmanifest', './cabo/icon-192.png',
-  './nograzie/', './nograzie/manifest.webmanifest', './nograzie/icon-192.png',
-  './sushigo/', './sushigo/manifest.webmanifest', './sushigo/icon-192.png',
-  './prendi6/', './prendi6/manifest.webmanifest', './prendi6/icon-192.png',
-  './bugiardo/', './bugiardo/manifest.webmanifest', './bugiardo/icon-192.png',
-  './miniera/', './miniera/manifest.webmanifest', './miniera/icon-192.png',
-  './forziere/', './forziere/manifest.webmanifest', './forziere/icon-192.png',
-  './conquista/', './conquista/manifest.webmanifest', './conquista/icon-192.png',
-  './fune/', './fune/manifest.webmanifest', './fune/icon-192.png',
-  './sintonia/', './sintonia/manifest.webmanifest', './sintonia/icon-192.png',
-  './burraco/', './burraco/manifest.webmanifest', './burraco/icon-192.png',
-  './scopa/', './scopa/manifest.webmanifest', './scopa/icon-192.png',
-  './briscola/', './briscola/manifest.webmanifest', './briscola/icon-192.png',
-  './tressette/', './tressette/manifest.webmanifest', './tressette/icon-192.png',
-  './vocabolario/', './vocabolario/manifest.webmanifest', './vocabolario/icon-192.png',
-  './emoji/', './emoji/manifest.webmanifest', './emoji/icon-192.png',
-  './rischio/', './rischio/manifest.webmanifest', './rischio/icon-192.png',
-  './asta/', './asta/manifest.webmanifest', './asta/icon-192.png',
-  './castelli/', './castelli/manifest.webmanifest', './castelli/icon-192.png',
-  './porto/', './porto/manifest.webmanifest', './porto/icon-192.png',
-  './alveare/', './alveare/manifest.webmanifest', './alveare/icon-192.png',
-  './carovane/', './carovane/manifest.webmanifest', './carovane/icon-192.png',
-  './villaggio/', './villaggio/manifest.webmanifest', './villaggio/icon-192.png',
-  './rotte/', './rotte/manifest.webmanifest', './rotte/icon-192.png',
-  './disegna/', './disegna/manifest.webmanifest', './disegna/icon-192.png',
-  './tombola/', './tombola/manifest.webmanifest', './tombola/icon-192.png',
-  './eco/', './eco/manifest.webmanifest', './eco/icon-192.png',
-  './costellazioni/', './costellazioni/manifest.webmanifest', './costellazioni/icon-192.png',
-  './sussurri/', './sussurri/manifest.webmanifest', './sussurri/icon-192.png',
-  './giradischi/', './giradischi/manifest.webmanifest', './giradischi/icon-192.png',
-  './nomicose/', './nomicose/manifest.webmanifest', './nomicose/icon-192.png'];
+// Alla prima visita si salva solo la home. I giochi si salvano uno alla volta, quando si aprono: scaricarli tutti
+// insieme (42 pagine, 23 MB sul telefono) occupava rete e processore proprio mentre si cercava un tavolo o ci si registrava.
+var CORE = ['./', './manifest.webmanifest', './icon-192.png', './src/shared/kit.js', './src/shared/install.js', './src/shared/net.js', './src/shared/calm.js', './src/shared/alerts.js', './src/shared/account.js', './src/shared/news.js', './src/shared/feste.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).catch(function () {}).then(function () { return self.skipWaiting(); }));

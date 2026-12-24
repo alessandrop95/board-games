@@ -6,6 +6,8 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-24-iphone-sincronia', d: '2026-12-24', t: 'Più veloce su iPhone, e i tavoli restano in pari',
+      x: 'I <b>tavoli aperti</b> si trovano anche se un server di gioco non risponde e, se manca il collegamento, l’app te lo dice e continua a provare. Se un telefono perde una mossa <b>si rimette in pari da solo</b> in pochi secondi. <b>Accedere e registrarsi</b> funziona anche con la rete lenta. Sui telefoni la neve e le decorazioni restano ferme e la prima apertura scarica molto meno: le pagine scorrono molto meglio. Prima di giocare insieme, <b>aggiornate l’app tutti</b>.' },
     { id: '2026-12-23-veste-nuova', d: '2026-12-23', t: 'Veste nuova per i dodici giochi più giocati',
       x: 'Ogni gioco adesso ha un aspetto tutto suo. <b>Carte ridisegnate</b> per Briscola, Scopa, Tressette, Burraco, Skyjo ed Exploding Kittens, con una famiglia di gatti nuova che trovi anche al posto dei giocatori. <b>Tavoli nuovi</b> per Bang!, al tramonto, e Catan, in mezzo a una laguna. Disegna e indovina, Emoji in scena, Nomi, cose, città e Sintonia non si somigliano più: uno studio con i pennarelli, un teatro, la lavagna di scuola e le onde. Sul telefono la barra in alto è più ordinata e le scritte si leggono meglio.',
       g: [['skyjo', 'Skyjo'], ['gattomina', 'Exploding Kittens'], ['briscola', 'Briscola'], ['scopa', 'Scopa'], ['tressette', 'Tressette'], ['burraco', 'Burraco'], ['catan', 'Catan'], ['polvere-e-piombo', 'Bang!'], ['disegna', 'Disegna e indovina'], ['emoji', 'Emoji in scena'], ['nomicose', 'Nomi, cose, città'], ['sintonia', 'Sintonia']] },
