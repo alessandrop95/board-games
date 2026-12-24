@@ -241,7 +241,8 @@ MQ.prototype.unsubscribe = function (topic) {
 // così una mossa vecchia non può arrivare in ritardo dopo che l'app ha detto che non è passata.
 MQ.prototype.publish = function (topic, payload, retain) {
   if (!this.connected) return false;
-  var body = MQ.str(topic).concat(Array.from(MQ.enc.encode(payload)));
+  var t = MQ.enc.encode(topic), p = MQ.enc.encode(payload), body = new Uint8Array(2 + t.length + p.length);
+  body[0] = t.length >> 8; body[1] = t.length & 255; body.set(t, 2); body.set(p, 2 + t.length);
   return this._raw(MQ.packet(0x30 | (retain ? 1 : 0), body));
 };
 MQ.prototype.onMessage = function (f) { this.handlers.push(f); };
@@ -296,9 +297,21 @@ var Net = (function () {
   var qs = NETQ;
   var BROKERS = qs.get('broker') ? qs.get('broker').split(',') : [
     'wss://broker.hivemq.com:8884/mqtt',
-    'wss://broker.emqx.io:8084/mqtt',
-    'wss://test.mosquitto.org:8081/mqtt'
+    'wss://broker.emqx.io:8084/mqtt'
   ];
+  /* Su Safari una connessione a un server spento può tenere ferme anche quelle verso i server buoni (visto con
+     test.mosquitto.org, che per questo non si usa più: l'app restava scollegata e la lista dei tavoli vuota).
+     Quindi i server non si chiamano mai tutti insieme: prima uno, gli altri quando il primo ha risposto o tarda.
+     Quello che non risponde si segna (pp-srv): per un po' va in fondo alla fila, anche alla prossima apertura. */
+  var SRV = 'pp-srv', LEAD_MS = 1500, SICK_MS = 10 * 60e3, SKIP_MS = 90e3;
+  function sickList() { try { return JSON.parse(localStorage.getItem(SRV) || '{}') || {}; } catch (e) { return {}; } }
+  function sickFor(i) { var t = +sickList()[BROKERS[i]] || 0, d = Date.now() - t; return t && d >= 0 && d < SICK_MS ? d : -1; }
+  function setSick(i, on) { var m = sickList(); if (on) m[BROKERS[i]] = Date.now(); else if (m[BROKERS[i]]) delete m[BROKERS[i]]; else return; try { localStorage.setItem(SRV, JSON.stringify(m)); } catch (e) {} }
+  // i server nell'ordine in cui conviene provarli: prima chi è già collegato, in fondo chi di recente non ha risposto
+  function order() {
+    function rank(i) { return clients[i] && clients[i].connected ? -1 : sickFor(i) >= 0 ? 1 : 0; }
+    return BROKERS.map(function (_, i) { return i; }).sort(function (a, b) { return rank(a) - rank(b) || a - b; });
+  }
   var HOST_TIMEOUT = +(qs.get('hostTimeout') || 12000);          // dopo quanto mostrare l'avviso
   var AUTO_TAKEOVER = +(qs.get('autoTakeover') || HOST_TIMEOUT * 1.25); // dopo quanto subentrare da soli in partita (in sala d'attesa il doppio)
   var STAGGER = +(qs.get('stagger') || 5000);                     // attesa extra per ogni giocatore prima di me
@@ -338,13 +351,28 @@ var Net = (function () {
   function rid() { return Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6); }
   var T = null; // sessione del tavolo aperto
 
-  function client(i) {
+  function start(i) {
     if (!clients[i]) {
-      clients[i] = new MQ(BROKERS[i]);
-      clients[i].ready.catch(function () { delete clients[i]; });
+      var c = clients[i] = new MQ(BROKERS[i]);
+      c.ready.then(function () { setSick(i, false); }, function () { if (clients[i] === c) delete clients[i]; setSick(i, true); });
     }
     return clients[i].ready;
   }
+  var waiting = {};
+  // must: serve proprio (si cerca un tavolo): si prova anche il server che poco fa non rispondeva
+  function client(i, must) {
+    if (clients[i]) return clients[i].ready;
+    if (waiting[i]) return waiting[i];
+    var lead = order()[0];
+    if (i === lead) return start(i);
+    if (!must && clients[lead] && clients[lead].connected) { var d = sickFor(i); if (d >= 0 && d < SKIP_MS) return Promise.reject(new Error('server in pausa')); }
+    if (clients[lead] && clients[lead].connected) return start(i);
+    return waiting[i] = new Promise(function (res) {
+      var go = function () { res(); }; start(lead).then(go, go); setTimeout(go, LEAD_MS);
+    }).then(function () { delete waiting[i]; return start(i); });
+  }
+  // collegati ad almeno un server?
+  function online() { return Object.keys(clients).some(function (k) { return clients[k].connected; }); }
   function topic(code, t) { return PREFIX + code + '/' + t; }
   // Seduti a un tavolo basta il server del tavolo: gli altri si salutano (si ricollegano da soli quando servono).
   function rest() {
@@ -393,7 +421,8 @@ var Net = (function () {
   }
   function safeParse(p) { try { return JSON.parse(p); } catch (e) { return null; } }
   async function firstBroker() {
-    for (var i = 0; i < BROKERS.length; i++) { try { return { i: i, c: await client(i) }; } catch (e) {} }
+    var o = order();
+    for (var k = 0; k < o.length; k++) { try { return { i: o[k], c: await client(o[k], true) }; } catch (e) {} }
     throw 'Nessun server di gioco raggiungibile. Controlla la connessione e riprova.';
   }
   // Cerca un tavolo su tutti i server in parallelo, con un'attesa generosa (reti lente, pagina appena riaperta).
@@ -405,7 +434,7 @@ var Net = (function () {
       function finish(v) { if (!done) { done = true; resolve(v); } }
       find.partial = false;
       BROKERS.forEach(function (_, i) {
-        client(i).then(function (c) {
+        client(i, true).then(function (c) {
           reached = true;
           if (done) return;
           return probeState(c, code, ms).then(function (doc) {
@@ -456,7 +485,7 @@ var Net = (function () {
       var st = prefix + code + '/state', pending = BROKERS.length, done = false, closed = false;
       function fin(v) { if (!done) { done = true; resolve(v); } }
       BROKERS.forEach(function (_, i) {
-        client(i).then(function (c) {
+        client(i, true).then(function (c) {
           return new Promise(function (res) {
             var t0 = setTimeout(function () { c.handlers = c.handlers.filter(function (x) { return x !== h; }); c.unsubscribe(st); res(); }, ms || 4000);
             function h(t, p) { if (t !== st) return; var d = p ? safeParse(p) : null; if (expired(d)) d = { closed: true }; if (d && d.closed) closed = true; else if (d && d.code === code) { clearTimeout(t0); c.handlers = c.handlers.filter(function (x) { return x !== h; }); c.unsubscribe(st); fin({ doc: d }); } }
@@ -511,15 +540,17 @@ var Net = (function () {
         if (!retained && !d.closed) me.hostHeard = Date.now();   // stato appena pubblicato: chi regge il tavolo è vivo
         if (d.closed) { if (!me.doc || (d.rev || 0) >= (me.doc.rev || 0)) { me.doc = null; me.closed = true; onDoc(null); } return; }
         if (me.resync) { endResync(me, d); return; }
+        if (me.isHost && me.doc && d.host === uid && (d.rev || 0) === (me.doc.rev || 0)) { me.echo = d.rev || 0; return; }   // il mio stato, tornato indietro dal server: è arrivato
         if (me.doc) {
           var dr = d.rev || 0, mr = me.doc.rev || 0;
+          if (dr === mr && me.askSame && d.host === me.doc.host && d.updated !== me.doc.updated) { me.askSame = false; me.lastPing = Date.now(); accept(d); return; }
           // stessa versione ma host diverso (due subentri quasi simultanei): vince l'id più basso
           var tie = dr === mr && d.host !== me.doc.host && String(d.host) < String(me.doc.host);
           if (dr < mr || (dr === mr && !tie)) return;
         }
         me.lastPing = Date.now();
         accept(d);
-      } else if (t === tPing) { me.lastPing = me.hostHeard = Date.now(); if (me.doc) heard(me, me.doc.host); }
+      } else if (t === tPing) { me.lastPing = me.hostHeard = Date.now(); if (me.doc) heard(me, me.doc.host); compare(me, p); }
       else if (t === tHb) { var hu = String(p || '').slice(0, 40); if (hu) heard(me, hu); }
       else if (t === tVis) { var vm = /^([^|]{1,40})\|([hv])$/.exec(String(p || '')); if (vm) heard(me, vm[1], vm[2] === 'h'); }
       else if (t === tRes) {
@@ -575,7 +606,8 @@ var Net = (function () {
       if (T !== me) return;
       heartbeat(me, false);
       if (me.isHost) {
-        if (Date.now() - (me.pingTx || 0) >= pingEvery && c.publish(tPing, String(Date.now()), false)) me.pingTx = Date.now();
+        if (Date.now() - (me.pingTx || 0) >= pingEvery) sayPing(me);
+        if (me.up && !me.closed && me.pubAt && (me.echo || 0) < (me.doc && me.doc.rev || 0)) again(me);
         if (Date.now() - (me.lastAnn || 0) > LOBBY_BEAT) announce(true);
         maybeHandOver(me); maybeGiveBack(me);
       } else maybeTakeOver(me);
@@ -583,6 +615,34 @@ var Net = (function () {
     }));
     return true;
   }
+  /* --- Aggiornamenti persi ---
+     I messaggi viaggiano senza ricevuta: se uno stato si perde (rete che traballa, cambio di connessione), quel
+     telefono resterebbe indietro fino alla mossa dopo. Perciò il segnale dell'host (ogni 3 secondi, e subito dopo
+     ogni mossa) porta con sé la versione dello stato: chi si accorge di essere indietro lo richiede al server.
+     L'host fa lo stesso controllo su di sé: se il suo stato non gli torna indietro dal server, lo ripubblica. */
+  var ECHO_MS = 2500;
+  function sayPing(me) {
+    var d = me.doc; if (T !== me || !d || !me.isHost || !me.up) return false;
+    if (!me.c.publish(topic(me.code, 'ping'), [Date.now(), d.rev || 0, uid, d.updated || 0].join('|'), false)) return false;
+    me.pingTx = Date.now(); return true;
+  }
+  function compare(me, p) {
+    var q = String(p || '').split('|'), pr = +q[1] || 0, pu = q[2];
+    if (!me.doc || me.resync || me.closed || !pr || !pu || pu === uid) return;   // (le versioni vecchie mandano solo l'ora)
+    var mr = me.doc.rev || 0;
+    if (me.isHost) { if (pr < mr) again(me); else ask(me); return; }              // due host insieme: vale lo stato più avanti
+    if (pr > mr) ask(me);
+    else if (pr === mr && pu === me.doc.host && +q[3] && +q[3] !== me.doc.updated) { me.askSame = true; ask(me); }
+  }
+  function ask(me) {
+    if (Date.now() - (me.askAt || 0) < 1200) return;
+    me.askAt = Date.now(); me.healed = (me.healed || 0) + 1; me.c.resub(topic(me.code, 'state'));
+  }
+  function again(me) {
+    if (me.unpub || me.resync || Date.now() - (me.pubAt || 0) < ECHO_MS) return;
+    me.pubAt = Date.now(); me.c.publish(topic(me.code, 'state'), JSON.stringify(me.doc), true);
+  }
+  function published(me) { me.pubAt = Date.now(); clearTimeout(me.sayT); me.sayT = setTimeout(function () { sayPing(me); }, 600); }
   // Ho sentito un giocatore. hidden: true = ha l'app in secondo piano, false = la sta guardando, niente = non lo dice.
   function heard(me, u, hidden) {
     var now = Date.now(), prev = me.seen[u] || 0;
@@ -607,7 +667,7 @@ var Net = (function () {
   function flush(me) {
     me.doc.updated = Date.now();
     me.unpub = !(me.up && me.c.publish(topic(me.code, 'state'), JSON.stringify(me.doc), true));
-    if (!me.unpub) announce(true);
+    if (!me.unpub) { published(me); announce(true); }
   }
   // Segnale di presenza: ogni giocatore lo manda ogni 10 secondi finché la pagina gira ed è collegata.
   // Con l'app in secondo piano aggiunge «sono in pausa»: gli altri lo vedono distinto da chi è sparito davvero.
@@ -694,7 +754,7 @@ var Net = (function () {
   function accept(d) {
     T.doc = d;
     var shouldHost = d.host === uid;
-    if (shouldHost && !T.isHost) { T.isHost = true; T.hostRev = d.rev || 0; T.c.subscribe(topic(T.code, 'act')); T.c.publish(topic(T.code, 'ping'), String(Date.now()), false); }
+    if (shouldHost && !T.isHost) { T.isHost = true; T.hostRev = d.rev || 0; T.echo = d.rev || 0; T.c.subscribe(topic(T.code, 'act')); sayPing(T); }
     if (!shouldHost && T.isHost) { T.isHost = false; T.c.unsubscribe(topic(T.code, 'act')); }
     if (T.isHost && !d.lobbyId) { setTimeout(function () { hostApply(function (w) { if (w.lobbyId) return false; w.lobbyId = rid(); w.vis = w.vis || 'public'; return true; }); }, 0); }
     else if (T.isHost && !T.unpub && !T.resync) announce(false);
@@ -777,10 +837,10 @@ var Net = (function () {
         e.u = typeof e.u === 'string' ? e.u.slice(0, 18) : null;
         if (retained && e.t > Date.now()) e.t = Date.now(); // orologio dell'host avanti: il tavolo non resta in lista più del dovuto
         var old = items[id];
-        if (old && old.t > e.t) { old.seen = Date.now(); return; }
+        if (old && old.t > e.t) { old.seen = Date.now(); old.b = i; return; }
         e.rx = retained ? (old && old.rx) : Date.now(); // conferma arrivata adesso: vale anche se gli orologi dei telefoni non coincidono
         e.seen = Date.now();
-        items[id] = e; emit();
+        e.b = i; items[id] = e; emit();
       }
       c.onMessage(h); c.subscribe(filt); att[i] = { c: c, h: h };
     }
@@ -795,17 +855,17 @@ var Net = (function () {
     var sweepT = null;
     function refresh() {
       if (stopped) return;
-      var t0 = Date.now(), all = true;
+      var t0 = Date.now(), asked = {};
       BROKERS.forEach(function (_, i) {
-        if (!att[i]) { all = false; client(i).then(function (c) { if (!stopped) { attach(i, c); emit(); } }, function () {}); return; }
-        if (!att[i].c.resub(filt)) all = false;
+        if (!att[i]) { client(i).then(function (c) { if (!stopped) { attach(i, c); emit(); } }, function () {}); return; }
+        if (att[i].c.resub(filt)) asked[i] = 1;
       });
       emit();
-      // tavoli che nessun server ha più rimandato: chiusi mentre non ascoltavamo
+      // tavoli che il loro server non ha più rimandato: chiusi mentre non ascoltavamo
       clearTimeout(sweepT);
-      if (all) sweepT = setTimeout(function () {
-        if (stopped || !att.every(function (a) { return a && a.c.connected; }) || att.length < BROKERS.length) return;
-        var gone = false; Object.keys(items).forEach(function (id) { if ((items[id].seen || 0) < t0) { delete items[id]; gone = true; } });
+      sweepT = setTimeout(function () {
+        if (stopped) return;
+        var gone = false; Object.keys(items).forEach(function (id) { var b = items[id].b; if (asked[b] && att[b] && att[b].c.connected && (items[id].seen || 0) < t0) { delete items[id]; gone = true; } });
         if (gone) emit();
       }, LOBBY_SWEEP);
     }
@@ -830,6 +890,7 @@ var Net = (function () {
     if (beforePublish) beforePublish(T.doc);
     T.doc.rev = (T.doc.rev || 0) + 1; T.doc.updated = Date.now();
     T.unpub = !(T.up && !T.resync && T.c.publish(topic(T.code, 'state'), JSON.stringify(T.doc), true));
+    if (!T.unpub) published(T);
     accept(T.doc);
   }
   function hostHandle(m) {
@@ -945,7 +1006,7 @@ var Net = (function () {
     if (!me.up) me.c.wake(); else if (Date.now() - me.c.lastRx > 8000) me.c.probe();
     return new Promise(function (res, rej) {
       var tries = 0;
-      function stop() { clearInterval(pd.timer); delete me.pending[id]; }
+      function stop() { clearTimeout(pd.timer); delete me.pending[id]; }
       function fire() {
         if (T !== me) { stop(); rej('Hai lasciato il tavolo.'); return; }
         // nel frattempo il comando è passato a me: la mossa la applico io
@@ -957,15 +1018,17 @@ var Net = (function () {
           if (own) { stop(); if (own.err) rej(own.err); else res(own.out || null); return; }
         }
         // host sparito: si insiste finché un altro giocatore non prende il comando (la stessa mossa arriva a lui, una volta sola)
-        var max = me.up && me.doc && me.doc.phase !== 'lobby' && Date.now() - me.lastPing > HOST_TIMEOUT ? 4 + Math.ceil((AUTO_TAKEOVER + 2 * STAGGER) / 3000) : 4;
+        var max = me.up && me.doc && me.doc.phase !== 'lobby' && Date.now() - me.lastPing > HOST_TIMEOUT ? 5 + Math.ceil((AUTO_TAKEOVER + 2 * STAGGER) / 3000) : 5;
         if (tries++ >= max) {
           stop();
           rej(me.up ? 'L’host non risponde. Se è uscito, il comando passa a un altro giocatore tra poco.' : 'Sei offline: la mossa non è partita. Riprova quando torna la connessione.');
           return;
         }
         me.c.publish(topic(me.code, 'act'), msg, false);
+        // risposta persa o mossa persa: si riprova presto la prima volta, poi con calma (l'host la applica una volta sola)
+        clearTimeout(pd.timer); pd.timer = setTimeout(fire, tries === 1 ? 1200 : tries === 2 ? 2000 : 3000);
       }
-      var pd = { res: res, rej: rej, timer: setInterval(fire, 3000), fire: fire };
+      var pd = { res: res, rej: rej, timer: null, fire: fire };
       me.pending[id] = pd; fire();
     });
   }
@@ -1119,7 +1182,7 @@ var Net = (function () {
     // (né nei «tavoli recenti» degli altri, né in «Continua la partita»).
     if (!(opts && opts.quiet) && me.up && !me.resync && !me.closed && me.doc && me.doc.phase === 'over' && seatedHuman(me.doc, uid) &&
         me.doc.seats.every(function (s) { return s.bot || s.uid === uid || presence(s.uid) === 'off'; })) { tombstone(me.c, me.code, me.doc); me.closed = true; }
-    T = null; clearTimeout(me.resyncTimer);
+    T = null; clearTimeout(me.resyncTimer); clearTimeout(me.sayT);
     me.c.fast = Math.max(0, (me.c.fast || 0) - 1);
     Beat.boost(false);
     me.stops.forEach(function (f) { f(); });
@@ -1142,7 +1205,7 @@ var Net = (function () {
     get connected() { return !!(T && T.up); },
     hostAlive: function () { return !T || T.isHost || Date.now() - T.lastPing < HOST_TIMEOUT; },
     presence: presence, offlineFor: offlineFor, dot: dot, offTag: offTag, presenceSig: presenceSig,
-    _client: function (i) { return client(i); }, rest: rest, get brokers() { return BROKERS.length; },
+    _client: function (i) { return client(i); }, online: online, wake: wakeAll, rest: rest, get brokers() { return BROKERS.length; },
     _debug: function () { return { clients: clients, T: T }; }
   };
 })();

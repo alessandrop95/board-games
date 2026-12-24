@@ -61,8 +61,10 @@ var Calm = (function () {
       try { var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); return !!t && t.iterations === Infinity; } catch (e) { return false; }
     });
   }
-  function pauseAll() { infinite().forEach(function (a) { try { if (a.playState === 'running') a.pause(); } catch (e) {} }); }
-  function resumeAll() { infinite().forEach(function (a) { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); }
+  // si riavvia solo quello che si è fermato qui: sui telefoni le animazioni decorative nascono già ferme (vedi leggero in build.py)
+  var held = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  function pauseAll() { infinite().forEach(function (a) { try { if (a.playState === 'running') { a.pause(); if (held) held.add(a); } } catch (e) {} }); }
+  function resumeAll() { infinite().forEach(function (a) { try { if (a.playState === 'paused' && (!held || held.has(a))) { a.play(); if (held) held.delete(a); } } catch (e) {} }); }
   function setCalm(on) { calm = on; root.classList.toggle('calm', on); if (on) pauseAll(); else resumeAll(); document.dispatchEvent(new CustomEvent('calm', { detail: on })); }
   function wake() { last = Date.now(); if (calm && !document.hidden) setCalm(false); }
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true, passive: true }); });

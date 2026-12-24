@@ -16,7 +16,7 @@ Gioco di carte western a ruoli segreti, da 4 a 7 giocatori, ognuno dal proprio t
 - **Account**: niente email. Alla registrazione ricevi un **codice di recupero** per scegliere una nuova password se la dimentichi; dalla scheda dell'account si vedono i dispositivi collegati e si può uscire da tutti gli altri.
 - Un tavolo finito si chiude da solo quando esce l'ultimo giocatore; uno fermo da più di una settimana risulta chiuso.
 
-La sincronizzazione passa da broker MQTT pubblici e gratuiti (HiveMQ, EMQX, Mosquitto), senza server proprio né account.
+La sincronizzazione passa da broker MQTT pubblici e gratuiti (HiveMQ, EMQX), senza server proprio né account.
 Nomi, testi e grafica delle carte sono originali. Le illustrazioni sono disegni e dipinti western di pubblico dominio
 (soprattutto Frederic Remington, più stampe dell'Ottocento da Harper's Weekly e cartoline d'inizio Novecento), presi da
 Wikimedia Commons e appena virati in seppia da `tools/process_pp.py`; originali e crediti in `polvere-e-piombo/img/src/`.
