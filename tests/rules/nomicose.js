@@ -23,7 +23,7 @@ t('le squadre vuote spariscono', gaps.teams.length === 2 && gaps.teams[1].name =
 t('categorie a sorpresa: 6 diverse', (function () { var m = E.newGame(seats(2), { cats: 'mix' }, T0); return m.cats.length === 6 && m.cats.filter(function (c, i) { return m.cats.indexOf(c) === i; }).length === 6; })());
 
 // scrittura nel foglio comune
-g.letter = 'M';
+g.letter = 'M'; g.used = ['M'];
 t('un compagno scrive', E.act(g, 0, { a: 'w', c: 'nome', w: 'Marco' }, T0 + 1000) === null && g.ans[0].nome.w === 'Marco' && g.ans[0].nome.by === 0);
 t('l’altro compagno corregge la stessa casella', E.act(g, 2, { a: 'w', c: 'nome', w: '  Matteo ' }, T0 + 2000) === null && g.ans[0].nome.w === 'Matteo' && g.ans[0].nome.by === 2);
 t('la squadra avversaria ha il suo foglio', E.act(g, 1, { a: 'w', c: 'nome', w: 'Marco' }, T0 + 2000) === null && g.ans[1].nome.w === 'Marco' && g.ans[0].nome.w === 'Matteo');

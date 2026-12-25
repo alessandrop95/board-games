@@ -285,7 +285,7 @@ var Game = (function () {
   function phaseTotal(g) {
     if (g.phase === 'draw') return E.drawTime(g) * 1000;
     if (g.phase === 'fdraw') return E.fakeTime(g); if (g.phase === 'vote') return E.VOTE_MS; if (g.phase === 'last') return E.LAST_MS; if (g.phase === 'reveal' && g.fake) return E.FSHOW_MS;
-    if (g.phase === 'steal') return E.STEAL_MS; if (g.phase === 'choose') return E.CHOOSE_MS; if (g.phase === 'hint') return E.HINT_MS;
+    if (g.phase === 'steal') return E.STEAL_MS; if (g.phase === 'choose') return E.chooseMs(g); if (g.phase === 'hint') return E.hintMs(g);
     if (g.phase === 'chain') return E.chainTime(g, g.chain.k); if (g.phase === 'show') return E.SHOW_MS;
     return E.REVEAL_MS;
   }

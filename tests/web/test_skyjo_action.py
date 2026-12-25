@@ -146,7 +146,7 @@ with sync_playwright() as p:
     t('per gli altri Bea è spenta', A.locator('.opp.out[data-p="%d"]' % b).count() == 1 and js(A, 'G().players[%d].grid.length' % b) == 0)
     B.screenshot(path=os.path.join(OUT, 'skyjo-elim-fuori.png'))
     # anche il giocatore automatico arriva a 100: vince Ale, l'ultimo rimasto
-    click(A, '.board.big .slot[data-i="0"]'); click(A, '.board.big .slot[data-i="1"]')
+    click(A, '.board.big .slot[data-i="0"]'); A.wait_for_function('E.flips(G().players[myIdx()]) === 1', timeout=10000); click(A, '.board.big .slot[data-i="1"]')
     A.wait_for_function("G().phase === 'play'", timeout=20000)
     myturn(A, a, "var P=g.players[%d];P.acts=[];P.grid=[];for(var i=0;i<12;i++)P.grid.push({v:0,up:i<11});"
                  "var R=g.players[%d];R.acts=[];R.total=98;R.grid=[];for(var k=0;k<12;k++)R.grid.push({v:5,up:true});g.deck.push(0)" % (a, bot))

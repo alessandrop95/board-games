@@ -40,7 +40,7 @@ with sync_playwright() as p:
     for P in (A, B, C): P.wait_for_selector('#gv', timeout=15000)
     g = js(A, 'G()')
     t('una lettera, 6 categorie e due squadre', len(g['cats']) == 6 and len(g['teams']) == 2 and g['phase'] == 'write')
-    host(A, "g.letter='M'"); A.wait_for_function("G().letter === 'M'", timeout=10000)
+    host(A, "g.letter='M';g.used=['M']"); A.wait_for_function("G().letter === 'M'", timeout=10000)
     for P in (A, B, C): P.wait_for_selector('#in-nome', timeout=10000)
     t('ognuno vede il foglio con 6 caselle', all(P.locator('.cin').count() == 6 for P in (A, B, C)))
     typ(A, 'nome', 'Marco')

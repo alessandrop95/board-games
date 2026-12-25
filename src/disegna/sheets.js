@@ -161,6 +161,7 @@ document.addEventListener('change', function (ev) {
   if (id === 'opt-vis') send({ t: 'vis', vis: ev.target.value });
   if (id === 'opt-rounds') send({ t: 'opt', rounds: +ev.target.value });
   if (id === 'opt-time') send({ t: 'opt', time: +ev.target.value });
+  if (id === 'opt-choose') send({ t: 'opt', choose: +ev.target.value });
   if (id === 'opt-teams') send({ t: 'opt', teams: +ev.target.value });
   if (id === 'opt-mode') send({ t: 'opt', mode: ev.target.value });
   if (id === 'opt-theme') send({ t: 'opt', theme: ev.target.value });

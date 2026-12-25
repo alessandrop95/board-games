@@ -40,7 +40,7 @@ with sync_playwright() as p:
     click(A, '.board.big .slot[data-i="5"]'); A.wait_for_function('E.flips(G().players[myIdx()]) === 2', timeout=10000)
     t('dopo due carte non se ne scoprono altre', A.locator('.board.big .slot.can').count() == 0)
     a = js(A, 'myIdx()'); b = js(B, 'myIdx()')
-    B.wait_for_function('G().players[%d].grid[0].up' % a, timeout=10000)
+    B.wait_for_function('G().players[%d].grid[0].up && G().players[%d].grid[5].up' % (a, a), timeout=10000); B.wait_for_timeout(300)
     t('Bea vede le carte scoperte di Ale', js(B, "document.querySelectorAll('.board[data-p=\"%d\"] .skc.up').length" % a) == 2)
     for i in (2, 9): click(B, '.board.big .slot[data-i="%d"]' % i); B.wait_for_timeout(300)
     A.wait_for_function("G().phase === 'play'", timeout=15000)

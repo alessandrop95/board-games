@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Disegna">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="13ac27d9375e" data-game="disegna">
+<meta name="pp-build" content="3454f8105c2e" data-game="disegna">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
@@ -691,7 +691,7 @@ var DGEngine = (function () {
   function setRandom(f) { rand = f || Math.random; }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var TEAMS = [['Rossi', 0], ['Blu', 1], ['Verdi', 2], ['Gialli', 3]];
-  var CHOOSE_MS = 15000, STEAL_MS = 12000, REVEAL_MS = 5000, HINT_MS = 45000, RELAY_MS = 10000, WRITE_MS = 35000, SHOW_MS = 3800, MAXPTS = 2600, MAXSTROKES = 400, FEW = 6;
+  var STEAL_MS = 12000, REVEAL_MS = 5000, RELAY_MS = 10000, WRITE_MS = 35000, SHOW_MS = 3800, MAXPTS = 2600, MAXSTROKES = 400, FEW = 6;
   var FDRAW_MS = 20000, VOTE_MS = 45000, LAST_MS = 25000, FSHOW_MS = 10000, ALBUM = 24;
   var MODES = ['teams', 'ffa', 'relay', 'blind', 'chain', 'fake'];
   var MODE_NAME = { teams: 'A squadre', ffa: 'Tutti contro tutti', relay: 'Staffetta', blind: 'Indovina tu per me', chain: 'Telefono senza fili', fake: 'L’impostore' };
@@ -701,7 +701,7 @@ var DGEngine = (function () {
   var LEVELS = ['facile', 'difficile', 'diabolica'];
   var RULE_NAME = { line: 'Una linea sola', mono: 'Un colore, niente gomma', dark: 'A occhi chiusi', hand: 'Con la mano sbagliata', shrink: 'Tempo ridotto', bet: 'Scommessa',
     mirror: 'Allo specchio', few: 'Solo 6 tratti', thick: 'Pennarellone', fade: 'Inchiostro che svanisce', torch: 'La torcia', double: 'Vale doppio' };
-  var OPT = { rounds: [1, 2, 3], time: [60, 80, 100, 120], teams: [2, 3, 4] };
+  var OPT = { rounds: [1, 2, 3], time: [60, 80, 100, 120], choose: [15, 30, 60, 90], teams: [2, 3, 4] };
   var INK = '#1d2333';
 
   function norm(s) {
@@ -761,7 +761,7 @@ var DGEngine = (function () {
   function teamed(mode) { return mode === 'teams' || mode === 'relay' || mode === 'blind'; }
   function cleanOpts(opts) {
     opts = opts || {};
-    var o = { rounds: pick(OPT.rounds, opts.rounds, 2), time: pick(OPT.time, opts.time, 80), teams: pick(OPT.teams, opts.teams, 2), mode: MODES.indexOf(opts.mode) >= 0 ? opts.mode : 'teams' };
+    var o = { rounds: pick(OPT.rounds, opts.rounds, 2), time: pick(OPT.time, opts.time, 80), choose: pick(OPT.choose, opts.choose, 30), teams: pick(OPT.teams, opts.teams, 2), mode: MODES.indexOf(opts.mode) >= 0 ? opts.mode : 'teams' };
     o.extra = !!opts.extra;
     RULES.forEach(function (r) { o[r] = !!opts[r]; });
     (NOT[o.mode] || []).forEach(function (r) { o[r] = false; });
@@ -852,6 +852,9 @@ var DGEngine = (function () {
     return out;
   }
   // il tempo per disegnare: con «Tempo che si accorcia» scende di 20 secondi a ogni giro (minimo 30)
+  // tempo per scegliere la parola; con «Indovina tu per me» chi sceglie deve anche scrivere gli aiuti: 30 secondi in più
+  function chooseMs(g) { return (g.opts.choose || 30) * 1000; }
+  function hintMs(g) { return chooseMs(g) + 30000; }
   function drawTime(g) { return on(g, 'shrink') ? Math.max(30, Math.round(g.opts.time / 2)) : g.opts.time; }
   // chi suggerisce in «Indovina tu per me»: a rotazione, una persona di un'altra squadra
   function pickHinter(g, drawer) {
@@ -868,13 +871,13 @@ var DGEngine = (function () {
     g.round = o.r; g.drawer = o.p; g.phase = 'choose'; g.choices = []; g.word = null; g.pts = 0; g.fake = null; g.hit = null; g.bet = 1; g.relay = null; g.clues = null; g.hinter = null;
     // numero del disegno unico anche tra una partita e l'altra (così un disegno vecchio non torna)
     g.pic = { t: (Math.floor(now) % 1000000000) * 10 + (g.turn % 10) + 1, v: 0, s: [] }; g.guesses = [];
-    g.until = now + CHOOSE_MS; g.clock = now; g.turnN++;
+    g.until = now + chooseMs(g); g.clock = now; g.turnN++;
     if (finale(g) && !wasFinal) { log(g, 'Gran finale: da adesso ogni punto vale doppio!', 'rule'); fx(g, { k: 'finale' }); }
     if (g.opts.mode === 'fake') { startFake(g, now); return; }
     g.choices = offer(g);
     if (g.opts.mode === 'blind') {
       g.hinter = pickHinter(g, o.p);
-      g.phase = 'hint'; g.until = now + (g.hinter == null ? 1500 : HINT_MS);
+      g.phase = 'hint'; g.until = now + (g.hinter == null ? 1500 : hintMs(g));
     }
     fx(g, { k: 'turn', p: o.p, t: g.players[o.p].team, turn: g.turn, hinter: g.hinter });
   }
@@ -1250,7 +1253,7 @@ var DGEngine = (function () {
   return { newGame: newGame, act: act, tick: tick, decider: decider, pending: pending, canGuess: canGuess, knows: knows, checkSeats: checkSeats, members: members, humans: humans,
     on: on, rulePool: rulePool, worth: worth, mult: mult, finale: finale, aidLetters: aidLetters, awards: awards, voters: voters, fakeTime: fakeTime, norm: norm, shape: shape, shapeText: shapeText, right: right, near: near, clueOk: clueOk, drawTime: drawTime, chainTask: chainTask, chainOf: chainOf, chainTime: chainTime, pack: pack, unpack: unpack, cleanOpts: cleanOpts, teamed: teamed,
     setRandom: setRandom, shuffle: shuffle, TEAMS: TEAMS, OPT: OPT, MODES: MODES, MODE_NAME: MODE_NAME, RULES: RULES, RULE_NAME: RULE_NAME, NOT: NOT, LEVELS: LEVELS, FEW: FEW, VOTE_MS: VOTE_MS, LAST_MS: LAST_MS, FSHOW_MS: FSHOW_MS,
-    STEAL_MS: STEAL_MS, REVEAL_MS: REVEAL_MS, CHOOSE_MS: CHOOSE_MS, HINT_MS: HINT_MS, RELAY_MS: RELAY_MS, WRITE_MS: WRITE_MS, SHOW_MS: SHOW_MS, D: D };
+    STEAL_MS: STEAL_MS, REVEAL_MS: REVEAL_MS, chooseMs: chooseMs, hintMs: hintMs, RELAY_MS: RELAY_MS, WRITE_MS: WRITE_MS, SHOW_MS: SHOW_MS, D: D };
 })();
 if (typeof module !== 'undefined') module.exports = DGEngine;
 
@@ -1334,7 +1337,7 @@ var DGRules = (function () {
       '<p>Si gioca <b>a squadre</b>. A turno, una squadra alla volta, uno dei suoi giocatori <b>disegna</b> una parola sul telefono e i suoi <b>compagni</b> la indovinano scrivendo le risposte. Tutti vedono il disegno mentre nasce, anche da lontano.</p>' +
       '<p>Dopo i giri stabiliti vince la squadra con più punti.</p>'],
     draw: ['Disegnare',
-      '<ul><li>Quando tocca a te scegli tra una parola <b>facile</b> (1 punto), una <b>difficile</b> (2 punti) e una <b>diabolica</b> (3 punti: un’idea o un concetto, come «ironia» o «infinito»).</li>' +
+      '<ul><li>Quando tocca a te scegli tra una parola <b>facile</b> (1 punto), una <b>difficile</b> (2 punti) e una <b>diabolica</b> (3 punti: un’idea o un concetto, come «ironia» o «infinito»). Hai <b>30 secondi</b>, o quelli scelti da chi apre il tavolo: se scadono parte la facile.</li>' +
       '<li>Disegna con il dito: puoi cambiare colore e spessore, usare la gomma, annullare l’ultimo tratto o ricominciare.</li>' +
       '<li><b>Niente lettere né numeri</b> nel disegno!</li>' +
       '<li>Se la parola è impossibile tocca <b>Passo</b>: si va subito al furto.</li></ul>'],
@@ -1483,6 +1486,7 @@ var Kit = (function () {
     /* campi */
     '.kit-field{display:grid;gap:6px;font-size:13.5px;color:var(--k-muted)}',
     '.kit-input{width:100%;font:16px var(--k-font);color:var(--k-text);background:var(--k-surface-2);border:1px solid var(--k-line-2);border-radius:12px;min-height:46px;padding:10px 13px;outline:none}',
+    'select.field.kit-input,select.field.kit-input option{color:var(--k-text);background-color:var(--k-surface-2)}',
     '.kit-input:focus{border-color:var(--k-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--k-accent) 25%,transparent)}',
     '.kit-row .kit-input{min-height:38px;width:128px;min-width:0;flex:0 1 128px;text-align:right;background:transparent;border-color:transparent;padding:6px 8px}.kit-row .kit-input:focus{background:var(--k-surface-2)}',
     '.kit-form{display:grid;gap:12px}.kit-inline{display:flex;gap:8px}.kit-inline .kit-input{flex:1;min-width:0}',
@@ -5949,7 +5953,7 @@ function seenList(doc) { var s = seenLocal(); (doc.seen || []).forEach(function 
 function tableReducer(doc, from, op) {
   var isHost = doc.host === from, seat = doc.seats.filter(function (s) { return s.uid === from; })[0];
   var hostOnly = { err: 'Solo chi ha aperto il tavolo può farlo.' };
-  doc.opts = doc.opts || {}; if (doc.opts.rounds == null) doc.opts.rounds = 2; if (doc.opts.time == null) doc.opts.time = 80; if (doc.opts.teams == null) doc.opts.teams = 2; if (doc.opts.mode == null) doc.opts.mode = 'teams'; if (doc.opts.aid == null) doc.opts.aid = true; if (doc.opts.finale == null) doc.opts.finale = true;
+  doc.opts = doc.opts || {}; if (doc.opts.rounds == null) doc.opts.rounds = 2; if (doc.opts.time == null) doc.opts.time = 80; if (doc.opts.choose == null) doc.opts.choose = 30; if (doc.opts.teams == null) doc.opts.teams = 2; if (doc.opts.mode == null) doc.opts.mode = 'teams'; if (doc.opts.aid == null) doc.opts.aid = true; if (doc.opts.finale == null) doc.opts.finale = true;
   // il posto di chi apre il tavolo nasce senza squadra
   doc.seats.forEach(function (s) { if (s.team == null) s.team = lightTeam({ opts: doc.opts, seats: doc.seats.filter(function (x) { return x.team != null; }) }); });
   switch (op.t) {
@@ -5992,6 +5996,7 @@ function tableReducer(doc, from, op) {
       if (doc.phase !== 'lobby') return { changed: false };
       if (op.rounds != null && E.OPT.rounds.indexOf(+op.rounds) >= 0) doc.opts.rounds = +op.rounds;
       if (op.time != null && E.OPT.time.indexOf(+op.time) >= 0) doc.opts.time = +op.time;
+      if (op.choose != null && E.OPT.choose.indexOf(+op.choose) >= 0) doc.opts.choose = +op.choose;
       if (op.teams != null && E.OPT.teams.indexOf(+op.teams) >= 0 && +op.teams !== doc.opts.teams) { doc.opts.teams = +op.teams; balance(doc); }
       if (op.mode != null && E.MODES.indexOf(op.mode) >= 0 && op.mode !== doc.opts.mode) { var wasT = E.teamed(modeOf(doc)); doc.opts.mode = op.mode; if (!wasT && E.teamed(op.mode)) balance(doc); }
       if (op.rule != null && E.RULES.indexOf(op.rule) >= 0) doc.opts[op.rule] = !!op.on;
@@ -6251,7 +6256,7 @@ var RULE_DESC = {
 function optionsHTML(d, isHost) {
   var o = d.opts || {}, m = modeOf(d), teams = o.teams || 2, r = o.rounds || 2, tm = o.time || 80;
   var rules = o.extra ? E.rulePool(Object.assign({}, o, { mode: m })) : [];
-  var desc = E.MODE_NAME[m] + (E.teamed(m) ? ' · ' + teams + ' squadre' : '') + (m === 'chain' ? '' : m === 'fake' ? ' · ' + r * 2 + ' parole' : ' · ' + r + (r > 1 ? ' giri' : ' giro')) + (m === 'fake' ? '' : ' · ' + tm + ' secondi per disegno') + (o.theme && D.THEMES[o.theme] ? ' · tema ' + D.THEMES[o.theme].n : '') + (o.aid !== false && m !== 'chain' && m !== 'fake' ? ' · lettere in aiuto' : '') + (o.finale !== false && m !== 'chain' && r > 1 ? ' · gran finale' : '');
+  var desc = E.MODE_NAME[m] + (E.teamed(m) ? ' · ' + teams + ' squadre' : '') + (m === 'chain' ? '' : m === 'fake' ? ' · ' + r * 2 + ' parole' : ' · ' + r + (r > 1 ? ' giri' : ' giro')) + (m === 'fake' ? '' : ' · ' + tm + ' secondi per disegno') + (m === 'fake' || m === 'chain' ? '' : ' · ' + (o.choose || 30) + ' secondi per scegliere la parola') + (o.theme && D.THEMES[o.theme] ? ' · tema ' + D.THEMES[o.theme].n : '') + (o.aid !== false && m !== 'chain' && m !== 'fake' ? ' · lettere in aiuto' : '') + (o.finale !== false && m !== 'chain' && r > 1 ? ' · gran finale' : '');
   if (!isHost) return '<p class="lead">Si gioca: <b>' + desc + '</b>.<br><span class="muted">' + MODE_DESC[m] + '</span></p>' + (rules.length ? '<p class="lead">Regole in più a sorpresa, tra: ' + rules.map(function (k) { return '<b>' + E.RULE_NAME[k] + '</b>'; }).join(', ') + '. Ne esce una a caso, vale per un disegnatore di ogni squadra e poi cambia.</p>' : '<p class="lead muted">Senza regole in più.</p>');
   function sel(id, cur, list) { return '<select id="' + id + '" class="field" style="max-width:240px">' + list.map(function (k) { return '<option value="' + k[0] + '"' + (String(k[0]) === String(cur) ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>'; }
   function opt(id, title, sub, cur, list) { return '<div class="tt-opt row"><label for="' + id + '" style="flex:1;min-width:160px"><b>' + title + '</b><br><span class="muted" style="font-size:14px">' + sub + '</span></label>' + sel(id, cur, list) + '</div>'; }
@@ -6261,6 +6266,7 @@ function optionsHTML(d, isHost) {
   if (m === 'fake') h += opt('opt-rounds', 'Parole', 'A ogni parola cambia l’impostore.', r, [[1, '2 parole'], [2, '4 parole'], [3, '6 parole']]);
   else if (m !== 'chain') h += opt('opt-rounds', 'Giri', 'In un giro ogni persona disegna una volta.', r, [[1, '1 giro'], [2, '2 giri'], [3, '3 giri']]);
   if (m !== 'fake') h += opt('opt-time', 'Tempo', m === 'chain' ? 'Per ogni disegno (per scrivere ci sono 35 secondi).' : 'Per ogni disegno.', tm, [[60, '60 secondi'], [80, '80 secondi'], [100, '100 secondi'], [120, '2 minuti']]);
+  if (m !== 'chain' && m !== 'fake') h += opt('opt-choose', 'Tempo per scegliere la parola', m === 'blind' ? 'Più 30 secondi per scrivere gli aiuti.' : 'Se scade, parte la parola facile.', o.choose || 30, [[15, '15 secondi'], [30, '30 secondi'], [60, '60 secondi'], [90, '90 secondi']]);
   if (m !== 'chain' && m !== 'fake') h += opt('opt-aid', 'Lettere in aiuto', 'A metà del tempo compare la prima lettera, verso la fine un’altra.', o.aid === false ? 0 : 1, [[1, 'Sì'], [0, 'No']]);
   if (m !== 'chain' && r > 1) h += opt('opt-finale', 'Gran finale', m === 'fake' ? 'Le ultime due parole valgono doppio.' : 'L’ultimo giro vale doppio: si può sempre rimontare.', o.finale === false ? 0 : 1, [[1, 'Sì'], [0, 'No']]);
   h += opt('opt-extra', 'Regole in più', o.extra ? 'Il gioco estrae una regola tra quelle scelte qui sotto: vale per un disegnatore di ogni squadra' + (m === 'ffa' ? ' (qui: per un disegno)' : m === 'chain' ? ' (qui: per un passaggio)' : '') + ', poi ne esce un’altra.' : 'Si gioca normale, senza regole a sorpresa.', o.extra ? 1 : 0, [[0, 'No'], [1, 'Sì, a sorpresa']]);
@@ -6582,7 +6588,7 @@ var Game = (function () {
   function phaseTotal(g) {
     if (g.phase === 'draw') return E.drawTime(g) * 1000;
     if (g.phase === 'fdraw') return E.fakeTime(g); if (g.phase === 'vote') return E.VOTE_MS; if (g.phase === 'last') return E.LAST_MS; if (g.phase === 'reveal' && g.fake) return E.FSHOW_MS;
-    if (g.phase === 'steal') return E.STEAL_MS; if (g.phase === 'choose') return E.CHOOSE_MS; if (g.phase === 'hint') return E.HINT_MS;
+    if (g.phase === 'steal') return E.STEAL_MS; if (g.phase === 'choose') return E.chooseMs(g); if (g.phase === 'hint') return E.hintMs(g);
     if (g.phase === 'chain') return E.chainTime(g, g.chain.k); if (g.phase === 'show') return E.SHOW_MS;
     return E.REVEAL_MS;
   }
@@ -6877,6 +6883,7 @@ document.addEventListener('change', function (ev) {
   if (id === 'opt-vis') send({ t: 'vis', vis: ev.target.value });
   if (id === 'opt-rounds') send({ t: 'opt', rounds: +ev.target.value });
   if (id === 'opt-time') send({ t: 'opt', time: +ev.target.value });
+  if (id === 'opt-choose') send({ t: 'opt', choose: +ev.target.value });
   if (id === 'opt-teams') send({ t: 'opt', teams: +ev.target.value });
   if (id === 'opt-mode') send({ t: 'opt', mode: ev.target.value });
   if (id === 'opt-theme') send({ t: 'opt', theme: ev.target.value });

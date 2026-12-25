@@ -247,13 +247,25 @@ function hostBanner() {
   var h = d.seats.filter(function (s) { return s.uid === d.host; })[0];
   return '<div class="notice red">' + esc(h ? h.nick : 'L’host') + ' non risponde: forse ha chiuso il gioco o ha il telefono in standby. Tra pochi secondi il comando passa da solo a un altro giocatore, oppure prendilo tu adesso. <button class="btn small" data-act="takehost">Prendi il comando</button></div>';
 }
+// In Chrome togliere dalla pagina il campo che si sta scrivendo lo fa «uscire» e può far scattare «change»: durante il
+// ridisegno non deve valere come una scelta, altrimenti la sala si ridisegna all'infinito.
+var drawing = false;
+window.addEventListener('change', function (e) { if (drawing) e.stopImmediatePropagation(); }, true);
 function render() {
   var root = $('#app');
   if (App.screen === 'table' && App.doc && App.doc.game && App.doc.phase !== 'lobby') { Lobby.end(); Game.render(); renderSheet(); return; }
   Game.unmount();
   if (App.screen === 'lobby') root.innerHTML = lobbyHTML();
   else if (!App.doc) root.innerHTML = '<div class="wrap lobby"><p class="muted">' + esc(App.status || 'Mi siedo al tavolo…') + '</p></div>';
-  else root.innerHTML = roomHTML();
+  else {
+    // la sala si ridisegna a ogni novità: quello che l'host sta scrivendo in un'opzione non si perde
+    var ae = document.activeElement, w = ae && ae.tagName === 'INPUT' && /^opt-/.test(ae.id) ? { id: ae.id, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
+    drawing = true; try { root.innerHTML = roomHTML(); } finally { drawing = false; }
+    var f = w && document.getElementById(w.id); if (f) { f.focus({ preventScroll: true }); f.value = w.v; try { f.setSelectionRange(w.a, w.b); } catch (e) {}
+      // il valore rimesso a mano non fa scattare «change»: lo si manda all'uscita dal campo o con Invio
+      if (w.v !== f.defaultValue) { var go = function (e) { if (drawing || !f.isConnected || (e.type === 'keydown' && e.key !== 'Enter')) return; if (f.value !== f.defaultValue) f.dispatchEvent(new Event('change', { bubbles: true })); }; f.addEventListener('blur', go); f.addEventListener('keydown', go); }
+    }
+  }
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }

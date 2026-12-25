@@ -2,7 +2,7 @@
    saltando anche la cache del browser) e, se la rete manca o è troppo lenta, dalla copia salvata. Le immagini e i
    font si prendono dalla copia salvata e si aggiornano dietro le quinte. version.json (la versione pubblicata di
    ogni gioco, vedi build.py) va sempre e solo in rete. La partita vera passa da WebSocket e non tocca questo file. */
-var CACHE = 'board-games-v59';
+var CACHE = 'board-games-v60';
 var NET_WAIT = 3500;   // rete lenta: oltre questa attesa si usa la copia salvata (quella nuova si salva per la volta dopo)
 // Alla prima visita si salva solo la home. I giochi si salvano uno alla volta, quando si aprono: scaricarli tutti
 // insieme (42 pagine, 23 MB sul telefono) occupava rete e processore proprio mentre si cercava un tavolo o ci si registrava.
