@@ -5,7 +5,7 @@ var DGRules = (function () {
       '<p>Si gioca <b>a squadre</b>. A turno, una squadra alla volta, uno dei suoi giocatori <b>disegna</b> una parola sul telefono e i suoi <b>compagni</b> la indovinano scrivendo le risposte. Tutti vedono il disegno mentre nasce, anche da lontano.</p>' +
       '<p>Dopo i giri stabiliti vince la squadra con più punti.</p>'],
     draw: ['Disegnare',
-      '<ul><li>Quando tocca a te scegli tra una parola <b>facile</b> (1 punto), una <b>difficile</b> (2 punti) e una <b>diabolica</b> (3 punti: un’idea o un concetto, come «ironia» o «infinito»).</li>' +
+      '<ul><li>Quando tocca a te scegli tra una parola <b>facile</b> (1 punto), una <b>difficile</b> (2 punti) e una <b>diabolica</b> (3 punti: un’idea o un concetto, come «ironia» o «infinito»). Hai <b>30 secondi</b>, o quelli scelti da chi apre il tavolo: se scadono parte la facile.</li>' +
       '<li>Disegna con il dito: puoi cambiare colore e spessore, usare la gomma, annullare l’ultimo tratto o ricominciare.</li>' +
       '<li><b>Niente lettere né numeri</b> nel disegno!</li>' +
       '<li>Se la parola è impossibile tocca <b>Passo</b>: si va subito al furto.</li></ul>'],

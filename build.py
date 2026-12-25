@@ -127,8 +127,8 @@ def build_sk():
     sk_js = "window.GAME_PREFIX = 'skyjo/v1/';\n" + '\n'.join(r(sk, f) for f in ['engine.js', 'bot.js', 'art.js', 'rules.js']) + '\n' + net + '\n' + '\n'.join(r(sk, f) for f in ['sound.js', 'ui.js', 'view.js', 'sheets.js'])
     os.makedirs(os.path.join(ROOT, 'skyjo'), exist_ok=True)
     open(os.path.join(ROOT, 'skyjo', 'index.html'), 'w', encoding='utf-8', newline='\n').write(page(
-        'Skyjo', 'Il gioco di carte delle griglie: scambia, scopri, fai sparire le colonne uguali e chiudi la manche con meno punti di tutti. Da 2 a 8 giocatori, ognuno dal proprio telefono.', '#12306e',
-        'family=Lexend:wght@700;800&family=Nunito:wght@400;600;700;800;900', r(sk, 'style.css') + r('src', 'shared', 'partita.css'), sk_js, 'Skyjo'))
+        'Skyjo', 'Il gioco di carte delle griglie: scambia, scopri, fai sparire le colonne uguali e chiudi la manche con meno punti di tutti. Da 2 a 8 giocatori, ognuno dal proprio telefono.', '#1c4ea8',
+        'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900', r(sk, 'style.css'), sk_js, 'Skyjo'))
 
 def build_f7():
     f7 = 'src/flip7/'

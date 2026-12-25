@@ -26,6 +26,7 @@ t('chi disegna non indovina', E.act(g, 0, { a: 'guess', w: g.word }, T0 + 3000) 
 t('risposta sbagliata: resta nell’elenco', E.act(g, 2, { a: 'guess', w: 'pomodoro' }, T0 + 4000) === null && g.guesses.length === 1 && g.guesses[0].w === 'pomodoro');
 t('risposta giusta in fretta: punti della parola +1', E.act(g, 2, { a: 'guess', w: g.word.toUpperCase() }, T0 + 5000) === null && g.phase === 'reveal' && g.teams[0].total === 3 && g.hit.p === 2 && !g.hit.steal);
 t('poi si vede la parola e tocca all’altra squadra', E.tick(g, T0 + 5000 + E.REVEAL_MS) && g.phase === 'choose' && g.drawer === 1 && g.pic.s.length === 0 && g.guesses.length === 0);
+t('tempo per scegliere: 30 secondi, o quelli decisi dal tavolo', E.newGame(seats([0, 1, 0, 1]), {}, T0).until === T0 + 30000 && E.newGame(seats([0, 1, 0, 1]), { choose: 90 }, T0).until === T0 + 90000 && E.newGame(seats([0, 1, 0, 1]), { choose: 7 }, T0).until === T0 + 30000);
 t('se chi disegna non sceglie, parte la facile', E.tick(g, g.until) && g.phase === 'draw' && g.pts === 1);
 var st = g.start;
 t('tempo finito: le altre squadre possono rubare', E.tick(g, st + 60000) && g.phase === 'steal' && E.canGuess(g, 0) && !E.canGuess(g, 3));

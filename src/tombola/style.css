@@ -27,3 +27,7 @@
 .shk { animation: shk .3s; } @keyframes shk { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .shout { --gold: #d92f2f; --on-gold: #fff; font: 400 26px var(--f-disp); margin-top: 10px; } .lost { justify-self: center; margin-top: 10px; }
 @media (prefers-reduced-motion: no-preference) { .nowt.roll { animation: roll .55s var(--ease); } @keyframes roll { from { transform: translateX(-60px) rotate(-140deg) scale(.5); opacity: 0; } } }
+/* prezzo delle cartelle in euro */
+.eurf { display: inline-flex; align-items: center; gap: 8px; } .eurf .field { width: 110px; text-align: right; font-size: 18px; } .eurf b { font-size: 20px; color: var(--gold); }
+.eur { display: grid; gap: 8px; } .eur p { margin: 0; } .eur > p:first-child b { color: var(--gold); } .eur .prz { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } .eur .muted { font-size: 14px; }
+.eurt .num { white-space: nowrap; }

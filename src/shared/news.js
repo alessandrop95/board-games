@@ -6,6 +6,9 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-25-tombola-euro', d: '2026-12-25', t: 'Tombola in euro, più tempo in Disegna e indovina, e il vecchio Skyjo',
+      x: '<b>Tombola</b>: in «Premi» puoi scegliere <b>Euro</b> e scrivere quanto costa una cartella. L’app somma i soldi raccolti, li divide tra ambo, terno, quaterna, cinquina e tombola e alla fine dice chi ha vinto quanto (i soldi li pagate voi). <b>Disegna e indovina</b>: per scegliere la parola ora ci sono <b>30 secondi</b>, e chi apre il tavolo può metterne da 15 a 90. <b>Skyjo</b>: è tornata la grafica di prima. In più, i menu con tante scelte in sala d’attesa ora si leggono bene in tutti i giochi.',
+      g: [['tombola', 'Tombola'], ['disegna', 'Disegna e indovina'], ['skyjo', 'Skyjo']] },
     { id: '2026-12-24-iphone-sincronia', d: '2026-12-24', t: 'Più veloce su iPhone, e i tavoli restano in pari',
       x: 'I <b>tavoli aperti</b> si trovano anche se un server di gioco non risponde e, se manca il collegamento, l’app te lo dice e continua a provare. Se un telefono perde una mossa <b>si rimette in pari da solo</b> in pochi secondi. <b>Accedere e registrarsi</b> funziona anche con la rete lenta. Sui telefoni la neve e le decorazioni restano ferme e la prima apertura scarica molto meno: le pagine scorrono molto meglio. Prima di giocare insieme, <b>aggiornate l’app tutti</b>.' },
     { id: '2026-12-23-veste-nuova', d: '2026-12-23', t: 'Veste nuova per i dodici giochi più giocati',

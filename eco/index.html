@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Senza eco">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="adcdf5751fe1" data-game="eco">
+<meta name="pp-build" content="8fe326153b8b" data-game="eco">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -1000,6 +1000,7 @@ var Kit = (function () {
     /* campi */
     '.kit-field{display:grid;gap:6px;font-size:13.5px;color:var(--k-muted)}',
     '.kit-input{width:100%;font:16px var(--k-font);color:var(--k-text);background:var(--k-surface-2);border:1px solid var(--k-line-2);border-radius:12px;min-height:46px;padding:10px 13px;outline:none}',
+    'select.field.kit-input,select.field.kit-input option{color:var(--k-text);background-color:var(--k-surface-2)}',
     '.kit-input:focus{border-color:var(--k-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--k-accent) 25%,transparent)}',
     '.kit-row .kit-input{min-height:38px;width:128px;min-width:0;flex:0 1 128px;text-align:right;background:transparent;border-color:transparent;padding:6px 8px}.kit-row .kit-input:focus{background:var(--k-surface-2)}',
     '.kit-form{display:grid;gap:12px}.kit-inline{display:flex;gap:8px}.kit-inline .kit-input{flex:1;min-width:0}',
@@ -5718,7 +5719,15 @@ function render() {
   Game.unmount();
   if (App.screen === 'lobby') root.innerHTML = lobbyHTML();
   else if (!App.doc) root.innerHTML = '<div class="wrap lobby"><p class="muted">' + esc(App.status || 'Mi siedo al tavolo…') + '</p></div>';
-  else root.innerHTML = roomHTML();
+  else {
+    // la sala si ridisegna a ogni novità: quello che l'host sta scrivendo in un'opzione non si perde
+    var ae = document.activeElement, w = ae && ae.tagName === 'INPUT' && /^opt-/.test(ae.id) ? { id: ae.id, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
+    root.innerHTML = roomHTML();
+    var f = w && document.getElementById(w.id); if (f) { f.focus({ preventScroll: true }); f.value = w.v; try { f.setSelectionRange(w.a, w.b); } catch (e) {}
+      // il valore rimesso a mano non fa scattare «change»: lo si manda all'uscita dal campo o con Invio
+      if (w.v !== f.defaultValue) { var go = function (e) { if (!f.isConnected || (e.type === 'keydown' && e.key !== 'Enter')) return; if (f.value !== f.defaultValue) f.dispatchEvent(new Event('change', { bubbles: true })); }; f.addEventListener('blur', go); f.addEventListener('keydown', go); }
+    }
+  }
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }

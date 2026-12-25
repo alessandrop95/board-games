@@ -253,7 +253,15 @@ function render() {
   Game.unmount();
   if (App.screen === 'lobby') root.innerHTML = lobbyHTML();
   else if (!App.doc) root.innerHTML = '<div class="wrap lobby"><p class="muted">' + esc(App.status || 'Mi siedo al tavolo…') + '</p></div>';
-  else root.innerHTML = roomHTML();
+  else {
+    // la sala si ridisegna a ogni novità: quello che l'host sta scrivendo in un'opzione non si perde
+    var ae = document.activeElement, w = ae && ae.tagName === 'INPUT' && /^opt-/.test(ae.id) ? { id: ae.id, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
+    root.innerHTML = roomHTML();
+    var f = w && document.getElementById(w.id); if (f) { f.focus({ preventScroll: true }); f.value = w.v; try { f.setSelectionRange(w.a, w.b); } catch (e) {}
+      // il valore rimesso a mano non fa scattare «change»: lo si manda all'uscita dal campo o con Invio
+      if (w.v !== f.defaultValue) { var go = function (e) { if (!f.isConnected || (e.type === 'keydown' && e.key !== 'Enter')) return; if (f.value !== f.defaultValue) f.dispatchEvent(new Event('change', { bubbles: true })); }; f.addEventListener('blur', go); f.addEventListener('keydown', go); }
+    }
+  }
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }

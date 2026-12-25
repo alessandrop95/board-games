@@ -46,7 +46,7 @@ function seenList(doc) { var s = seenLocal(); (doc.seen || []).forEach(function 
 function tableReducer(doc, from, op) {
   var isHost = doc.host === from, seat = doc.seats.filter(function (s) { return s.uid === from; })[0];
   var hostOnly = { err: 'Solo chi ha aperto il tavolo può farlo.' };
-  doc.opts = doc.opts || {}; if (doc.opts.rounds == null) doc.opts.rounds = 2; if (doc.opts.time == null) doc.opts.time = 80; if (doc.opts.teams == null) doc.opts.teams = 2; if (doc.opts.mode == null) doc.opts.mode = 'teams'; if (doc.opts.aid == null) doc.opts.aid = true; if (doc.opts.finale == null) doc.opts.finale = true;
+  doc.opts = doc.opts || {}; if (doc.opts.rounds == null) doc.opts.rounds = 2; if (doc.opts.time == null) doc.opts.time = 80; if (doc.opts.choose == null) doc.opts.choose = 30; if (doc.opts.teams == null) doc.opts.teams = 2; if (doc.opts.mode == null) doc.opts.mode = 'teams'; if (doc.opts.aid == null) doc.opts.aid = true; if (doc.opts.finale == null) doc.opts.finale = true;
   // il posto di chi apre il tavolo nasce senza squadra
   doc.seats.forEach(function (s) { if (s.team == null) s.team = lightTeam({ opts: doc.opts, seats: doc.seats.filter(function (x) { return x.team != null; }) }); });
   switch (op.t) {
@@ -89,6 +89,7 @@ function tableReducer(doc, from, op) {
       if (doc.phase !== 'lobby') return { changed: false };
       if (op.rounds != null && E.OPT.rounds.indexOf(+op.rounds) >= 0) doc.opts.rounds = +op.rounds;
       if (op.time != null && E.OPT.time.indexOf(+op.time) >= 0) doc.opts.time = +op.time;
+      if (op.choose != null && E.OPT.choose.indexOf(+op.choose) >= 0) doc.opts.choose = +op.choose;
       if (op.teams != null && E.OPT.teams.indexOf(+op.teams) >= 0 && +op.teams !== doc.opts.teams) { doc.opts.teams = +op.teams; balance(doc); }
       if (op.mode != null && E.MODES.indexOf(op.mode) >= 0 && op.mode !== doc.opts.mode) { var wasT = E.teamed(modeOf(doc)); doc.opts.mode = op.mode; if (!wasT && E.teamed(op.mode)) balance(doc); }
       if (op.rule != null && E.RULES.indexOf(op.rule) >= 0) doc.opts[op.rule] = !!op.on;
@@ -348,7 +349,7 @@ var RULE_DESC = {
 function optionsHTML(d, isHost) {
   var o = d.opts || {}, m = modeOf(d), teams = o.teams || 2, r = o.rounds || 2, tm = o.time || 80;
   var rules = o.extra ? E.rulePool(Object.assign({}, o, { mode: m })) : [];
-  var desc = E.MODE_NAME[m] + (E.teamed(m) ? ' · ' + teams + ' squadre' : '') + (m === 'chain' ? '' : m === 'fake' ? ' · ' + r * 2 + ' parole' : ' · ' + r + (r > 1 ? ' giri' : ' giro')) + (m === 'fake' ? '' : ' · ' + tm + ' secondi per disegno') + (o.theme && D.THEMES[o.theme] ? ' · tema ' + D.THEMES[o.theme].n : '') + (o.aid !== false && m !== 'chain' && m !== 'fake' ? ' · lettere in aiuto' : '') + (o.finale !== false && m !== 'chain' && r > 1 ? ' · gran finale' : '');
+  var desc = E.MODE_NAME[m] + (E.teamed(m) ? ' · ' + teams + ' squadre' : '') + (m === 'chain' ? '' : m === 'fake' ? ' · ' + r * 2 + ' parole' : ' · ' + r + (r > 1 ? ' giri' : ' giro')) + (m === 'fake' ? '' : ' · ' + tm + ' secondi per disegno') + (m === 'fake' || m === 'chain' ? '' : ' · ' + (o.choose || 30) + ' secondi per scegliere la parola') + (o.theme && D.THEMES[o.theme] ? ' · tema ' + D.THEMES[o.theme].n : '') + (o.aid !== false && m !== 'chain' && m !== 'fake' ? ' · lettere in aiuto' : '') + (o.finale !== false && m !== 'chain' && r > 1 ? ' · gran finale' : '');
   if (!isHost) return '<p class="lead">Si gioca: <b>' + desc + '</b>.<br><span class="muted">' + MODE_DESC[m] + '</span></p>' + (rules.length ? '<p class="lead">Regole in più a sorpresa, tra: ' + rules.map(function (k) { return '<b>' + E.RULE_NAME[k] + '</b>'; }).join(', ') + '. Ne esce una a caso, vale per un disegnatore di ogni squadra e poi cambia.</p>' : '<p class="lead muted">Senza regole in più.</p>');
   function sel(id, cur, list) { return '<select id="' + id + '" class="field" style="max-width:240px">' + list.map(function (k) { return '<option value="' + k[0] + '"' + (String(k[0]) === String(cur) ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>'; }
   function opt(id, title, sub, cur, list) { return '<div class="tt-opt row"><label for="' + id + '" style="flex:1;min-width:160px"><b>' + title + '</b><br><span class="muted" style="font-size:14px">' + sub + '</span></label>' + sel(id, cur, list) + '</div>'; }
@@ -358,6 +359,7 @@ function optionsHTML(d, isHost) {
   if (m === 'fake') h += opt('opt-rounds', 'Parole', 'A ogni parola cambia l’impostore.', r, [[1, '2 parole'], [2, '4 parole'], [3, '6 parole']]);
   else if (m !== 'chain') h += opt('opt-rounds', 'Giri', 'In un giro ogni persona disegna una volta.', r, [[1, '1 giro'], [2, '2 giri'], [3, '3 giri']]);
   if (m !== 'fake') h += opt('opt-time', 'Tempo', m === 'chain' ? 'Per ogni disegno (per scrivere ci sono 35 secondi).' : 'Per ogni disegno.', tm, [[60, '60 secondi'], [80, '80 secondi'], [100, '100 secondi'], [120, '2 minuti']]);
+  if (m !== 'chain' && m !== 'fake') h += opt('opt-choose', 'Tempo per scegliere la parola', m === 'blind' ? 'Più 30 secondi per scrivere gli aiuti.' : 'Se scade, parte la parola facile.', o.choose || 30, [[15, '15 secondi'], [30, '30 secondi'], [60, '60 secondi'], [90, '90 secondi']]);
   if (m !== 'chain' && m !== 'fake') h += opt('opt-aid', 'Lettere in aiuto', 'A metà del tempo compare la prima lettera, verso la fine un’altra.', o.aid === false ? 0 : 1, [[1, 'Sì'], [0, 'No']]);
   if (m !== 'chain' && r > 1) h += opt('opt-finale', 'Gran finale', m === 'fake' ? 'Le ultime due parole valgono doppio.' : 'L’ultimo giro vale doppio: si può sempre rimontare.', o.finale === false ? 0 : 1, [[1, 'Sì'], [0, 'No']]);
   h += opt('opt-extra', 'Regole in più', o.extra ? 'Il gioco estrae una regola tra quelle scelte qui sotto: vale per un disegnatore di ogni squadra' + (m === 'ffa' ? ' (qui: per un disegno)' : m === 'chain' ? ' (qui: per un passaggio)' : '') + ', poi ne esce un’altra.' : 'Si gioca normale, senza regole a sorpresa.', o.extra ? 1 : 0, [[0, 'No'], [1, 'Sì, a sorpresa']]);

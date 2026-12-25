@@ -52,6 +52,23 @@ t('chi non vince perde il costo delle cartelle', E.money(g)[2].now === 50 - 2);
 g = E.newGame(seats(2, 2), { purse: { u0: 1, u1: 80 } }, T0);
 t('senza monete la banca te ne ridà', g.players[0].purse === 50 && g.players[0].gift && g.players[1].purse === 80);
 t('senza monete finte non c’è montepremi', E.newGame(seats(2), { money: false }, T0).pot === 0);
+// in euro
+function sum(o) { return Object.keys(o).reduce(function (x, k) { return x + o[k]; }, 0); }
+g = E.newGame(seats(5, 2), { cur: 'euro', price: 100 }, T0); pr = E.prizes(g);
+t('euro: 10 cartelle da 1 € fanno 10 € divisi 1, 1,50, 2, 2,50, 3', g.pot === 1000 && [pr.ambo, pr.terno, pr.quaterna, pr.cinquina, pr.tombola].join() === '100,150,200,250,300' && g.players[0].cost === 200);
+var badE = 0; for (var pz = 5; pz <= 5000; pz += 35) for (var nc = 1; nc <= 6; nc++) [false, true].forEach(function (tb) { var q = E.newGame(seats(3, nc), { cur: 'euro', price: pz, tombolino: tb }, T0), r = E.prizes(q); if (sum(r) !== q.pot || q.pot !== 3 * nc * pz || Object.keys(r).some(function (k) { return r[k] % 5; })) badE++; });
+t('euro: i premi danno sempre la somma raccolta, a passi di 5 centesimi', badE === 0, badE);
+t('euro: prezzo non valido, si torna a quello normale', [0, -3, 'x', 9999999].every(function (v) { return E.newGame(seats(2), { cur: 'euro', price: v }, T0).opts.euro === E.EURO.def; }));
+t('euro: scritture', E.euro(150) === '1,50 €' && E.euro(200) === '2 €' && E.euro(-5) === '−0,05 €');
+g = E.newGame(seats(3, 2).concat([{ uid: 'b', nick: 'Bot', bot: true, cards: 6 }]), { mode: 'real', play: 'easy', cur: 'euro', price: 50 }, T0);
+t('euro: gli automatici non pagano', g.pot === 300 && g.players[3].cost === 0);
+g.players.forEach(function (P, i) { P.cards = i < 3 ? [fixed({}).players[0].cards[0]] : P.cards; });
+g.players[3].cards = [[[0, 88, 89, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0]]];
+D(g, [88, 89]); t('euro: e non vincono', g.awards.length === 0 && E.curKind(g) === 'ambo');
+D(g, [1, 2]); g.pot = 1000; var me3 = E.money(g).map(function (m) { return m.win; });
+t('euro: premio in tre, si divide senza perdere centesimi', me3.join() === '35,35,30,0', me3);
+g.players[0].bot = true; t('euro: chi passa all’automatico a partita iniziata può ancora vincere', E.holds(g, 0, 'ambo').length === 1);
+t('euro: le monete finte non si toccano', E.newGame(seats(2), { cur: 'euro', price: 100, purse: { u0: 0 } }, T0).players[0].gift === false);
 // chiamare a voce
 g = fixed({ play: 'shout' }); D(g, [1, 2]);
 t('a voce: il premio non arriva da solo', g.awards.length === 0);
@@ -75,14 +92,15 @@ t('il tombolino va alla seconda cartella piena', g.phase === 'over' && g.awards[
 // partite intere
 var games = 0, tot = 0;
 ['auto', 'board'].forEach(function (mode) { E.PLAYS.forEach(function (play) { [2, 5, 12, 20].forEach(function (n) { for (var k = 0; k < 8; k++) {
-  var g = E.newGame(seats(n, 1 + k % 6, true), { mode: mode, play: play, tombolino: k % 2 === 0, money: k % 3 !== 0 }, T0), now = T0, guard = 0;
+  var st = seats(n, 1 + k % 6, true); if (k % 4 === 3) st.forEach(function (x) { x.bot = false; });
+  var g = E.newGame(st, { mode: mode, play: play, tombolino: k % 2 === 0, money: k % 3 !== 0, cur: k % 4 === 3 ? 'euro' : 'coin', price: 35 }, T0), now = T0, guard = 0;
   while (g.phase !== 'over' && guard++ < 400) {
     for (var p = 0; p < n; p++) { var a = B.decide(g, p); if (a) { var e = E.act(g, p, a, now, false); if (e) t('automatico: ' + e, false); } }
     now += 1000; if (!E.tick(g, now) && !g.closing && g.phase === 'play') { var er = E.act(g, 0, { a: 'draw' }, now, true); if (er) t('estrazione: ' + er, false); }
   }
   var M = g.final && g.final.money, paid = M ? M.reduce(function (x, m) { return x + m.win; }, 0) : -1;
   var tb = g.awards.filter(function (a) { return a.k === 'tombola'; })[0], lone = tb && g.awards.length === 5 && tb.who.length === g.players.reduce(function (x, P) { return x + P.cards.length; }, 0);   // tutte le cartelle insieme: niente tombolino
-  if (g.phase !== 'over' || (g.awards.length !== g.kinds.length && !lone) || paid > g.pot || g.drawn.length > 90) t('partita intera ' + mode + ' ' + play + ' ' + n, false, [g.phase, g.awards.length, paid, g.pot]);
+  if (g.phase !== 'over' || (g.awards.length !== g.kinds.length && !lone) || paid > g.pot || (g.opts.euro && paid !== g.pot) || g.drawn.length > 90) t('partita intera ' + mode + ' ' + play + ' ' + n, false, [g.phase, g.awards.length, paid, g.pot]);
   games++; tot += g.drawn.length;
 } }); }); });
 t('partite intere: tutte finite con tutti i premi', games === 192);

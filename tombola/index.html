@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Tombola">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="../sw.js" data-scope="../">
-<meta name="pp-build" content="f431f5eb07c2" data-game="tombola">
+<meta name="pp-build" content="a985b5fd7565" data-game="tombola">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -161,6 +161,10 @@ p { margin: 0; } a { color: var(--gold); } button { font-family: inherit; }
 .shk { animation: shk .3s; } @keyframes shk { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .shout { --gold: #d92f2f; --on-gold: #fff; font: 400 26px var(--f-disp); margin-top: 10px; } .lost { justify-self: center; margin-top: 10px; }
 @media (prefers-reduced-motion: no-preference) { .nowt.roll { animation: roll .55s var(--ease); } @keyframes roll { from { transform: translateX(-60px) rotate(-140deg) scale(.5); opacity: 0; } } }
+/* prezzo delle cartelle in euro */
+.eurf { display: inline-flex; align-items: center; gap: 8px; } .eurf .field { width: 110px; text-align: right; font-size: 18px; } .eurf b { font-size: 20px; color: var(--gold); }
+.eur { display: grid; gap: 8px; } .eur p { margin: 0; } .eur > p:first-child b { color: var(--gold); } .eur .prz { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } .eur .muted { font-size: 14px; }
+.eurt .num { white-space: nowrap; }
 
 </style>
 </head>
@@ -177,12 +181,14 @@ window.GAME_PREFIX = 'tombola/v1/';
    Come si segna (opts.play): 'easy' fa tutto l'app · 'hand' ognuno segna i suoi, i premi li vede l'app ·
    'shout' ognuno segna i suoi e deve chiamare il premio prima del numero dopo.
    Premi: ambo, terno, quaterna, cinquina, tombola (e tombolino). Se più persone lo fanno con lo stesso numero si divide.
-   opts.money: con le monete finte ogni cartella costa PRICE e il montepremi si divide tra i premi. */
+   opts.money: con le monete finte ogni cartella costa PRICE e il montepremi si divide tra i premi.
+   opts.cur = 'euro': al posto delle monete finte, il prezzo vero di una cartella (opts.price, in centesimi). L'app fa
+   solo i conti: i soldi li raccoglie e li paga chi gioca. Gli automatici non pagano, quindi non possono vincere. */
 var TOEngine = (function () {
   var rand = Math.random;
   function setRandom(f) { rand = f || Math.random; }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  var MODES = ['board', 'auto', 'real'], PLAYS = ['easy', 'hand', 'shout'], OPT = { every: [0, 6, 10, 15] }, PRICE = 2, START = 50, MAXC = 6, LAST_MS = 7000;
+  var MODES = ['board', 'auto', 'real'], PLAYS = ['easy', 'hand', 'shout'], OPT = { every: [0, 6, 10, 15] }, PRICE = 2, EURO = { def: 50, min: 5, max: 5000, step: 5 }, START = 50, MAXC = 6, LAST_MS = 7000;
   var KINDS = { ambo: { n: 'Ambo', need: 2, w: 1 }, terno: { n: 'Terno', need: 3, w: 2 }, quaterna: { n: 'Quaterna', need: 4, w: 3 }, cinquina: { n: 'Cinquina', need: 5, w: 4 }, tombola: { n: 'Tombola', need: 15, w: 6 }, tombolino: { n: 'Tombolino', need: 15, w: 3 } };
   var SHARE = { ambo: 10, terno: 15, quaterna: 20, cinquina: 25, tombola: 30 }, SHARE6 = { ambo: 10, terno: 10, quaterna: 15, cinquina: 20, tombola: 30, tombolino: 15 };
   // la smorfia napoletana, in italiano
@@ -235,9 +241,14 @@ var TOEngine = (function () {
   function names(g, ps) { return ps.map(function (p) { return nick(g, p); }).join(' e '); }
   function pick(list, v, def) { return list.indexOf(v) >= 0 ? v : def; }
 
+  // prezzo in centesimi, a passi di 5 centesimi; null se non va bene
+  function euroPrice(v) { v = Math.round(+v / EURO.step) * EURO.step; return v >= EURO.min && v <= EURO.max ? v : null; }
+  function euro(c) { return (c < 0 ? '−' : '') + (Math.abs(c) % 100 ? (Math.abs(c) / 100).toFixed(2).replace('.', ',') : Math.abs(c) / 100) + ' €'; }
+
   function newGame(seats, opts, now) {
     opts = opts || {}; now = now || Date.now();
     var o = { mode: pick(MODES, opts.mode, 'auto'), play: pick(PLAYS, opts.play, 'hand'), every: pick(OPT.every, +opts.every, 0), money: opts.money !== false, tombolino: !!opts.tombolino, boardPlays: opts.boardPlays !== false };
+    o.euro = o.money && opts.cur === 'euro' ? euroPrice(opts.price) || EURO.def : 0;
     if (o.mode === 'real') o.every = 0;
     var caller = -1;
     if (o.mode === 'board') { seats.forEach(function (s, i) { if (s.uid === opts.caller) caller = i; }); if (caller < 0) seats.forEach(function (s, i) { if (caller < 0 && !s.bot) caller = i; }); if (caller < 0) caller = 0; }
@@ -247,8 +258,9 @@ var TOEngine = (function () {
       players: seats.map(function (s, i) {
         var k = Math.max(1, Math.min(MAXC, +s.cards || 2)), b = i === caller;
         var P = { uid: s.uid, nick: s.nick, bot: !!s.bot, away: false, col: i, board: b, cards: b ? (o.boardPlays ? boardCards() : []) : deal(k), purse: purse[s.uid] == null ? START : purse[s.uid], gift: false };
-        P.cost = o.money ? P.cards.length * PRICE : 0;
-        if (o.money && P.purse < P.cost) { P.purse = START; P.gift = true; }
+        P.cpu = !!(o.euro && s.bot);
+        P.cost = o.euro ? (P.cpu ? 0 : P.cards.length * o.euro) : o.money ? P.cards.length * PRICE : 0;
+        if (o.money && !o.euro && P.purse < P.cost) { P.purse = START; P.gift = true; }
         return P;
       }),
       bag: o.mode === 'real' ? [] : shuffle(Array.apply(null, Array(90)).map(function (x, i) { return i + 1; })), drawn: [],
@@ -256,7 +268,7 @@ var TOEngine = (function () {
       log: [], logN: 0, fx: [], fxN: 0, winners: null, final: null
     };
     g.pot = g.players.reduce(function (a, P) { return a + P.cost; }, 0);
-    log(g, 'Si gioca con ' + g.players.reduce(function (a, P) { return a + P.cards.length; }, 0) + ' cartelle' + (o.money ? ' e un montepremi di ' + g.pot + ' monete finte' : '') + '.', 'sys');
+    log(g, 'Si gioca con ' + g.players.reduce(function (a, P) { return a + P.cards.length; }, 0) + ' cartelle' + (o.money ? ' e un montepremi di ' + (o.euro ? euro(g.pot) : g.pot + ' monete finte') : '') + '.', 'sys');
     if (caller >= 0) log(g, nick(g, caller) + ' tiene il tabellone ed estrae i numeri.', 'sys', caller);
     g.players.forEach(function (P, i) { if (P.gift) log(g, 'La banca ridà ' + START + ' monete finte a ' + P.nick + '.', 'sys', i); });
     arm(g, now);
@@ -265,10 +277,10 @@ var TOEngine = (function () {
   function arm(g, now) { g.span = g.opts.every * 1000; g.until = g.span ? now + g.span : 0; }
 
   /* ---------- premi ---------- */
-  // le monete di ogni premio; gli arrotondamenti vanno alla tombola
+  // le monete (o i centesimi) di ogni premio; gli arrotondamenti vanno alla tombola. In euro si va a passi di 5 centesimi
   function prizes(g) {
-    var sh = g.opts.tombolino ? SHARE6 : SHARE, out = {}, sum = 0;
-    g.kinds.forEach(function (k) { out[k] = Math.floor(g.pot * sh[k] / 100); sum += out[k]; });
+    var sh = g.opts.tombolino ? SHARE6 : SHARE, out = {}, sum = 0, u = g.opts.euro ? EURO.step : 1;
+    g.kinds.forEach(function (k) { out[k] = Math.floor(g.pot * sh[k] / 100 / u) * u; sum += out[k]; });
     out.tombola += g.pot - sum;
     // tombolino rimasto senza cartelle: le sue monete vanno alla tombola
     if (out.tombolino && g.phase === 'over' && !g.awards.some(function (a) { return a.k === 'tombolino'; })) { out.tombola += out.tombolino; out.tombolino = 0; }
@@ -278,6 +290,7 @@ var TOEngine = (function () {
   // cartelle (e riga) con cui un giocatore può prendere il premio k adesso
   function holds(g, p, k) {
     var need = KINDS[k].need, out = [];
+    if (g.players[p].cpu) return out;
     g.players[p].cards.forEach(function (c, ci) {
       if (need === 15) {
         if (k === 'tombolino' && g.awards.some(function (a) { return a.k === 'tombola' && a.who.some(function (w) { return w.p === p && w.c === ci; }); })) return;
@@ -297,7 +310,7 @@ var TOEngine = (function () {
     return a;
   }
   // tutte le cartelle hanno fatto tombola insieme: il tombolino non lo può più vincere nessuno
-  function noneLeft(g) { var t = g.awards.filter(function (a) { return a.k === 'tombola'; })[0]; return !!t && t.who.length >= g.players.reduce(function (n, P) { return n + P.cards.length; }, 0); }
+  function noneLeft(g) { var t = g.awards.filter(function (a) { return a.k === 'tombola'; })[0]; return !!t && t.who.length >= g.players.reduce(function (n, P) { return n + (P.cpu ? 0 : P.cards.length); }, 0); }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
   function autoAward(g, now) {
     var k = curKind(g); if (!k) return false;
@@ -317,21 +330,23 @@ var TOEngine = (function () {
     arm(g, now);
   }
   function takeNext(g) { return g.bag[g.drawn.length]; }
-  // monete e punti di ognuno (i premi pari si dividono; il resto resta nel piatto e va alla banca)
+  // monete e punti di ognuno (i premi pari si dividono; il resto resta nel piatto e va alla banca).
+  // In euro non avanza niente: gli ultimi 5 centesimi vanno ai primi della lista, e «now» è il saldo (vinto meno pagato)
   function money(g) {
     var pr = prizes(g), out = g.players.map(function (P) { return { cost: P.cost, win: 0, pts: 0 }; });
     g.awards.forEach(function (a) {
       var ps = uniq(a.who.map(function (w) { return w.p; }));
-      ps.forEach(function (p) { out[p].pts += KINDS[a.k].w; if (g.opts.money) out[p].win += Math.floor(pr[a.k] / ps.length); });
+      var u = g.opts.euro ? EURO.step : 1, each = Math.floor(pr[a.k] / ps.length / u) * u, left = g.opts.euro ? pr[a.k] - each * ps.length : 0;
+      ps.forEach(function (p) { out[p].pts += KINDS[a.k].w; if (g.opts.money) { out[p].win += each; if (left > 0) { out[p].win += u; left -= u; } } });
     });
-    out.forEach(function (x, i) { x.now = g.players[i].purse - x.cost + x.win; });
+    out.forEach(function (x, i) { x.now = (g.opts.euro ? 0 : g.players[i].purse) - x.cost + x.win; });
     return out;
   }
   function finish(g, now) {
     g.phase = 'over'; g.until = 0; g.clock = now;
     var M = money(g), tom = [], t = g.awards.filter(function (a) { return a.k === 'tombola'; })[0];
     if (t) tom = uniq(t.who.map(function (w) { return w.p; }));
-    function key(i) { return (tom.indexOf(i) >= 0 ? 1e6 : 0) + (g.opts.money ? M[i].win * 100 : 0) + M[i].pts; }
+    function key(i) { return (tom.indexOf(i) >= 0 ? 1e9 : 0) + (g.opts.money ? M[i].win * 100 : 0) + M[i].pts; }
     var place = g.players.map(function (P, i) { return 1 + g.players.filter(function (Q, j) { return key(j) > key(i); }).length; });
     var order = g.players.map(function (P, i) { return i; }).sort(function (a, b) { return place[a] - place[b] || a - b; });
     g.winners = tom.length ? tom : order.filter(function (i) { return place[i] === 1; });
@@ -394,7 +409,7 @@ var TOEngine = (function () {
     return best;
   }
   return { newGame: newGame, act: act, tick: tick, pending: pending, decider: decider, forceNext: forceNext, holds: holds, prizes: prizes, money: money, curKind: curKind, open: open, canDraw: canDraw, missing: missing,
-    series: series, boardCards: boardCards, setRandom: setRandom, shuffle: shuffle, KINDS: KINDS, SMORFIA: SMORFIA, MODES: MODES, PLAYS: PLAYS, OPT: OPT, PRICE: PRICE, START: START, MAXC: MAXC };
+    series: series, boardCards: boardCards, setRandom: setRandom, shuffle: shuffle, KINDS: KINDS, SMORFIA: SMORFIA, MODES: MODES, PLAYS: PLAYS, OPT: OPT, PRICE: PRICE, EURO: EURO, euroPrice: euroPrice, euro: euro, START: START, MAXC: MAXC };
 })();
 if (typeof module !== 'undefined') module.exports = TOEngine;
 
@@ -471,10 +486,11 @@ var TORules = (function () {
     prizes: ['I premi', '<p>Prima della tombola ci sono i premi di riga. Ognuno si vince una volta sola, in quest’ordine:</p><ul><li><b>Ambo</b>: 2 numeri sulla stessa riga</li><li><b>Terno</b>: 3 sulla stessa riga</li><li><b>Quaterna</b>: 4 sulla stessa riga</li><li><b>Cinquina</b>: una riga intera</li><li><b>Tombola</b>: tutti i 15 numeri della cartella</li><li><b>Tombolino</b> (se lo accendete): la seconda cartella piena</li></ul><p>Se più persone fanno il premio con lo stesso numero, si divide.</p>'],
     draw: ['Chi estrae i numeri', '<ul><li><b>Il computer</b>: l’host preme «Estrai» e il numero esce per tutti. Può anche uscire da solo ogni 6, 10 o 15 secondi.</li><li><b>Tabellone a uno di voi</b>: chi lo tiene estrae i numeri e gioca con il tabellone, che vale 6 cartelle. Se preferite può solo chiamare.</li><li><b>Numeri veri</b>: usate il vostro panariello. Nell’app restano le cartelle: l’host tocca il numero uscito e conferma. Se sbaglia può annullare l’ultimo.</li></ul>'],
     mark: ['Come si segna', '<ul><li><b>Pensa a tutto l’app</b>: i numeri si segnano da soli.</li><li><b>Segno io</b>: tocca i numeri usciti sulle tue cartelle. I premi li vede l’app, anche se te ne sfugge uno.</li><li><b>Come a casa</b>: segni tu e devi anche <b>chiamare il premio</b> con il pulsante. Se nessuno lo chiama, resta in palio.</li></ul><p>Ti sei perso qualche numero? «Segna quelli persi» rimette tutto a posto.</p>'],
+    euro: ['Giocare in euro', '<p>Chi apre il tavolo può scegliere <b>Premi: Euro</b> e scrivere quanto costa una cartella. L’app somma le cartelle di tutti e divide i soldi raccolti con le stesse percentuali delle monete finte: ambo 10%, terno 15%, quaterna 20%, cinquina 25%, tombola 30% (con il tombolino: 10, 10, 15, 20, 30 e 15%).</p><p>I premi sono arrotondati ai 5 centesimi e quello che avanza va alla tombola. Se più persone fanno lo stesso premio, si divide.</p><p>L’app fa <b>solo i conti</b>: i soldi li raccogliete e li pagate voi. I giocatori automatici non pagano e non vincono premi.</p>'],
     money: ['Le monete finte', '<p>Ognuno parte con <b>50 monete finte</b> e ogni cartella ne costa <b>2</b>. Il montepremi si divide così: ambo 10%, terno 15%, quaterna 20%, cinquina 25%, tombola 30%. Con il tombolino: 10, 10, 15, 20, 30 e 15%.</p><p>Le monete restano da una partita all’altra finché il tavolo è aperto. Chi resta senza ne riceve altre 50 dalla banca. Non valgono niente fuori dal gioco.</p><p>Se preferite, l’app segna solo chi ha vinto i premi.</p>'],
     cards: ['Le cartelle', '<p>Da 1 a 6 a testa: si scelgono in sala d’attesa con − e +. Chi ha 6 cartelle ha tutti i 90 numeri, una volta ciascuno.</p>']
   };
-  var ORDER = ['goal', 'prizes', 'draw', 'mark', 'money', 'cards'];
+  var ORDER = ['goal', 'prizes', 'draw', 'mark', 'money', 'euro', 'cards'];
   function section(k) { var s = S[k]; return s ? '<section class="rsec" id="r-' + k + '"><h3>' + s[0] + '</h3>' + s[1] + '</section>' : ''; }
   function html() { return '<div class="rules">' + ORDER.map(section).join('') + '</div>'; }
   function toc() { return '<nav class="rtoc">' + ORDER.map(function (k) { return '<button class="chip" data-act="rulego" data-r="' + k + '">' + S[k][0] + '</button>'; }).join('') + '</nav>'; }
@@ -570,6 +586,7 @@ var Kit = (function () {
     /* campi */
     '.kit-field{display:grid;gap:6px;font-size:13.5px;color:var(--k-muted)}',
     '.kit-input{width:100%;font:16px var(--k-font);color:var(--k-text);background:var(--k-surface-2);border:1px solid var(--k-line-2);border-radius:12px;min-height:46px;padding:10px 13px;outline:none}',
+    'select.field.kit-input,select.field.kit-input option{color:var(--k-text);background-color:var(--k-surface-2)}',
     '.kit-input:focus{border-color:var(--k-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--k-accent) 25%,transparent)}',
     '.kit-row .kit-input{min-height:38px;width:128px;min-width:0;flex:0 1 128px;text-align:right;background:transparent;border-color:transparent;padding:6px 8px}.kit-row .kit-input:focus{background:var(--k-surface-2)}',
     '.kit-form{display:grid;gap:12px}.kit-inline{display:flex;gap:8px}.kit-inline .kit-input{flex:1;min-width:0}',
@@ -4987,6 +5004,18 @@ var Account = (function () {
 var E = TOEngine, BOT = TOBot, ART = TOArt, RU = TORules, IC = ART.icon;
 function coins(n) { return n === 1 ? '1 moneta' : n + ' monete'; }
 function coinTag(n) { return '<span class="coin">' + IC('coin') + '<b>' + n + '</b></span>'; }
+function amount(g, n) { return g.opts.euro ? E.euro(n) : coins(n); }
+function isEuro(o) { return o.money !== false && o.cur === 'euro'; }
+function priceOf(o) { return E.euroPrice(o.price) || E.EURO.def; }
+// «1,50», «1.5», «2 €» → centesimi (null se non è un prezzo valido)
+function readPrice(t) { t = String(t).replace(/[€\s]/g, '').replace(',', '.'); return /^\d*\.?\d+$|^\d+\.$/.test(t) ? E.euroPrice(Math.round(parseFloat(t) * 100)) : null; }
+function cardsOf(d, s) { var o = d.opts || {}; return modeOf(d) === 'board' && callerOf(d) === s.uid ? (o.boardPlays === false ? 0 : 6) : s.cards || 2; }
+// quanto si raccoglie e come si divide, già in sala d'attesa
+function euroPlan(d) {
+  var o = d.opts || {}, p = priceOf(o), n = d.seats.reduce(function (a, s) { return a + (s.bot ? 0 : cardsOf(d, s)); }, 0), g = { opts: { euro: p, tombolino: !!o.tombolino }, pot: n * p, phase: 'play', awards: [], kinds: ['ambo', 'terno', 'quaterna', 'cinquina', 'tombola'].concat(o.tombolino ? ['tombolino'] : []) }, pr = E.prizes(g);
+  return '<div class="eur"><p><b>' + n + (n === 1 ? ' cartella' : ' cartelle') + ' × ' + E.euro(p) + ' = ' + E.euro(g.pot) + '</b> da dividere tra i premi</p><div class="prz">' + g.kinds.map(function (k) { return '<div class="pz"><b>' + E.KINDS[k].n + '</b><small>' + E.euro(pr[k]) + '</small></div>'; }).join('') + '</div>' +
+    '<p class="muted">L’app fa solo i conti: i soldi li raccogliete e li pagate voi.' + (d.seats.some(function (s) { return s.bot; }) ? ' I giocatori automatici non pagano e non vincono premi.' : '') + '</p></div>';
+}
 function modeOf(d) { return (d.opts || {}).mode || 'auto'; }
 function callerOf(d) { var o = d.opts || {}, c = d.seats.filter(function (s) { return s.uid === o.caller; })[0]; return c ? c.uid : d.host; }
 var CFG = {
@@ -4994,10 +5023,13 @@ var CFG = {
   botNames: ['Nonna Pina', 'Zio Ciro', 'Zia Assunta', 'Peppino', 'Carmela', 'Cugino Gigi', 'Donna Rosa', 'Tonino', 'Mimì', 'Gennaro', 'Titina', 'Nonno Vito', 'Concetta', 'Sasà', 'Filumena', 'Ciccio', 'Nunzia', 'Tore', 'Lina'],
   kicker: 'Il classico delle feste', tag: 'Cartelle sul telefono, smorfia, ambo, terno e tombola. I numeri li estrae il computer, chi di voi tiene il tabellone, oppure il vostro panariello vero. Da 2 a 20 giocatori.',
   hero: function () { return ART.hero(); },
-  defaults: function (o) { if (o.mode == null) o.mode = 'auto'; if (o.play == null) o.play = 'hand'; if (o.every == null) o.every = 0; if (o.money == null) o.money = true; if (o.tombolino == null) o.tombolino = false; if (o.boardPlays == null) o.boardPlays = true; },
+  defaults: function (o) { if (o.mode == null) o.mode = 'auto'; if (o.play == null) o.play = 'hand'; if (o.every == null) o.every = 0; if (o.money == null) o.money = true; if (o.cur == null) o.cur = 'coin'; if (o.price == null) o.price = E.EURO.def; if (o.tombolino == null) o.tombolino = false; if (o.boardPlays == null) o.boardPlays = true; },
   setOpt: function (o, op) {
     if (E.MODES.indexOf(op.mode) >= 0) o.mode = op.mode; if (E.PLAYS.indexOf(op.play) >= 0) o.play = op.play;
     if (op.every != null && E.OPT.every.indexOf(+op.every) >= 0) o.every = +op.every;
+    if (op.money === 'euro') { o.money = true; o.cur = 'euro'; op = Object.assign({}, op, { money: null }); }
+    else if (op.money != null) o.cur = 'coin';
+    if (op.price != null) { var pc = readPrice(op.price); if (pc) o.price = pc; }
     ['money', 'tombolino', 'boardPlays'].forEach(function (k) { if (op[k] != null) o[k] = String(op[k]) === '1' || op[k] === true; });
   },
   op: function (doc, from, op, isHost) {
@@ -5011,10 +5043,10 @@ var CFG = {
     return null;
   },
   startOpts: function (doc) { return { caller: callerOf(doc), purse: doc.purse || {} }; },
-  onOver: function (doc) { if (!doc.game.opts.money) return; doc.purse = doc.purse || {}; doc.game.players.forEach(function (P, i) { doc.purse[P.uid] = doc.game.final.money[i].now; }); },
+  onOver: function (doc) { if (!doc.game.opts.money || doc.game.opts.euro) return; doc.purse = doc.purse || {}; doc.game.players.forEach(function (P, i) { doc.purse[P.uid] = doc.game.final.money[i].now; }); },
   seatInfo: function (d, s) {
-    var o = d.opts || {}, b = modeOf(d) === 'board' && callerOf(d) === s.uid, k = b ? (o.boardPlays === false ? 0 : 6) : s.cards || 2;
-    return '<br>' + (b ? '<b class="good">tiene il tabellone</b>' : k + (k === 1 ? ' cartella' : ' cartelle')) + (o.money !== false ? ' · ' + coins(d.purse && d.purse[s.uid] != null ? d.purse[s.uid] : E.START) : '');
+    var o = d.opts || {}, b = modeOf(d) === 'board' && callerOf(d) === s.uid, k = cardsOf(d, s);
+    return '<br>' + (b ? '<b class="good">tiene il tabellone</b>' : k + (k === 1 ? ' cartella' : ' cartelle')) + (isEuro(o) ? ' · ' + (s.bot ? 'gioca gratis' : 'paga ' + E.euro(k * priceOf(o))) : o.money !== false ? ' · ' + coins(d.purse && d.purse[s.uid] != null ? d.purse[s.uid] : E.START) : '');
   },
   seatBtn: function (d, s, i, isHost, mine) {
     var b = modeOf(d) === 'board' && callerOf(d) === s.uid, k = s.cards || 2, u = esc(s.uid);
@@ -5024,30 +5056,43 @@ var CFG = {
   },
   options: function (d, isHost) {
     var o = d.opts || {}, M = { auto: 'li estrae il computer', board: 'uno di voi tiene il tabellone', real: 'li estraete davvero' }, P = { easy: 'l’app segna da sola', hand: 'ognuno segna i suoi', shout: 'ognuno segna i suoi e chiama i premi' };
-    if (!isHost) return '<p class="lead">Numeri: <b>' + M[o.mode || 'auto'] + '</b>. Cartelle: <b>' + P[o.play || 'hand'] + '</b>.' + (o.money !== false ? ' Si gioca con le <b>monete finte</b>.' : '') + (o.tombolino ? ' C’è anche il <b>tombolino</b>.' : '') + '</p>';
+    if (!isHost) return '<p class="lead">Numeri: <b>' + M[o.mode || 'auto'] + '</b>. Cartelle: <b>' + P[o.play || 'hand'] + '</b>.' + (isEuro(o) ? ' Ogni cartella costa <b>' + E.euro(priceOf(o)) + '</b>.' : o.money !== false ? ' Si gioca con le <b>monete finte</b>.' : '') + (o.tombolino ? ' C’è anche il <b>tombolino</b>.' : '') + '</p>' + (isEuro(o) ? euroPlan(d) : '');
     return selOpt('opt-mode', 'Chi estrae i numeri', { auto: 'Premi «Estrai» e il numero esce per tutti.', board: 'Scegli chi lo tiene con il pulsante del tabellone accanto al suo nome.', real: 'Usate il vostro panariello: tu tocchi i numeri usciti.' }[o.mode || 'auto'], o.mode || 'auto', [['auto', 'Il computer'], ['board', 'Tabellone a uno di voi'], ['real', 'Numeri veri']]) +
       (o.mode === 'board' ? selOpt('opt-boardPlays', 'Il tabellone', 'Può giocare anche lui, come 6 cartelle.', o.boardPlays === false ? 0 : 1, [[1, 'Gioca'], [0, 'Chiama e basta']]) : '') +
       (o.mode !== 'real' ? selOpt('opt-every', 'Quando esce un numero', 'Anche da solo, senza premere ogni volta.', o.every || 0, [[0, 'Quando premi'], [6, 'Ogni 6 s'], [10, 'Ogni 10 s'], [15, 'Ogni 15 s']]) : '') +
       selOpt('opt-play', 'Come si segna', { easy: 'Ideale per chi ha poca dimestichezza col telefono.', hand: 'Si toccano i numeri, ma i premi li vede l’app.', shout: 'Se non chiami il premio, non lo prendi.' }[o.play || 'hand'], o.play || 'hand', [['easy', 'Fa tutto l’app'], ['hand', 'Segno io'], ['shout', 'Come a casa']]) +
-      selOpt('opt-money', 'Premi', 'Con le monete finte ogni cartella ne costa ' + E.PRICE + '.', o.money === false ? 0 : 1, [[1, 'Monete finte'], [0, 'Solo chi ha vinto']]) +
-      selOpt('opt-tombolino', 'Tombolino', 'Un premio anche alla seconda cartella piena.', o.tombolino ? 1 : 0, [[0, 'No'], [1, 'Sì']]);
+      selOpt('opt-money', 'Premi', isEuro(o) ? 'I soldi raccolti con le cartelle si dividono tra i premi.' : 'Con le monete finte ogni cartella ne costa ' + E.PRICE + '.', o.money === false ? 0 : isEuro(o) ? 'euro' : 1, [[1, 'Monete finte'], ['euro', 'Euro'], [0, 'Solo chi ha vinto']]) +
+      (isEuro(o) ? '<div class="tt-opt row"><label for="opt-price" style="flex:1;min-width:160px"><b>Prezzo di una cartella</b><br><span class="muted" style="font-size:14px">In euro, da 0,05 a 50.</span></label><span class="eurf"><input id="opt-price" class="field" type="text" inputmode="decimal" autocomplete="off" maxlength="7" value="' + E.euro(priceOf(o)).replace(' €', '') + '"><b>€</b></span></div>' : '') +
+      selOpt('opt-tombolino', 'Tombolino', 'Un premio anche alla seconda cartella piena.', o.tombolino ? 1 : 0, [[0, 'No'], [1, 'Sì']]) + (isEuro(o) ? euroPlan(d) : '');
   },
   duration: function (d) { var e = (d.opts || {}).every; return 'Dura circa ' + (e ? Math.max(6, Math.round(76 * e / 60)) : 15) + ' minuti.'; },
   drive: function (g) { if (g.opts.play === 'shout') g.players.forEach(function (P, p) { if (P.bot && BOT.decide(g, p)) botStep(p, 1800 + Math.random() * 2500, 'n' + g.drawn.length); }); },
-  playerSub: function (g, i) { var P = g.players[i]; return (P.board ? 'tabellone' : P.cards.length + (P.cards.length === 1 ? ' cartella' : ' cartelle')) + (g.opts.money ? ' · ' + coins(E.money(g)[i].now) : ''); },
+  playerSub: function (g, i) { var P = g.players[i]; return (P.board ? 'tabellone' : P.cards.length + (P.cards.length === 1 ? ' cartella' : ' cartelle')) + (g.opts.euro ? ' · ' + (P.cpu ? 'gioca gratis' : 'pagato ' + E.euro(P.cost)) : g.opts.money ? ' · ' + coins(E.money(g)[i].now) : ''); },
   overHead: function (g, me) {
     var W = g.winners, iw = W.indexOf(me) >= 0, t = g.awards.some(function (a) { return a.k === 'tombola'; });
     return '<h2>' + (iw ? 'Tombola! Hai vinto!' : t ? 'Tombola di ' + W.map(function (p) { return esc(g.players[p].nick); }).join(' e ') + '!' : 'Partita finita') + '</h2><p class="lead">Sono usciti ' + g.drawn.length + ' numeri.</p>';
   },
-  overTable: function (g) { return prizeTable(g) + (g.opts.money ? '<table class="tab"><tr><th>Monete finte</th><th class="num">Vinte</th><th>Adesso</th></tr>' + g.final.order.map(function (p) { var m = g.final.money[p]; return '<tr><td>' + pname(g, p) + '</td><td class="num">' + (m.win ? '+' + m.win : '0') + '</td><td>' + coinTag(m.now) + '</td></tr>'; }).join('') + '</table>' : ''); },
+  overTable: function (g) { return prizeTable(g) + (g.opts.euro ? euroTable(g) : g.opts.money ? '<table class="tab"><tr><th>Monete finte</th><th class="num">Vinte</th><th>Adesso</th></tr>' + g.final.order.map(function (p) { var m = g.final.money[p]; return '<tr><td>' + pname(g, p) + '</td><td class="num">' + (m.win ? '+' + m.win : '0') + '</td><td>' + coinTag(m.now) + '</td></tr>'; }).join('') + '</table>' : ''); },
   menu: null,
   intro: [['Benvenuti alla Tombola', 'goal'], ['Chi estrae i numeri', 'draw'], ['Come si segna', 'mark'], ['I premi', 'prizes']]
 };
+function euroTable(g) {
+  return '<table class="tab eurt"><tr><th>In euro</th><th class="num">Pagato</th><th class="num">Vinto</th><th class="num">Saldo</th></tr>' + g.final.order.filter(function (p) { return !g.players[p].cpu; }).map(function (p) {
+    var m = g.final.money[p]; return '<tr><td>' + pname(g, p) + '</td><td class="num">' + E.euro(m.cost) + '</td><td class="num"><b>' + E.euro(m.win) + '</b></td><td class="num">' + (m.now > 0 ? '+' : '') + E.euro(m.now) + '</td></tr>';
+  }).join('') + '</table><p class="muted">Raccolti ' + E.euro(g.pot) + '. L’app fa solo i conti: i soldi li pagate voi.</p>';
+}
+// il prezzo scritto a mano: si controlla prima di mandarlo al tavolo
+document.addEventListener('change', function (ev) {
+  if (ev.target.id !== 'opt-price') return;
+  var c = readPrice(ev.target.value);
+  if (c) ev.target.value = E.euro(c).replace(' €', '');
+  else { ev.stopPropagation(); ev.target.value = E.euro(priceOf(App.doc.opts)).replace(' €', ''); toast('Scrivi un prezzo da 0,05 a 50 euro.'); }
+}, true);
 function prizeTable(g) {
   var pr = E.prizes(g);
-  return '<table class="tab"><tr><th>Premio</th><th>Chi l’ha vinto</th><th>' + (g.opts.money ? 'Monete' : '') + '</th></tr>' + g.kinds.map(function (k) {
+  return '<table class="tab"><tr><th>Premio</th><th>Chi l’ha vinto</th><th>' + (g.opts.euro ? 'Euro' : g.opts.money ? 'Monete' : '') + '</th></tr>' + g.kinds.map(function (k) {
     var a = g.awards.filter(function (x) { return x.k === k; })[0], ps = a ? a.who.map(function (w) { return w.p; }).filter(function (x, i, l) { return l.indexOf(x) === i; }) : [];
-    return '<tr><td><b>' + E.KINDS[k].n + '</b></td><td>' + (ps.length ? ps.map(function (p) { return pname(g, p); }).join(', ') : '–') + '</td><td>' + (g.opts.money ? pr[k] : '') + '</td></tr>';
+    return '<tr><td><b>' + E.KINDS[k].n + '</b></td><td>' + (ps.length ? ps.map(function (p) { return pname(g, p); }).join(', ') : '–') + '</td><td>' + (g.opts.euro ? E.euro(pr[k]) : g.opts.money ? pr[k] : '') + '</td></tr>';
   }).join('') + '</table>';
 }
 Coach.setup({ bots: 4, startText: 'Vuoi vedere come funziona? Prova una partita con i giocatori automatici.',
@@ -5057,7 +5102,7 @@ Coach.setup({ bots: 4, startText: 'Vuoi vedere come funziona? Prova una partita 
     if (g.opts.play === 'easy') return 'I numeri si segnano da soli: tu estrai e guarda le tue cartelle.';
     return 'Se il numero uscito è sulle tue cartelle, <b>toccalo per segnarlo</b>. Poi estrai il prossimo.';
   } });
-Score.setup({ game: 'tombola', result: function (g) { if (!g.final) return null; return g.players.map(function (P, i) { return { won: g.winners.indexOf(i) >= 0, place: g.final.place[i], score: g.opts.money ? g.final.money[i].win : g.final.money[i].pts }; }); } });
+Score.setup({ game: 'tombola', result: function (g) { if (!g.final) return null; return g.players.map(function (P, i) { return { won: g.winners.indexOf(i) >= 0, place: g.final.place[i], score: g.opts.money && !g.opts.euro ? g.final.money[i].win : g.final.money[i].pts }; }); } });
 Turns.setup({ decider: function () { return null; }, onTimeout: function () { return false; } });
 Net.setLobbyInfo(function (d) { return { max: 20, note: { auto: '', board: 'con il tabellone', real: 'con i numeri veri' }[modeOf(d)] }; });
 
@@ -5316,7 +5361,15 @@ function render() {
   Game.unmount();
   if (App.screen === 'lobby') root.innerHTML = lobbyHTML();
   else if (!App.doc) root.innerHTML = '<div class="wrap lobby"><p class="muted">' + esc(App.status || 'Mi siedo al tavolo…') + '</p></div>';
-  else root.innerHTML = roomHTML();
+  else {
+    // la sala si ridisegna a ogni novità: quello che l'host sta scrivendo in un'opzione non si perde
+    var ae = document.activeElement, w = ae && ae.tagName === 'INPUT' && /^opt-/.test(ae.id) ? { id: ae.id, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
+    root.innerHTML = roomHTML();
+    var f = w && document.getElementById(w.id); if (f) { f.focus({ preventScroll: true }); f.value = w.v; try { f.setSelectionRange(w.a, w.b); } catch (e) {}
+      // il valore rimesso a mano non fa scattare «change»: lo si manda all'uscita dal campo o con Invio
+      if (w.v !== f.defaultValue) { var go = function (e) { if (!f.isConnected || (e.type === 'keydown' && e.key !== 'Enter')) return; if (f.value !== f.defaultValue) f.dispatchEvent(new Event('change', { bubbles: true })); }; f.addEventListener('blur', go); f.addEventListener('keydown', go); }
+    }
+  }
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }
@@ -5587,9 +5640,9 @@ var Game = makeGame({
   players: function (g, me) {
     var M = E.money(g), k = E.curKind(g);
     return g.players.map(function (P, i) {
-      var miss = P.cards.length && k ? E.missing(g, i) : null, near = miss === 1 && g.phase === 'play' && E.KINDS[k].need >= 4;
+      var miss = P.cards.length && k && !P.cpu ? E.missing(g, i) : null, near = miss === 1 && g.phase === 'play' && E.KINDS[k].need >= 4;
       var won = g.awards.filter(function (a) { return a.who.some(function (w) { return w.p === i; }); }).length;
-      return plate(g, i, me, { cls: (near ? 'near' : '') + (won ? ' ok' : ''), sub: near ? '<b class="th">' + (i === me ? 'ti manca 1!' : 'manca 1!') + '</b>' : g.opts.money ? coins(M[i].now) : P.board ? 'tabellone' : P.cards.length + ' cart.', right: won ? '★' + (won > 1 ? won : '') : '' });
+      return plate(g, i, me, { cls: (near ? 'near' : '') + (won ? ' ok' : ''), sub: near ? '<b class="th">' + (i === me ? 'ti manca 1!' : 'manca 1!') + '</b>' : g.opts.euro && M[i].win ? '<b>+' + E.euro(M[i].win) + '</b>' : g.opts.money && !g.opts.euro ? coins(M[i].now) : P.board ? 'tabellone' : P.cards.length + ' cart.', right: won ? '★' + (won > 1 ? won : '') : '' });
     }).join('');
   },
   mid: function (g, me) {
@@ -5599,7 +5652,7 @@ var Game = makeGame({
       '<div class="last" aria-label="Ultimi numeri usciti">' + g.drawn.slice(-7, -1).reverse().map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div></div>';
     var prz = '<div class="prz">' + g.kinds.map(function (k) {
       var a = g.awards.filter(function (x) { return x.k === k; })[0], ps = a ? a.who.map(function (w) { return w.p; }).filter(function (x, i, l) { return l.indexOf(x) === i; }) : [];
-      return '<div class="pz' + (a ? ' done' : k === cur ? ' cur' : '') + '"><b>' + E.KINDS[k].n + '</b><small>' + (ps.length ? ps.map(function (p) { return esc(g.players[p].nick); }).join(', ') : g.opts.money ? coins(pr[k]) : 'in palio') + '</small></div>';
+      return '<div class="pz' + (a ? ' done' : k === cur ? ' cur' : '') + '"><b>' + E.KINDS[k].n + '</b><small>' + (ps.length ? ps.map(function (p) { return esc(g.players[p].nick); }).join(', ') : g.opts.money ? amount(g, pr[k]) : 'in palio') + '</small></div>';
     }).join('') + '</div>';
     var ctl = '';
     if (g.phase === 'over') ctl = '<button class="btn" data-act="showover">Premi e classifica</button>';

@@ -22,9 +22,9 @@ var Game = makeGame({
   players: function (g, me) {
     var M = E.money(g), k = E.curKind(g);
     return g.players.map(function (P, i) {
-      var miss = P.cards.length && k ? E.missing(g, i) : null, near = miss === 1 && g.phase === 'play' && E.KINDS[k].need >= 4;
+      var miss = P.cards.length && k && !P.cpu ? E.missing(g, i) : null, near = miss === 1 && g.phase === 'play' && E.KINDS[k].need >= 4;
       var won = g.awards.filter(function (a) { return a.who.some(function (w) { return w.p === i; }); }).length;
-      return plate(g, i, me, { cls: (near ? 'near' : '') + (won ? ' ok' : ''), sub: near ? '<b class="th">' + (i === me ? 'ti manca 1!' : 'manca 1!') + '</b>' : g.opts.money ? coins(M[i].now) : P.board ? 'tabellone' : P.cards.length + ' cart.', right: won ? '★' + (won > 1 ? won : '') : '' });
+      return plate(g, i, me, { cls: (near ? 'near' : '') + (won ? ' ok' : ''), sub: near ? '<b class="th">' + (i === me ? 'ti manca 1!' : 'manca 1!') + '</b>' : g.opts.euro && M[i].win ? '<b>+' + E.euro(M[i].win) + '</b>' : g.opts.money && !g.opts.euro ? coins(M[i].now) : P.board ? 'tabellone' : P.cards.length + ' cart.', right: won ? '★' + (won > 1 ? won : '') : '' });
     }).join('');
   },
   mid: function (g, me) {
@@ -34,7 +34,7 @@ var Game = makeGame({
       '<div class="last" aria-label="Ultimi numeri usciti">' + g.drawn.slice(-7, -1).reverse().map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div></div>';
     var prz = '<div class="prz">' + g.kinds.map(function (k) {
       var a = g.awards.filter(function (x) { return x.k === k; })[0], ps = a ? a.who.map(function (w) { return w.p; }).filter(function (x, i, l) { return l.indexOf(x) === i; }) : [];
-      return '<div class="pz' + (a ? ' done' : k === cur ? ' cur' : '') + '"><b>' + E.KINDS[k].n + '</b><small>' + (ps.length ? ps.map(function (p) { return esc(g.players[p].nick); }).join(', ') : g.opts.money ? coins(pr[k]) : 'in palio') + '</small></div>';
+      return '<div class="pz' + (a ? ' done' : k === cur ? ' cur' : '') + '"><b>' + E.KINDS[k].n + '</b><small>' + (ps.length ? ps.map(function (p) { return esc(g.players[p].nick); }).join(', ') : g.opts.money ? amount(g, pr[k]) : 'in palio') + '</small></div>';
     }).join('') + '</div>';
     var ctl = '';
     if (g.phase === 'over') ctl = '<button class="btn" data-act="showover">Premi e classifica</button>';

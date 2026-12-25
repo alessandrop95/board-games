@@ -1,4 +1,4 @@
-/* ===== Skyjo: carte disegnate da zero (numero grande su un paesaggio piatto per fascia, dorso con la mongolfiera) e icone =====
+/* ===== Skyjo: carte disegnate da zero (fronte per fasce di valore, dorso con la mongolfiera) e icone =====
    Le fasce di colore aiutano a leggere il tavolo a colpo d'occhio:
    notte (−2, −1), nuvole (0), colline (1–4), sole (5–8), temporale (9–12). */
 var SKArt = (function () {
@@ -19,52 +19,87 @@ var SKArt = (function () {
       '<radialGradient id="sk-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="sk-moon" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e9d58a"/></radialGradient>' +
       '<linearGradient id="sk-shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>' +
-      '<clipPath id="sk-clip"><rect width="100" height="140" rx="13"/></clipPath>' +
+      '<clipPath id="sk-clip"><rect x="6" y="6" width="88" height="128" rx="8"/></clipPath>' +
       '</defs></svg>';
   }
 
-  /* ---------- motivi delle fasce: un paesaggio piatto per ogni fascia, sempre nella metà bassa ---------- */
-  var SKY = { neg: '#3a2f8f', zero: '#57b7ea', low: '#3fae6a', mid: '#ffc93c', high: '#ee5b45', star: '#7a3fc0' };
+  /* ---------- motivi delle fasce ---------- */
   function cloud(x, y, s, fill, op) {
-    return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" opacity="' + (op == null ? 1 : op) + '" d="M-24 8a10 10 0 0 1 1-20 15 15 0 0 1 28-3 11 11 0 0 1 17 9 7.500 7.500 0 0 1 0 14z" fill="' + (fill || '#fff') + '"/>';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" opacity="' + (op == null ? 1 : op) + '"><path d="M-22 6a10 10 0 0 1 4-18a13 13 0 0 1 24-4a10 10 0 0 1 16 8a8 8 0 0 1-2 14z" fill="' + (fill || '#fff') + '"/></g>';
   }
-  function dots(l, fill) { return l.map(function (d) { return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="' + d[2] + '" fill="' + fill + '"/>'; }).join(''); }
-  function motif(b) {
-    if (b === 'neg') return dots([[72, 20, 1.8], [88, 44, 1.4], [14, 54, 1.6], [30, 12, 1.4], [90, 84, 1.8], [10, 88, 1.3]], '#ffe9a8') + '<path d="M84 14a14 14 0 1 0 8 22 12 12 0 0 1-8-22z" fill="#ffe9a8"/><path d="M0 116L22 94l16 16 20-24 24 26 18-14v42H0z" fill="#2a2170"/><path d="M0 128l30-14 26 12 44-16v30H0z" fill="#1c164f"/>';
-    if (b === 'zero') return '<circle cx="80" cy="24" r="13" fill="#fff3b8"/>' + cloud(26, 116, 1.25, '#fff', .55) + cloud(74, 122, 1.35, '#fff', .8) + cloud(40, 136, 1.6, '#fff');
-    if (b === 'low') return '<circle cx="80" cy="24" r="11" fill="#fff0a3"/><path d="M0 112C22 92 44 96 62 108c14 8 26 6 38-2v34H0z" fill="#2b9155"/><path d="M0 130c26-16 52-14 100-6v16H0z" fill="#1e7443"/><path d="M80 112l8-20 8 20zM68 118l7-17 7 17z" fill="#14582f"/>';
-    if (b === 'mid') { for (var i = 0, r = ''; i < 9; i++) r += '<path d="M46 60h8l-4-26z" transform="rotate(' + (-80 + i * 20) + ' 50 134)" fill="#fff" opacity=".5"/>'; return '<g transform="translate(0 2)">' + r + '</g><circle cx="50" cy="136" r="36" fill="#f58a1f"/><circle cx="50" cy="136" r="26" fill="#ffd972"/>'; }
-    if (b === 'star') return dots([[14, 40, 2], [86, 54, 2.4], [22, 104, 1.8], [80, 108, 2], [64, 16, 1.8]], '#ffe9a8');
-    return cloud(28, 114, 1.4, '#a92c2c') + cloud(74, 108, 1.5, '#8a2030') + '<path d="M60 104H46l-8 20h9l-5 16 20-22H51z" fill="#ffd84a"/>' + '<path d="M16 126l-4 9M28 126l-4 9M76 124l-4 9M88 124l-4 9" stroke="#ffc3b5" stroke-width="3" stroke-linecap="round"/>';
+  function sparkle(x, y, r, op) { return '<path d="M' + x + ' ' + (y - r) + 'Q' + (x + r * .18) + ' ' + (y - r * .18) + ' ' + (x + r) + ' ' + y + 'Q' + (x + r * .18) + ' ' + (y + r * .18) + ' ' + x + ' ' + (y + r) + 'Q' + (x - r * .18) + ' ' + (y + r * .18) + ' ' + (x - r) + ' ' + y + 'Q' + (x - r * .18) + ' ' + (y - r * .18) + ' ' + x + ' ' + (y - r) + 'Z" fill="#fff6c8" opacity="' + (op || .9) + '"/>'; }
+  function motif(b, v) {
+    var o = '';
+    if (b === 'neg') {
+      o += '<circle cx="74" cy="30" r="13" fill="url(#sk-moon)"/><circle cx="80" cy="25" r="11" fill="#2a2179"/>';
+      [[20, 22, 3.2], [36, 14, 2], [58, 40, 2.4], [16, 50, 1.6], [84, 58, 2.2], [30, 118, 2.2], [76, 120, 3], [12, 96, 1.8], [88, 98, 1.6], [54, 126, 1.6]].forEach(function (s) { o += sparkle(s[0], s[1], s[2] * 1.6, .85); });
+      o += '<path d="M6 134 L6 118 Q28 110 50 118 T94 114 L94 134Z" fill="#100b36" opacity=".8"/>';
+    } else if (b === 'zero') {
+      o += '<circle cx="78" cy="26" r="26" fill="url(#sk-glow)"/>' + cloud(30, 30, .8, '#fff', .85) + cloud(78, 112, 1.2, '#fff', .95) + cloud(26, 124, 1, '#e8f8ff', .95) + cloud(60, 128, .9, '#fff', 1);
+    } else if (b === 'low') {
+      o += '<circle cx="76" cy="28" r="9" fill="#fff5b0" opacity=".9"/>' + cloud(28, 28, .55, '#fff', .8);
+      o += '<path d="M6 112 Q30 92 56 108 T94 100 L94 134 L6 134Z" fill="#2c8a3e"/><path d="M6 124 Q40 104 70 120 T94 116 L94 134 L6 134Z" fill="#1f6d2f"/>';
+      o += '<g transform="translate(76 100)"><rect x="-1.2" y="0" width="2.4" height="8" fill="#5b3a1a"/><circle cx="0" cy="-2" r="6" fill="#1b5e2a"/><circle cx="-3" cy="0" r="4" fill="#24733a"/></g>';
+      [[22, 122], [34, 128], [46, 120]].forEach(function (f) { o += '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="1.8" fill="#ffe36b"/><circle cx="' + f[0] + '" cy="' + f[1] + '" r=".8" fill="#e86a1f"/>'; });
+    } else if (b === 'mid') {
+      var rays = ''; for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8; rays += '<path d="M50 74 L' + (50 + Math.cos(a - .09) * 90).toFixed(1) + ' ' + (74 + Math.sin(a - .09) * 90).toFixed(1) + ' L' + (50 + Math.cos(a + .09) * 90).toFixed(1) + ' ' + (74 + Math.sin(a + .09) * 90).toFixed(1) + 'Z" fill="#fff" opacity=".22"/>'; }
+      o += rays + '<circle cx="50" cy="74" r="34" fill="url(#sk-sun)" opacity=".85"/><circle cx="50" cy="74" r="34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>';
+    } else if (b === 'star') {
+      for (var j = 0; j < 12; j++) { var aa = j * Math.PI / 6; o += '<path d="M50 70 L' + (50 + Math.cos(aa - .07) * 90).toFixed(1) + ' ' + (70 + Math.sin(aa - .07) * 90).toFixed(1) + ' L' + (50 + Math.cos(aa + .07) * 90).toFixed(1) + ' ' + (70 + Math.sin(aa + .07) * 90).toFixed(1) + 'Z" fill="#ffd75e" opacity=".14"/>'; }
+      [[18, 20, 2.6], [82, 24, 2], [14, 112, 2.2], [86, 116, 2.8], [30, 48, 1.4], [74, 96, 1.6]].forEach(function (s) { o += sparkle(s[0], s[1], s[2] * 1.6, .9); });
+    } else {
+      o += '<path d="M6 6 H94 V50 Q70 58 50 50 T6 48Z" fill="#6b1410" opacity=".35"/>' + cloud(34, 28, 1.3, '#5a2a3a', .9) + cloud(70, 22, 1.1, '#6e3346', .9);
+      o += '<path d="M84 30 L77 46 L83 46 L76 62 L90 42 L84 42 L90 30Z" fill="#ffe14d" stroke="#fff6c0" stroke-width="1" stroke-linejoin="round"/>';
+      for (var k = 0; k < 9; k++) o += '<path d="M' + (14 + k * 9) + ' ' + (104 + (k % 3) * 6) + ' l-4 10" stroke="#ffd2c4" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>';
+    }
+    return o;
   }
 
   /* ---------- carta ---------- */
   var cache = {};
-  var FONT = 'font-family="Lexend,system-ui,sans-serif" font-weight="800"';
-  function num(x, y, size, v, b, anchor) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" ' + FONT + ' font-size="' + size + '" letter-spacing="-' + (size * .05).toFixed(1) + '" fill="' + (b === 'mid' ? '#5a2b00' : '#fff') + '">' + lab(v) + '</text>'; }
+  function num(x, y, size, v, b, anchor) {
+    var t = lab(v), sw = size * .16;
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" font-family="\'Baloo 2\',Nunito,system-ui,sans-serif" font-weight="800" font-size="' + size + '" fill="' + INK[b] + '" opacity=".45" transform="translate(' + (size * .04).toFixed(1) + ' ' + (size * .06).toFixed(1) + ')">' + t + '</text>' +
+      '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" font-family="\'Baloo 2\',Nunito,system-ui,sans-serif" font-weight="800" font-size="' + size + '" fill="#fff" stroke="' + INK[b] + '" stroke-width="' + sw.toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + t + '</text>';
+  }
   function starPath(cx, cy, R) {
     var d = ''; for (var k = 0; k < 10; k++) { var r = k % 2 ? R * .45 : R, a = -Math.PI / 2 + k * Math.PI / 5; d += (k ? 'L' : 'M') + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1); }
     return d + 'Z';
   }
-  function bigStar(cx, cy, R) { return '<path d="' + starPath(cx, cy, R) + '" fill="#ffd84a" stroke="#ffd84a" stroke-width="' + (R * .16).toFixed(1) + '" stroke-linejoin="round"/>'; }
+  function bigStar(cx, cy, R) { return '<path d="' + starPath(cx, cy, R) + '" fill="url(#sk-star)" stroke="#fff6c8" stroke-width="' + (R * .07).toFixed(1) + '" stroke-linejoin="round"/><path d="' + starPath(cx - R * .05, cy - R * .08, R * .55) + '" fill="#fff" opacity=".28"/>'; }
   function face(v, mini) {
     var key = v + (mini ? 'm' : ''); if (cache[key]) return cache[key];
-    var b = band(v), wide = lab(v).length > 1;
-    var o = '<svg class="skc-svg" viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" rx="13" fill="' + SKY[b] + '"/>';
-    if (!mini) o += '<g clip-path="url(#sk-clip)">' + motif(b) + '</g>';
-    if (v === STAR) o += bigStar(50, mini ? 74 : 66, mini ? 38 : 32) + (mini ? '' : '<text x="50" y="126" text-anchor="middle" ' + FONT + ' font-size="13" fill="#fff">JOLLY 0</text>');
-    else if (mini) o += num(48, 97, wide ? 66 : 80, v, b);
-    else o += num(48, 85, wide ? 60 : 72, v, b) + num(8, 24, 17, v, b, 'start');
-    return (cache[key] = o + '</svg>');
+    var b = band(v), o = '<svg class="skc-svg" viewBox="0 0 100 140" aria-hidden="true">' +
+      '<rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-b-' + b + ')"/>' +
+      '<g clip-path="url(#sk-clip)">' + motif(b, v) + '</g>' +
+      '<rect x="6" y="6" width="88" height="128" rx="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>';
+    if (v === STAR) o += mini ? bigStar(50, 74, 40) : bigStar(50, 72, 32) + bigStar(17, 22, 9) + bigStar(83, 118, 9) + '<text x="50" y="126" text-anchor="middle" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="13" fill="#fff6c8" letter-spacing="1">JOLLY · 0</text>';
+    else if (mini) o += num(50, 92, 66, v, b);
+    else o += num(50, 92, 56, v, b) + num(15, 27, 19, v, b) + '<g transform="rotate(180 50 70)">' + num(15, 27, 19, v, b) + '</g>';
+    o += '<rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-shine)"/><rect x="1" y="1" width="98" height="138" rx="11" fill="none" stroke="' + INK[b] + '" stroke-opacity=".7" stroke-width="2"/></svg>';
+    return (cache[key] = o);
   }
-  function balloon(x, y, s) {   // mongolfiera a spicchi
-    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0-32c18 0 27 13 27 26C27 7 14 14 8 22H-8C-14 14-27 7-27-6-27-19-18-32 0-32z" fill="#ff6a4d"/><path d="M0-32c10 0 15 13 15 26C15 7 8 14 4.500 22h-9C-8 14-15 7-15-6-15-19-10-32 0-32z" fill="#ffd84a"/><path d="M0-32c4 0 6 13 6 26C6 7 3 14 2 22h-4C-3 14-6 7-6-6-6-19-4-32 0-32z" fill="#fff"/>' +
-      '<path d="M-7 23l2 8M7 23l-2 8" stroke="#fff" stroke-width="1.500"/><path d="M-6.500 31h13l-1.500 9H-5z" fill="#fff"/></g>';
+  function balloon(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
+      '<path d="M0 -30 C20 -30 26 -12 18 2 C13 10 7 14 5 20 L-5 20 C-7 14 -13 10 -18 2 C-26 -12 -20 -30 0 -30Z" fill="url(#sk-balloon)"/>' +
+      '<path d="M0 -30 C9 -30 11 -12 8 2 C6 10 3 14 2.4 20 L-2.4 20 C-3 14 -6 10 -8 2 C-11 -12 -9 -30 0 -30Z" fill="url(#sk-balloon2)"/>' +
+      '<path d="M-12 -22 C-16 -12 -14 -2 -9 6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M-5 20 L-4 27 M5 20 L4 27" stroke="#5b3a1a" stroke-width="1"/><rect x="-5" y="27" width="10" height="7" rx="1.5" fill="url(#sk-basket)" stroke="#4a2c10" stroke-width=".8"/></g>';
   }
   var backCache = null, backMini = null;
   function back(mini) {
-    if (mini) return backMini || (backMini = '<svg class="skc-svg" viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" rx="13" fill="#1d3f94"/>' + balloon(50, 64, 1.35) + '</svg>');
-    return backCache || (backCache = '<svg class="skc-svg" viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" rx="13" fill="#1d3f94"/><g clip-path="url(#sk-clip)"><circle cx="50" cy="62" r="42" fill="#2b57bd"/>' + cloud(20, 34, .6, '#fff', .3) + cloud(84, 82, .7, '#fff', .3) + cloud(18, 126, 1.3, '#3f70d8') + cloud(78, 132, 1.5, '#3f70d8') + '</g>' + balloon(50, 62, 1.05) + '<rect x="4" y="4" width="92" height="132" rx="10" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/></svg>');
+    if (mini) return backMini || (backMini = '<svg class="skc-svg" viewBox="0 0 100 140" aria-hidden="true"><rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-back)"/>' +
+      '<rect x="7" y="7" width="86" height="126" rx="8" fill="none" stroke="#ffd75e" stroke-opacity=".8" stroke-width="4"/>' + balloon(50, 66, 1.45) + '<rect x="1" y="1" width="98" height="138" rx="11" fill="none" stroke="#0a1f50" stroke-width="3"/></svg>');
+    if (backCache) return backCache;
+    var c = '';
+    [[14, 22, .4], [70, 16, .35], [84, 60, .3], [10, 84, .35], [62, 104, .3], [24, 128, .4], [86, 124, .32]].forEach(function (q) { c += cloud(q[0], q[1], q[2], '#fff', .16); });
+    return (backCache = '<svg class="skc-svg" viewBox="0 0 100 140" aria-hidden="true"><rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-back)"/>' +
+      '<g clip-path="url(#sk-clip)">' + c + '</g>' +
+      '<rect x="6" y="6" width="88" height="128" rx="8" fill="none" stroke="#ffd75e" stroke-opacity=".75" stroke-width="1.6"/><rect x="10" y="10" width="80" height="120" rx="6" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<ellipse cx="50" cy="62" rx="30" ry="34" fill="#0d2a6b" stroke="#ffd75e" stroke-width="1.6"/><ellipse cx="50" cy="62" rx="30" ry="34" fill="url(#sk-glow)" opacity=".35"/>' +
+      balloon(50, 62, .95) +
+      '<text x="50" y="118" text-anchor="middle" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="17" letter-spacing="2" fill="#ffd75e" stroke="#0d2a6b" stroke-width="2.4" paint-order="stroke">SKYJO</text>' +
+      '<rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-shine)"/><rect x="1" y="1" width="98" height="138" rx="11" fill="none" stroke="#0a1f50" stroke-width="2"/></svg>');
   }
   // carta completa con le due facce (per girarla in 3D): up = scoperta
   function card(v, up, o) {
@@ -97,15 +132,15 @@ var SKArt = (function () {
       '<rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-a-' + k + ')"/><rect x="6" y="6" width="88" height="128" rx="8" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/>' +
       '<circle cx="50" cy="60" r="30" fill="#fff" fill-opacity=".22"/><circle cx="50" cy="60" r="30" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>' +
       '<g transform="translate(26 36) scale(2)" color="#fff" style="color:#fff">' + (AG[k] || '') + '</g>' +
-      '<rect x="10" y="102" width="80" height="26" rx="6" fill="#0b1f4a" fill-opacity=".55"/><text x="50" y="120" text-anchor="middle" font-family="Lexend,Nunito,sans-serif" font-weight="800" font-size="' + (ANAME[k].length > 9 ? 12.5 : 15) + '" fill="#fff">' + ANAME[k] + '</text>' +
-      '<text x="12" y="22" font-family="Lexend,Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff" opacity=".85">AZIONE</text>' +
+      '<rect x="10" y="102" width="80" height="26" rx="6" fill="#0b1f4a" fill-opacity=".55"/><text x="50" y="120" text-anchor="middle" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="' + (ANAME[k].length > 9 ? 12.5 : 15) + '" fill="#fff">' + ANAME[k] + '</text>' +
+      '<text x="12" y="22" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff" opacity=".85">AZIONE</text>' +
       '<rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-shine)"/><rect x="1" y="1" width="98" height="138" rx="11" fill="none" stroke="' + c[1] + '" stroke-width="2"/></svg>');
   }
   var abackC = null;
   function aback() {
     return abackC || (abackC = '<svg class="skc-svg" viewBox="0 0 100 140" aria-hidden="true"><rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-aback)"/>' +
       '<rect x="6" y="6" width="88" height="128" rx="8" fill="none" stroke="#ffd75e" stroke-opacity=".75" stroke-width="1.6"/>' + bigStar(50, 60, 26) +
-      '<text x="50" y="114" text-anchor="middle" font-family="Lexend,Nunito,sans-serif" font-weight="800" font-size="15" letter-spacing="1.5" fill="#ffd75e" stroke="#24104f" stroke-width="2.4" paint-order="stroke">AZIONE</text>' +
+      '<text x="50" y="114" text-anchor="middle" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="15" letter-spacing="1.5" fill="#ffd75e" stroke="#24104f" stroke-width="2.4" paint-order="stroke">AZIONE</text>' +
       '<rect x="1" y="1" width="98" height="138" rx="11" fill="url(#sk-shine)"/><rect x="1" y="1" width="98" height="138" rx="11" fill="none" stroke="#14082e" stroke-width="2"/></svg>');
   }
   // carta Azione (k = tipo; null = dorso)
