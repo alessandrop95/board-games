@@ -72,7 +72,7 @@ with sync_playwright() as p:
     A.wait_for_function('G().players[myIdx()].table.filter(function(c){return c.k==="sas"}).length === 2', timeout=15000)
     t('Bacchette: due sashimi insieme, le bacchette passano via', not js(A, 'G().players[myIdx()].table.some(function(c){return c.k==="cho"})'))
     # fine della manche e della partita
-    host(A, "g.round=3;g.players.forEach(function(Q){Q.hand=[Q.hand[0]||'tem'];Q.pick=null});g.players[%d].hand=['pud'];g.players[%d].pud=2;g.players[%d].pud=0;g.players[%d].pud=1" % (a, a, b, bot))
+    host(A, "g.round=3;g.players.forEach(function(Q){Q.hand=['tem'];Q.pick=null});g.players[%d].hand=['pud'];g.players[%d].pud=2;g.players[%d].pud=0;g.players[%d].pud=1" % (a, a, b, bot))
     A.wait_for_function('G().players[myIdx()].hand.length === 1', timeout=10000); idle(A)
     click(A, '.hcard[data-i="0"]'); click(A, '[data-act=dopick]'); B.wait_for_function('G().players[myIdx()].hand.length === 1', timeout=10000); idle(B); click(B, '.hcard[data-i="0"]'); click(B, '[data-act=dopick]')
     for P in (A, B): P.wait_for_function("G().phase === 'over'", timeout=20000)
