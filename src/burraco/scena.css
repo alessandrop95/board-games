@@ -1,0 +1,6 @@
+/* Burraco: tre posti in riga, i giochi calati in due fasce, la mano sulla sponda */
+.sc .gv-opp { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding-inline: 8px; } .sc .opp { max-width: none; min-width: 0; display: grid; padding: 6px 8px; } .sc .opp-h b { max-width: 100%; } .sc .opp-s .tag.ok { display: none; } .sc .opp.sc-ok .opp-h b { color: var(--w-acc); }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .opp { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 3px 8px; } .sc .opp-h .pv { width: 24px; height: 24px; } .sc .piles { padding: 2px 8px; gap: 14px; } .sc .piles .deck .skc, .sc .pstack .skc { --cw: 44px; } .sc .pstack .skc { margin-left: -31px; } .sc .pempty { width: 44px; height: 62px; } .sc .melds { gap: 4px; } .sc .mside { padding-block: 5px; } .sc .mside h4 { font-size: 13px; margin: 0; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc[data-fam="d"] .gv { grid-template-rows: auto auto auto minmax(0, 1fr) auto; grid-template-areas: 'top top' 'dock dock' 'opp prompt' 'melds me' 'piles me'; } }

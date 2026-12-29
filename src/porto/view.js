@@ -19,7 +19,7 @@ var Game = (function () {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
     if (mkKey !== g.turnN) { mkKey = g.turnN; mk = { give: null, get: null, open: false }; }
-    setHTML('gv-info', '<b>Il Porto</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Porto chiuso' : 'Giro ' + g.round + (g.last ? ' (ultimo)' : '')) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Il Porto</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Porto chiuso' : 'Giro ' + g.round + (g.last ? ' (ultimo)' : '')) + ' · tavolo ' + esc(App.code)) + '</span>');
     setHTML('gv-pl', players(g, me));
     setHTML('gv-mid', mid(g, me));
     setHTML('gv-me', mePanel(g, me));
@@ -107,11 +107,6 @@ var Game = (function () {
     }
   }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2000); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '', cols = ['#7fc4e8', '#f4f1ea', '#e8742e', '#9b5fe0', '#ffd36b'];
-    for (var i = 0; i < 50; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock, market: market$, trade: trade };
 })();

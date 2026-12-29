@@ -1,0 +1,2 @@
+/* Alveare: le celle si misurano sulla scena, così il favo si vede sempre intero */
+.sc .hive-w { width: min(100cqw - 20px, (100cqh - 14px) * 1.104); } .sc .gv-me p.hint { display: none; }

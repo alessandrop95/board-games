@@ -30,13 +30,6 @@ var POArt = (function () {
     return '<svg class="shp" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 6v38" stroke="#5a3a1a" stroke-width="3"/><path d="M62 9c16 6 22 18 20 31H62z" fill="#fff6e0" stroke="#c9a86a" stroke-width="1.6"/><path d="M58 13c-12 6-16 16-15 27h15z" fill="#f3e4c0" stroke="#c9a86a" stroke-width="1.6"/>' +
       '<path d="M60 6l12 4-12 4z" fill="#e2524a"/><path d="M' + (60 - w / 2) + ' 44h' + w + 'l-8 16H' + (60 - w / 2 + 8) + 'z" fill="#8a5a2b" stroke="#4e2f12" stroke-width="2" stroke-linejoin="round"/><path d="M' + (60 - w / 2 + 4) + ' 50h' + (w - 8) + '" stroke="#b07a40" stroke-width="2"/></svg>';
   }
-  function hero() {
-    return '<svg class="hero-scene" viewBox="0 0 380 200" aria-hidden="true"><circle cx="318" cy="46" r="24" fill="#ffd36b"/>' +
-      '<path d="M0 132h380v68H0z" fill="#1e6a8a"/><path d="M0 140c30 0 40-8 70-8s40 8 70 8 40-8 70-8 40 8 70 8 40-8 70-8 30 8 30 8" fill="none" stroke="#7fd0ee" stroke-width="3" opacity=".6"/>' +
-      '<path d="M0 120h150v24H0z" fill="#9a6a3a"/><path d="M0 118h150" stroke="#5b3b1c" stroke-width="4"/>' + [12, 52, 92, 132].map(function (x) { return '<path d="M' + x + ' 120v40" stroke="#5b3b1c" stroke-width="6"/>'; }).join('') +
-      '<g transform="translate(28 84) scale(1.2)">' + GOOD[0] + '</g><g transform="translate(62 84) scale(1.2)">' + GOOD[1] + '</g><g transform="translate(96 84) scale(1.2)">' + GOOD[2] + '</g>' +
-      '<g transform="translate(170 52) scale(1.6)">' + ship(4).replace(/^<svg[^>]*>/, '').replace('</svg>', '') + '</g><g transform="translate(250 86) scale(.9)"><g transform="translate(0 0)">' + GOOD[3] + '</g></g></svg>';
-  }
   function defs() { return ''; }
   function logo() {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="po-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5c27a"/><stop offset=".55" stop-color="#e08a4a"/><stop offset=".56" stop-color="#1e6a8a"/><stop offset="1" stop-color="#0f3c56"/></linearGradient></defs>' +
@@ -44,5 +37,5 @@ var POArt = (function () {
       '<g transform="translate(56 92) scale(3.3)">' + ship(4).replace(/^<svg[^>]*>/, '').replace('</svg>', '') + '</g>' +
       '<g transform="translate(70 360) scale(3.2)">' + GOOD[0] + '</g><g transform="translate(200 372) scale(3)">' + GOOD[2] + '</g><g transform="translate(322 360) scale(3.2)">' + GOOD[3] + '</g></svg>';
   }
-  return { icon: icon, good: good, goods: goods, ship: ship, hero: hero, defs: defs, logo: logo, GCOL: GCOL };
+  return { icon: icon, good: good, goods: goods, ship: ship, defs: defs, logo: logo, GCOL: GCOL };
 })();

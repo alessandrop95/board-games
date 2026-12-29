@@ -22,7 +22,7 @@ var Game = (function () {
     var g = G(), me = myIdx();
     var key = g.turnN + ':' + g.rolls + ':' + g.phase;
     if (selKey !== key) { selKey = key; sel = []; }
-    setHTML('gv-info', '<b>Dadi e rischio</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : (g.lastRound ? 'Ultimo giro' : 'Giro ' + g.round)) + ' · fino a ' + g.opts.target + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Dadi e rischio</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : (g.lastRound ? 'Ultimo giro' : 'Giro ' + g.round)) + ' · fino a ' + g.opts.target + ' · tavolo ' + esc(App.code)) + '</span>');
     setHTML('gv-pl', players(g, me));
     setHTML('gv-mid', mid(g, me));
     setHTML('gv-me', mePanel(g, me));
@@ -137,14 +137,9 @@ var Game = (function () {
   function floatTxt(t, p) {
     var b = document.querySelector('.pl[data-p="' + p + '"]'), r = b ? b.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0 };
     var f = document.createElement('div'); f.className = 'floatxt col'; f.textContent = t; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
-    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1600);
+    document.body.appendChild(f); Scena.entro(f); setTimeout(function () { f.remove(); }, 1600);
   }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2000); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '', cols = ['#ff6b5a', '#f2b705', '#2fb36d', '#16b5c4', '#3d8bfd', '#a35cf0'];
-    for (var i = 0; i < 50; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock, toggle: toggle, allNew: allNew, picked: picked };
 })();

@@ -1,0 +1,8 @@
+/* Bang!: qui --ink è il colore scuro delle scritte sui cartelli chiari. Sul telefono le carte in mano sono più grandi */
+:root { --ink: #26180e; }
+@media (max-width: 899px) { .sc .dock .hand .card { --cw: min(86px, 11.4vh); } .sc .dock .hand { min-height: calc(min(86px, 11.4vh) * 1.55); scrollbar-width: none; } }
+.sc .dock { border-radius: 28px 28px 0 0; background: var(--w-rail); box-shadow: none; } .sc .dock .now { border-radius: 20px; }
+.sc .topbar .info > * + *::before { content: " · "; }
+@media (max-width: 899px) and (max-height: 720px) { .sc .ring { height: clamp(384px, calc(100svh - var(--dock-h) - var(--top-h, 60px) - 8px), 660px); } .sc .ring .stage { inset: 26px 44px 58px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc .topbar.barra { position: sticky; top: 0; z-index: 30; background: var(--w-deep); } .sc .board.wrap { width: 54vw; max-width: none; margin: 0; padding: 4px 6px calc(10px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); } .sc .dock { left: auto; right: 0; top: 42px; bottom: 0; width: 46vw; border-radius: 22px 0 0 0; overflow: hidden auto; } .sc .dock .wrap { max-width: none; padding-inline: 10px; align-content: start; } .sc .dock .hand { flex-wrap: wrap; overflow: visible; min-height: 0; row-gap: 8px; } .sc .dock .hand .card { --cw: 82px; } .sc .ring { width: 100%; height: 440px; aspect-ratio: auto; } .sc .ring .stage { inset: 26px 44px 58px; } }

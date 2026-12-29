@@ -23,7 +23,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx(), mi = me >= 0 ? me : 0;
-    setHTML('gv-info', '<b>Sushi Go!</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Manche ' + g.round + ' di 3') + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
+    setHTML('gv-info', '<b>Sushi Go!</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Manche ' + g.round + ' di 3') + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
     setHTML('gv-opp', opponents(g, mi));
     setHTML('gv-mid', tray(g, mi, me));
     setHTML('gv-prompt', prompt(g, me));
@@ -116,7 +116,7 @@ var Game = (function () {
   function floatTxt(r, txt, cls) {
     if (!r) return;
     var f = document.createElement('div'); f.className = 'floatxt ' + (cls || ''); f.innerHTML = txt; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
-    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1600);
+    document.body.appendChild(f); Scena.entro(f); setTimeout(function () { f.remove(); }, 1600);
   }
   function pop(n, d) { if (n) anim(n, [{ transform: 'scale(.4) translateY(-30px)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 480, delay: d || 0, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }); }
   var Q = [], qBusy = false;
@@ -157,12 +157,6 @@ var Game = (function () {
     }
   }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2200); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '';
-    var cols = ['#ff7a45', '#3d8bfd', '#2fb36d', '#f2b705', '#a35cf0', '#ef4f8b', '#8fe3ff'];
-    for (var i = 0; i < 60; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, trayCards: trayCards, banner: banner };
 })();

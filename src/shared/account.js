@@ -388,16 +388,16 @@ var Account = (function () {
   var TITLES = { settings: 'Impostazioni', friends: 'Amici', stats: 'Statistiche', profile: 'Profilo e traguardi', tourns: 'Tornei tra amici', tourn: 'Torneo', tournNew: 'Nuova serata a punti', security: 'Password e account', games: 'Nuovi tavoli', login: 'Accedi', register: 'Crea account', recover: 'Password dimenticata', code: 'Codice di recupero', invite: 'Invita un amico' };
   // stili propri del pannello (il resto viene dal kit): password con «Mostra», codice di recupero, avvisi
   var CSS = '.pa-pw{position:relative;display:block}.pa-pw .kit-input{padding-right:92px}' +
-    '.pa-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);appearance:none;border:0;background:var(--k-surface-3);color:var(--k-text);border-radius:9px;padding:7px 11px;font:600 13px var(--k-font);cursor:pointer}' +
-    '.pa-code{font:700 24px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-align:center;padding:18px 10px;border-radius:16px;background:var(--k-surface);border:1.5px dashed var(--k-accent-ink);color:var(--k-text);user-select:all;-webkit-user-select:all}' +
-    '.kit-warn{display:grid;gap:10px;padding:13px 14px;border-radius:16px;background:color-mix(in srgb,#e8a33c 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#e8a33c 45%,transparent);font-size:14px;line-height:1.45}.kit-warn .kit-btn{justify-self:start}' +
-    '.pa-prof{display:flex;gap:14px;align-items:center;padding:2px 2px 4px}.pa-prof .kit-avatar{width:58px;height:58px;font-size:25px}.pa-prof b{display:block;font-size:19px;letter-spacing:-.01em}.pa-prof small{display:block;color:var(--k-muted);font-size:13.5px;margin-top:2px}' +
-    '.pa-aws{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}.pa-aw{display:grid;gap:3px;align-content:start;padding:12px;border-radius:14px;background:var(--k-surface);border:1px solid var(--k-line)}' +
-    '.pa-aw .ae{font-size:28px;line-height:1.1}.pa-aw b{font-size:14.5px;line-height:1.25}.pa-aw small{font-size:12.5px;color:var(--k-muted);line-height:1.3}.pa-aw small.ok{color:var(--k-ok-ink,var(--k-ok));font-weight:700}' +
-    '.pa-aw.off .ae{filter:grayscale(1);opacity:.4}.pa-aw.on{border-color:color-mix(in srgb,var(--k-accent) 55%,transparent);background:color-mix(in srgb,var(--k-accent) 10%,var(--k-surface))}' +
-    '.pa-bar{display:block;height:5px;border-radius:3px;background:var(--k-surface-3);overflow:hidden;margin-top:5px}.pa-bar i{display:block;height:100%;background:var(--k-accent);border-radius:3px}' +
+    '.pa-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);appearance:none;border:0;background:var(--k-surface-3);color:var(--k-text);border-radius:12px;padding:9px 12px;font:700 13.5px var(--k-font);cursor:pointer}' +
+    '.pa-code{font:700 24px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-align:center;padding:20px 10px;border-radius:22px;background:var(--k-surface);border:3px dotted var(--k-accent-ink);color:var(--k-text);user-select:all;-webkit-user-select:all}' +
+    '.kit-warn{display:grid;gap:10px;padding:13px 14px;border-radius:20px;background:color-mix(in srgb,#e8a33c 20%,transparent);font-size:14px;line-height:1.45}.kit-warn .kit-btn{justify-self:start}' +
+    '.pa-prof{display:flex;gap:14px;align-items:center;padding:2px 2px 4px}.pa-prof .kit-avatar{width:58px;height:58px;font-size:25px}.pa-prof b{display:block;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.02em}.pa-prof small{display:block;color:var(--k-muted);font-size:13.5px;margin-top:2px}' +
+    '.pa-aws{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}.pa-aw{display:grid;gap:3px;align-content:start;padding:14px;border-radius:20px;background:var(--k-surface)}' +
+    '.pa-aw .ae{font-size:34px;line-height:1.1}.pa-aw b{font-size:14.5px;line-height:1.25}.pa-aw small{font-size:12.5px;color:var(--k-muted);line-height:1.3}.pa-aw small.ok{color:var(--k-ok-ink,var(--k-ok));font-weight:700}' +
+    '.pa-aw.off .ae{filter:grayscale(1);opacity:.4}.pa-aw.on{background:color-mix(in srgb,var(--k-accent) 20%,var(--k-surface))}' +
+    '.pa-bar{display:block;height:8px;border-radius:5px;background:var(--k-surface-3);overflow:hidden;margin-top:6px}.pa-bar i{display:block;height:100%;background:var(--k-accent);border-radius:5px}' +
     '.pa-chips{display:flex;flex-wrap:wrap;gap:6px}.pa-chips .kit-chipbtn{flex:none}.pa-cup{font-size:42px;line-height:1;flex:none}' +
-    '.kit-link{appearance:none;border:0;background:none;color:var(--k-accent-ink);font:600 14.5px var(--k-font);text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer;justify-self:start}';
+    '.kit-link{appearance:none;border:0;background:none;color:var(--k-accent-ink);font:700 15px var(--k-font);text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer;justify-self:start}';
   function css() { Kit.css(); if (!document.getElementById('pa-css')) { var s = document.createElement('style'); s.id = 'pa-css'; s.textContent = CSS; document.head.appendChild(s); } }
   function toastMsg(t) { Kit.toast(t); }
   function close() {
@@ -493,7 +493,7 @@ var Account = (function () {
       Kit.row({ ic: 'sound', title: 'Effetti sonori', right: Kit.sw('data-pa-snd="s" aria-label="Effetti sonori"', Sound.sfxOn), tag: 'label' })
     ]);
     var app = [];
-    app.push('<div class="kit-row" style="flex-wrap:wrap;row-gap:10px"><span class="kit-ri">' + Kit.icon('sun', 18) + '</span><span class="kit-rt"><b>Aspetto</b><small>Automatico segue il tema del telefono</small></span>' +
+    app.push('<div class="kit-row" style="flex-wrap:wrap;row-gap:10px"><span class="kit-ri">' + Kit.icon('sun', 18) + '</span><span class="kit-rt"><b>Aspetto</b><small>Chiaro o scuro nella home e nei menu. I tavoli hanno i loro colori</small></span>' +
       '<div style="flex:1 1 100%">' + Kit.seg('kit-theme-pick', [['auto', 'Automatico'], ['dark', 'Scuro'], ['light', 'Chiaro']], Kit.themePref()) + '</div></div>');
     if (window.Calm && Calm.setMode) app.push('<div class="kit-row" style="flex-wrap:wrap"><span class="kit-ri">' + Kit.icon('battery', 17) + '</span><span class="kit-rt"><b>Risparmio batteria</b><small>' + (Calm.eco ? 'Attivo adesso: meno effetti, telefono più fluido' : 'Con la batteria scarica o il telefono lento toglie gli effetti') + '</small></span>' +
       '<span class="kit-seg" style="flex-basis:100%">' + [['auto', 'Automatico'], ['on', 'Sempre'], ['off', 'Mai']].map(function (o) { return '<label><input type="radio" name="pa-eco" data-pa-eco value="' + o[0] + '"' + (Calm.mode === o[0] ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</span></div>');

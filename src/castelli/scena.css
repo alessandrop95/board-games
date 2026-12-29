@@ -1,0 +1,15 @@
+/* Castelli di sabbia: cinque spiagge piene (cielo sopra, sabbia sotto), i secchielli sulla sponda */
+.sc .gv-mid .kicker, .sc .gv-mid .waiting { display: none; } .sc .gv-mid { gap: 12px; }
+.sc .board { gap: 6px; } .sc .bch { border: 0; border-radius: 18px; padding: 8px 5px; background: linear-gradient(180deg, #0b5f73 0 66px, #e9c98b 66px, #d9ae66 100%); }
+.sc .bch.wave { background: linear-gradient(180deg, #1d87b8 0 66px, #e9c98b 66px, #d9ae66 100%); box-shadow: 0 0 0 3px #8fe3ff; } .sc .bh { min-height: 58px; }
+.sc .bn { font: 700 12.5px var(--f-body); text-transform: none; letter-spacing: 0; color: #fff; } .sc .wv { font: 700 11px var(--f-body); text-transform: none; letter-spacing: 0; background: #fff; }
+.sc .sd { background: #fffaf0; border: 0; border-radius: 9px; box-shadow: inset 4px 0 0 var(--pc); padding: 3px 6px 3px 9px; } .sc .sd.me { outline: 2px solid #3a2a10; }
+.sc .ctl { border: 0; } .sc .pb { background: #3a2410; color: #ffe9b8; box-shadow: none; border-radius: 14px; max-width: none; } .sc .pb.mn { background: rgba(58, 36, 16, .22); color: #3a2410; box-shadow: none; }
+.sc .gv-me > .card { gap: 9px; } .sc .bks { display: flex; justify-content: center; }
+@media (max-width: 759px) { .sc .me-h { display: none; } }
+.sc[data-fam="a"] .gv-mid { flex-basis: clamp(268px, 41vh, 440px); } .sc .gv[data-mine="1"] .gv-mid .mid-h { display: none; }
+@media (max-height: 720px) { .sc .gv-me .hint { display: none; } }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .gv-mid .mid-h { display: none; } .sc .gv-mid { gap: 4px; } .sc .bch { padding: 5px 4px; background: linear-gradient(180deg, #0b5f73 0 54px, #e9c98b 54px, #d9ae66 100%); } .sc .bch.wave { background: linear-gradient(180deg, #1d87b8 0 54px, #e9c98b 54px, #d9ae66 100%); } .sc .bh { min-height: 50px; } .sc .pb { min-height: 36px; height: 36px; } .sc .pb.mn { min-height: 28px; height: 28px; } .sc[data-fam="a"] .gv-mid { flex-basis: 236px; } .sc .gv-me > .card { gap: 6px; } .sc .bk svg { width: 20px; height: 23px; } .sc .gv-me .btn { min-height: 42px; padding-block: 6px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc .gv-mid { gap: 6px; } .sc .bch { padding: 5px 4px; background: linear-gradient(180deg, #0b5f73 0 50px, #e9c98b 50px, #d9ae66 100%); } .sc .bch.wave { background: linear-gradient(180deg, #1d87b8 0 50px, #e9c98b 50px, #d9ae66 100%); } .sc .bh { min-height: 44px; } .sc .gv-mid .mid-h { display: none; } .sc .pb { min-height: 36px; height: 36px; } .sc .pb.mn { min-height: 28px; height: 28px; } }

@@ -238,10 +238,6 @@ function render() {
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }
-function heroArt() {
-  return '<div class="hero-cards" aria-hidden="true"><div class="hc hc1">' + ART.back('abisso') + '</div><div class="hc hc2">' + ART.card('abisso', 'A', { text: false, cls: 'thumb' }) + '</div>' +
-    '<div class="hc hc3">' + ART.card('abisso', '94', { text: false, cls: 'thumb' }) + '</div><div class="hc hc4">' + ART.card('abisso', '7', { text: false, cls: 'thumb' }) + '</div><div class="hero-key"></div></div>';
-}
 function scenRow(sid, on, pick) {
   var S = SCN.S[sid];
   return '<' + (pick ? 'button data-act="scen" data-s="' + sid + '"' : 'div') + ' class="scn' + (on ? ' on' : '') + '">' +
@@ -252,7 +248,7 @@ function scenRow(sid, on, pick) {
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">Escape room cooperativa</div><h1>Unlock!</h1><p class="tag">Siete chiusi dentro. Il timer scorre. Scoprite le carte, unite gli oggetti, decifrate i codici e fate funzionare le macchine: insieme, ognuno dal suo telefono. Da 1 a 6 giocatori.</p></div>' + heroArt() + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">Escape room cooperativa</div><h1>Unlock!</h1><p class="tag">Siete chiusi dentro e il timer scorre: unite gli oggetti, decifrate i codici e uscite in tempo. Da 1 a 6 giocatori.</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
@@ -260,7 +256,7 @@ function lobbyHTML() {
     '<section class="panel" style="order:-1"><h2>Tavoli aperti</h2>' + Lobby.panelHTML() + '<h3 class="muted" style="font-size:16px;margin:6px 0 0">I tuoi tavoli recenti</h3><div id="tlist" class="tables" style="display:grid;gap:8px">' + Lobby.recentRows() + '</div>' +
     '<div class="row"><button class="btn ghost small" data-act="rules">Regole</button>' + PWA.buttonHTML('btn ghost small') + '</div></section></div>' +
     '<section class="panel"><h2>Le avventure</h2><div class="scns">' + SCN.ORDER.map(function (s) { return scenRow(s, false, false); }).join('') + '</div><p class="lead">Difficoltà da 1 a 4: più si sale, più gli enigmi sono intrecciati e più costano gli errori e gli indizi. Se il tempo finisce si ricomincia da capo.</p></section>' +
-    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2>' + RU.section('goal') + RU.section('combine') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2><div class="rs-row">' + RU.section('goal') + RU.section('combine') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
 function roomHTML() {
@@ -281,5 +277,5 @@ function roomHTML() {
     (isHost ? '<button class="btn block big" data-act="start">' + IC('key') + ' Entra in «' + S.name + '» · ' + S.min + ' min</button>'
       : seated ? '<p class="lead">In attesa che l’host faccia partire l’avventura.</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('cards') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + RU.section('goal') + RU.section('cards') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }

@@ -35,14 +35,9 @@ var TOArt = (function () {
     nums.forEach(function (r, j) { r.forEach(function (n, i) { o += '<rect x="' + (i * 20 + 1) + '" y="' + (j * 20 + 1) + '" width="18" height="18" rx="2" fill="' + (n ? '#fffdf6' : '#f0dfba') + '" stroke="#d9b981" stroke-width=".8"/>' + (n ? '<text x="' + (i * 20 + 10) + '" y="' + (j * 20 + 15) + '" text-anchor="middle" font-family="Yeseva One, Georgia, serif" font-size="12.500" fill="#3a1a10">' + n + '</text>' : ''); }); });
     return o + '<circle cx="90" cy="10" r="7" fill="#1f7a4d" opacity=".78"/><circle cx="130" cy="10" r="7" fill="#1f7a4d" opacity=".78"/></g>';
   }
-  function hero() {
-    return '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice"><defs><radialGradient id="to-g" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#22875a"/><stop offset=".55" stop-color="#0f4d36"/><stop offset="1" stop-color="#072a1e"/></radialGradient><linearGradient id="to-f" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#072a1e" stop-opacity="0"/><stop offset=".62" stop-color="#072a1e" stop-opacity=".92"/></linearGradient></defs>' +
-      '<rect width="400" height="400" fill="url(#to-g)"/>' + lights(14, 400, 9) + '<g transform="translate(250 146) scale(.86)">' + basket() + '</g>' + token(47, 196, 116, 25, -14) + token(90, 246, 104, 27, 8) + token(8, 298, 118, 24, 16) + '<g transform="translate(250 146) scale(.86)"><path d="M-96-8H96L93 10H-93z" fill="#b87738"/><path d="M-102-14H102v14H-102z" fill="#dca35a"/><path d="M-98-7H98" stroke="#8a5521" stroke-width="3" stroke-dasharray="10 8"/></g>' +
-      card(26, 116, .74, -9) + token(25, 74, 206, 22, -8) + token(77, 348, 212, 23, 12) + '<rect width="400" height="400" fill="url(#to-f)"/></svg>';
-  }
   function back() { return '<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice"><defs><radialGradient id="to-b" cx=".5" cy=".12" r=".95"><stop offset="0" stop-color="#1b6b49"/><stop offset=".5" stop-color="#0d4330"/><stop offset="1" stop-color="#062419"/></radialGradient></defs><rect width="400" height="800" fill="url(#to-b)"/></svg>'; }
   function defs() { return ''; }
   function logo() { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="to-l" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#2a9a68"/><stop offset="1" stop-color="#0a3a28"/></radialGradient></defs><rect width="512" height="512" fill="url(#to-l)"/>' + card(92, 296, 1.82, -7) + token(90, 256, 190, 128, -6) + '</svg>'; }
-  return { icon: icon, big: big, hero: hero, back: back, defs: defs, logo: logo };
+  return { icon: icon, big: big, back: back, defs: defs, logo: logo };
 })();
 if (typeof module !== 'undefined') module.exports = TOArt;

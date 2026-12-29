@@ -1,0 +1,11 @@
+/* Asta lampo: il lotto sotto i riflettori, l'offerta sulla sponda */
+.sc .cg.none { display: none; } .sc .gv-pl > .pl { grid-template-columns: auto 1fr; } .sc .pl-h { grid-column: 1 / -1; } .sc .coll { gap: 7px; min-height: 16px; } .sc .pl > small { justify-self: end; font-size: 12.5px; }
+.sc .gv-mid .kicker { display: none; } .sc .gv-mid { gap: 12px; } .sc .lot-h b { font-size: 24px; }
+.sc .lot .lc { width: min(38cqw, calc((100cqh - 96px) * .66), 170px); } .sc .lot.many .lc { width: min(28cqw, calc((100cqh - 96px) * .66), 130px); }
+.sc .gv-me > .card { gap: 9px; } .sc .bd { border: 0; border-radius: 16px; background: rgba(8, 5, 10, .42); box-shadow: inset 0 4px 0 var(--pc); padding: 10px 10px 7px; } .sc .bd.who { background: var(--w-acc); color: var(--w-on); box-shadow: none; } .sc .bd.who :is(b, small) { color: var(--w-on); }
+.sc .mycards { border: 0; padding-top: 0; } .sc .gv-me p.muted.tc, .sc .gv-mid .waiting { display: none; }
+@media (max-width: 759px) { .sc :is(.me-h, .mycards) { display: none; } .sc .gv-me .hint { font-size: 13.5px; line-height: 1.25; } }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .lot-h { display: none; } .sc .gv-mid { gap: 8px; } .sc .lot .lc { width: max(62px, min(38cqw, calc((100cqh - 118px) * .66))); } .sc .lot.many .lc { width: max(54px, min(28cqw, calc((100cqh - 118px) * .62))); } .sc .gv-me > .card { gap: 6px; } .sc .bd { padding: 8px 8px 5px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc .gv-mid { gap: 6px; } .sc .lot-h b { font-size: 19px; } .sc .lot .lc { width: calc((100cqh - 142px) * .68); } .sc .lot.many .lc { width: calc((100cqh - 142px) * .62); } }

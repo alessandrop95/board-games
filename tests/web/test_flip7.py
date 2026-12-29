@@ -28,7 +28,7 @@ with sync_playwright() as p:
           E.startRound(g); %s; g.seq++; cur.phase='play'; return true})""" % (json.dumps(cards), dealer, extra))
 
     A = phone('Ale'); A.goto(U); A.wait_for_timeout(1000)
-    t('home del gioco', 'Flip' in A.inner_text('h1') and A.locator('.hero-art .f7c').count() >= 7)
+    t('home del gioco', 'Flip' in A.inner_text('h1') and A.evaluate("fetch(getComputedStyle(document.documentElement).getPropertyValue('--w-manifesto').match(/url\\([\"']?([^\"')]+)/)[1]).then(r => r.ok)"))
     A.click('[data-act=create]'); A.wait_for_function('App.doc && App.doc.code', timeout=15000); code = js(A, 'App.code')
     B = phone('Bea'); B.goto(U + '&t=' + code); B.wait_for_function('App.doc && App.doc.seats.length === 2', timeout=15000)
     A.wait_for_function('App.doc.seats.length === 2', timeout=10000)

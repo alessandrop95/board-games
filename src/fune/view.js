@@ -20,7 +20,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>Tiro alla fune</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Round ' + g.round) + ' · al meglio di ' + g.opts.rounds + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Tiro alla fune</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Round ' + g.round) + ' · al meglio di ' + g.opts.rounds + ' · tavolo ' + esc(App.code)) + '</span>');
     var s = E.pull(g);
     setHTML('gv-teams', g.teams.map(function (T, t) {
       return '<button class="team' + (t === myTeam(g, me) ? ' mine' : '') + '" style="--tc:' + tcol(g, t) + '" data-act="team" data-t="' + t + '"><span class="tm-h"><b>' + esc(T.name) + '</b><span class="tm-s">' + s[t] + '</span></span><span class="tm-w">' + Array.from({ length: Math.ceil(g.opts.rounds / 2) }, function (x, i) { return '<i class="' + (i < T.wins ? 'on' : '') + '"></i>'; }).join('') + ' round vinti</span>' +
@@ -29,6 +29,7 @@ var Game = (function () {
     var pos = (s[1] - s[0]) / Math.max(16, s[0] + s[1]);
     setHTML('gv-mid', '<div class="ropebar">' + ART.rope(pos) + '</div><div class="tm"><span class="tmv" id="tmv"></span><span class="tbar2"><i id="tbar"></i></span></div>');
     if (g.phase === 'play') play(g, me); else setHTML('gv-main', review(g, me));
+    el('gv-main').classList.toggle('due', el('gv-main').getElementsByClassName('wl').length > 1);
     setHTML('gv-prompt', prompt(g, me));
     var chat = el('gv-chat'); if (chat) { var ch = Chat.badgeHTML(); if (chat._h !== ch) { chat.innerHTML = ch; chat._h = ch; } }
     clock();
@@ -38,7 +39,7 @@ var Game = (function () {
     var live = g.phase === 'play' || g.phase === 'review', ms = live ? left(g) : 0, s = Math.ceil(ms / 1000);
     var total = g.phase === 'play' ? g.opts.time * 1000 : 45000, txt = live ? s + '″' : '';
     if (el('tmv').textContent !== txt) el('tmv').textContent = txt;
-    el('tbar').style.width = live ? Math.max(0, Math.min(100, ms / total * 100)).toFixed(1) + '%' : '0%';
+    el('tbar').style.transform = 'scaleX(' + (live ? Math.max(0, Math.min(1, ms / total)) : 0).toFixed(3) + ')';
     el('gv-mid').classList.toggle('low', g.phase === 'play' && s <= 10);
     if (g.phase === 'play' && s <= 5 && s > 0) { var k = g.round + ':' + s; if (lastTick !== k) { lastTick = k; Sound.play('tick'); } }
   }
@@ -96,7 +97,7 @@ var Game = (function () {
     if (news.length > 24) news = news.filter(function (e) { return e.k !== 'word'; });
     news.forEach(function (e) { plan(g, me, e); });
   }
-  function floatTxt(txt, t) { var r = document.querySelector('.ropebar'); if (!r || reduce) return; r = r.getBoundingClientRect(); var f = document.createElement('div'); f.className = 'floatxt t' + t; f.innerHTML = txt; f.style.left = (r.left + r.width * (t ? .78 : .22)) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1500); }
+  function floatTxt(txt, t) { var r = document.querySelector('.ropebar'); if (!r || reduce) return; r = r.getBoundingClientRect(); var f = document.createElement('div'); f.className = 'floatxt t' + t; f.innerHTML = txt; f.style.left = (r.left + r.width * (t ? .78 : .22)) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; document.body.appendChild(f); Scena.entro(f); setTimeout(function () { f.remove(); }, 1500); }
   function plan(g, me, e) {
     switch (e.k) {
       case 'round': enqueue(function () { Sound.play('deal'); banner('Round ' + e.round, 'Tirate!'); return sleep(300); }); break;

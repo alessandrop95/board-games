@@ -19,7 +19,7 @@ var Game = (function () {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
     if (selKey !== g.turnN) { selKey = g.turnN; sel = null; }
-    setHTML('gv-info', '<b>Carovane</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Corse finite' : 'Corsa ' + g.race + ' di ' + g.opts.races) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Carovane</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Corse finite' : 'Corsa ' + g.race + ' di ' + g.opts.races) + ' · tavolo ' + esc(App.code)) + '</span>');
     setHTML('gv-pl', players(g, me));
     setHTML('gv-mid', mid(g, me));
     setHTML('gv-me', mePanel(g, me));
@@ -30,7 +30,7 @@ var Game = (function () {
   function players(g, me) {
     var d = E.decider(g), R = g.phase === 'show' ? g.res : null;
     return g.players.map(function (P, i) {
-      var bets = (R ? R.bets[i] : P.bets).map(function (b) { return tile(b.c, b.v, 'sm'); }).join('') || '<small class="muted">nessuna scommessa</small>';
+      var bets = (R ? R.bets[i] : P.bets).map(function (b) { return tile(b.c, b.v, 'sm'); }).join('') || '<small class="muted zero">nessuna scommessa</small>';
       var st = R ? '<small class="' + (R.gain[i] > 0 ? 'ok' : '') + '">' + (R.gain[i] > 0 ? '+' : '') + R.gain[i] + '</small>' : d === i ? '<small class="th">' + (i === me ? 'tocca a te' : 'sta giocando') + '</small>' : '';
       return '<button class="pl' + (i === me ? ' mine' : '') + (d === i ? ' turn' : '') + '" style="--pc:' + pcol(g, i) + '" data-act="players" data-p="' + i + '">' +
         '<span class="pl-h"><span class="pl-av">' + esc(P.nick.charAt(0).toUpperCase()) + '</span><b class="pl-n">' + esc(P.nick) + '</b><span class="pts">' + IC('coin') + '<b>' + P.pts + '</b></span></span>' +
@@ -113,11 +113,6 @@ var Game = (function () {
     }
   }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2000); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '', cols = ART.COL.map(function (x) { return x[0]; });
-    for (var i = 0; i < 50; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock, select: select, chosen: chosen };
 })();

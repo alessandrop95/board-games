@@ -264,7 +264,7 @@ function onDoc() {
     if (me >= 0 && !App.introShown) { App.introShown = true; if (!lsGet('ct-intro-done')) App.sheet = { kind: 'intro', page: 0, after: App.sheet }; }
     if (g.phase === 'play' && App.seenFirstDoc && me >= 0) {
       var tk = g.turn + ':' + g.turnN;
-      if (g.turn === me && g.stage === 'roll' && App.lastTurnKey !== tk) { Sound.play('turn'); banner('Tocca a te!'); }
+      if (g.turn === me && g.stage === 'roll' && App.lastTurnKey !== tk) { Sound.play('turn'); Scena.turno(); }
       if (g.stage === 'setup' && E.decider(g) === me && App.lastTurnKey !== 'S' + g.setup.i) { Sound.play('turn'); }
       if (g.turn === me && g.stage === 'roll') App.lastTurnKey = tk;
       if (g.stage === 'setup' && E.decider(g) === me) App.lastTurnKey = 'S' + g.setup.i;
@@ -322,21 +322,17 @@ function render() {
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }
-function heroArt() {
-  return '<div class="hero-cards" aria-hidden="true"><div class="hc hc1">' + ART.resCard('wood') + '</div><div class="hc hc2">' + ART.resCard('brick') + '</div><div class="hc hc3">' + ART.resCard('grain') + '</div><div class="hc hc4">' + ART.devCard('knight') + '</div>' +
-    '<div class="hero-dice">' + ART.die(4, false, 46) + ART.die(3, true, 46) + '</div></div>';
-}
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + ART.DEFS + '</svg><div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">Coloni di un’isola sconosciuta</div><h1>Catan</h1><p class="tag">Raccogli legname, argilla, lana, grano e minerale; costruisci strade, colonie e città; commercia con gli altri coloni e tieni lontano il ladro. Vince chi arriva per primo a 10 punti. Da 3 a 4 giocatori, ognuno dal proprio telefono.</p></div>' + heroArt() + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">Coloni di un’isola sconosciuta</div><h1>Catan</h1><p class="tag">Raccogli risorse, costruisci strade e città, commercia e tieni lontano il ladro. Da 3 a 4 giocatori.</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
     (App.inviteCode ? '<button class="btn ghost small" data-act="noinvite">Apri invece un tavolo tuo</button>' : '') + '</section>' +
     '<section class="panel" style="order:-1"><h2>Tavoli aperti</h2>' + Lobby.panelHTML() + '<h3 class="muted" style="font-size:16px;margin:6px 0 0">I tuoi tavoli recenti</h3><div id="tlist" class="tables" style="display:grid;gap:8px">' + Lobby.recentRows() + '</div>' +
     '<div class="row"><button class="btn ghost small" data-act="rules">Regole</button>' + PWA.buttonHTML('btn ghost small') + '</div></section></div>' +
-    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2>' + RU.section('goal') + RU.section('turn') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2><div class="rs-row">' + RU.section('goal') + RU.section('turn') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
 function optionsHTML(d, isHost) {
@@ -362,5 +358,5 @@ function roomHTML() {
     (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= 4 ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < 3 ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < 3 ? '<p class="lead">Servono almeno 3 giocatori: aggiungi ' + (3 - n === 1 ? 'un giocatore automatico' : 'due giocatori automatici') + ' o aspetta gli amici.</p>' : '<p class="lead">Una partita dura circa ' + (n * 12 + 20) + '–' + (n * 18 + 30) + ' minuti.</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('turn') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + RU.section('goal') + RU.section('turn') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }

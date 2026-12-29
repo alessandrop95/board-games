@@ -13,12 +13,8 @@ var CSArt = (function () {
   // costellazioni inventate: una volpe e una barca a vela
   var FOX = [[40, 60], [62, 98], [100, 104], [138, 98], [160, 60], [146, 132], [100, 172], [54, 132]], FOXL = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0]];
   var BOAT = [[262, 70], [262, 150], [318, 146], [226, 162], [336, 162], [310, 190], [250, 190]], BOATL = [[0, 1], [0, 2], [2, 1], [3, 4], [4, 5], [5, 6], [6, 3]];
-  function hero() {
-    return '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice"><defs><linearGradient id="cs-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1038"/><stop offset=".55" stop-color="#2a2468"/><stop offset="1" stop-color="#4a2f73"/></linearGradient><linearGradient id="cs-f" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#090c2a" stop-opacity="0"/><stop offset=".68" stop-color="#090c2a" stop-opacity=".95"/></linearGradient></defs><rect width="400" height="400" fill="url(#cs-g)"/>' + dust(90, 400, 260, 7) +
-      fig(FOX, FOXL, '#ff9a82', 9) + fig(BOAT, BOATL, '#7fd0ff', 9) + star(206, 48, 13, '#ffe08a') + '<circle cx="356" cy="44" r="19" fill="#ffe9b8"/><circle cx="348" cy="39" r="17" fill="#141646"/><path d="M0 262q60-40 130-20t130-6 140 14v150H0z" fill="#0d0f33"/><rect width="400" height="400" fill="url(#cs-f)"/></svg>';
-  }
   function back() { return '<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice"><defs><linearGradient id="cs-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0e33"/><stop offset=".6" stop-color="#1c1a52"/><stop offset="1" stop-color="#33245f"/></linearGradient></defs><rect width="400" height="800" fill="url(#cs-b)"/>' + dust(130, 400, 800, 21) + '</svg>'; }
   function logo() { var p = [[120, 150], [230, 250], [370, 130], [400, 300], [270, 390], [140, 350]]; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="cs-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151a5a"/><stop offset="1" stop-color="#4a2f7d"/></linearGradient></defs><rect width="512" height="512" fill="url(#cs-l)"/>' + dust(40, 512, 512, 3) + '<path d="M120 150L230 250 370 130 400 300 270 390 140 350 230 250" fill="none" stroke="#ffe08a" stroke-width="9" stroke-linejoin="round" opacity=".7"/>' + p.map(function (q, i) { return star(q[0], q[1], i === 1 ? 74 : 44, i % 2 ? '#ffe08a' : i === 0 || i === 4 ? '#ff9a82' : '#7fd0ff'); }).join('') + '</svg>'; }
-  return { icon: icon, star: star, hero: hero, back: back, defs: function () { return ''; }, logo: logo };
+  return { icon: icon, star: star, back: back, defs: function () { return ''; }, logo: logo };
 })();
 if (typeof module !== 'undefined') module.exports = CSArt;

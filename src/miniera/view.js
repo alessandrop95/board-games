@@ -19,7 +19,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>La Miniera</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Spedizione ' + g.exp + ' di ' + g.opts.exps) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>La Miniera</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Spedizione ' + g.exp + ' di ' + g.opts.exps) + ' · tavolo ' + esc(App.code)) + '</span>');
     setHTML('gv-pl', players(g, me));
     setHTML('mid-h', midHead(g));
     path(g);
@@ -75,7 +75,7 @@ var Game = (function () {
     var R = g.res; if (!R) return '';
     var head = R.h ? '<div class="camp-h bad">' + ART.hazIcon(R.h) + '<span><b>' + E.HAZ_NAME[R.h] + ' per la seconda volta!</b> Chi era ancora dentro è scappato a mani vuote.</span></div>' : '<div class="camp-h">' + IC('tent') + '<span><b>Tutti al campo.</b> La spedizione ' + R.exp + ' è finita.</span></div>';
     var rows = g.players.map(function (P, i) {
-      var L = R.gains[i], txt = !L ? 'nessuna pepita' : L.lost != null ? (L.lost ? 'ha perso ' + L.lost + ' pepite' : 'scappato a mani vuote') : '+' + L.home + ' pepite' + (L.idols && L.idols.length ? ' e ' + (L.idols.length > 1 ? L.idols.length + ' idoli' : 'un idolo') + ' (+' + L.idols.reduce(function (a, b) { return a + b; }, 0) + ')' : '');
+      var L = R.gains[i], txt = !L ? 'nessuna pepita' : L.lost != null ? (L.lost ? 'ha perso ' + L.lost + (L.lost === 1 ? ' pepita' : ' pepite') : 'scappato a mani vuote') : '+' + L.home + (L.home === 1 ? ' pepita' : ' pepite') + (L.idols && L.idols.length ? ' e ' + (L.idols.length > 1 ? L.idols.length + ' idoli' : 'un idolo') + ' (+' + L.idols.reduce(function (a, b) { return a + b; }, 0) + ')' : '');
       var cls = !L ? '' : L.lost != null ? ' lost' : ' won';
       return '<div class="cr' + cls + (i === me ? ' mine' : '') + '" style="--pc:' + pcol(g, i) + '"><span class="pv sm">' + esc(P.nick.charAt(0).toUpperCase()) + '</span><b>' + esc(P.nick) + '</b><span class="cr-t">' + txt + '</span><span class="cr-s">' + IC('chest') + E.score(P) + '</span></div>';
     }).join('');
@@ -99,7 +99,7 @@ var Game = (function () {
     var live = g.phase === 'choose' || g.phase === 'camp', ms = live ? left(g) : 0, s = Math.ceil(ms / 1000);
     var total = g.phase === 'choose' ? g.opts.time * 1000 : E.CAMP_MS, txt = g.phase === 'choose' ? s + '″' : '';
     if (el('tmv').textContent !== txt) el('tmv').textContent = txt;
-    el('tbar').style.width = live ? Math.max(0, Math.min(100, ms / total * 100)).toFixed(1) + '%' : '0%';
+    el('tbar').style.transform = 'scaleX(' + (live ? Math.max(0, Math.min(1, ms / total)) : 0).toFixed(3) + ')';
     var me = myIdx(), mine = me >= 0 && g.phase === 'choose' && g.players[me].in && !g.players[me].ch;
     el('gv-mid').classList.toggle('low', mine && s <= 5);
     if (mine && s <= 3 && s > 0) { var k = g.turnN + ':' + s; if (lastTick !== k) { lastTick = k; Sound.play('tick'); } }
@@ -123,7 +123,7 @@ var Game = (function () {
       case 'chose': if (e.p !== me) enqueue(function () { Sound.play('mate'); return sleep(20); }); break;
       case 'choice': enqueue(function () {
         var back = e.back || [];
-        if (back.length) { Sound.play('home'); banner(back.indexOf(me) >= 0 ? 'Torni al campo' : names(g, back) + (back.length > 1 ? ' tornano' : ' torna') + ' al campo', (e.got ? '+' + e.got + ' pepite da terra' + (back.length > 1 ? ' a testa' : '') : '') + (e.idols && e.idols.length ? (e.got ? ' e ' : '') + (e.idols.length > 1 ? e.idols.length + ' idoli' : 'l’idolo') + '!' : '') || (e.go.length ? 'gli altri vanno avanti' : '')); }
+        if (back.length) { Sound.play('home'); banner(back.indexOf(me) >= 0 ? 'Torni al campo' : names(g, back) + (back.length > 1 ? ' tornano' : ' torna') + ' al campo', (e.got ? '+' + e.got + (e.got === 1 ? ' pepita' : ' pepite') + ' da terra' + (back.length > 1 ? ' a testa' : '') : '') + (e.idols && e.idols.length ? (e.got ? ' e ' : '') + (e.idols.length > 1 ? e.idols.length + ' idoli' : 'l’idolo') + '!' : '') || (e.go.length ? 'gli altri vanno avanti' : '')); }
         else { Sound.play('step'); banner('Tutti avanti!', 'nessuno torna al campo'); }
         return sleep(900);
       }); break;
@@ -143,11 +143,6 @@ var Game = (function () {
   }
   function shake() { var v = el('gv'); if (!v || reduce) return; v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake'); setTimeout(function () { v.classList.remove('shake'); }, 700); }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2200); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '', cols = ['#ffcf3f', '#f0a91c', '#3fc1a5', '#ff7a59', '#fff3b8'];
-    for (var i = 0; i < 50; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock };
 })();

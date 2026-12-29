@@ -25,23 +25,20 @@ var ALArt = (function () {
     if (C.k === 'gem') {
       var G = GEM[C.c], gems = '';
       body = '<rect x="3" y="3" width="94" height="134" rx="12" fill="#fffaf0" stroke="' + G[1] + '" stroke-width="5"/><rect x="10" y="10" width="80" height="120" rx="8" fill="' + G[0] + '" opacity=".18"/>' +
-        gemShape(C.c, 50, 72, 1.05) + '<text x="15" y="31" font-family="Baloo 2, sans-serif" font-weight="800" font-size="28" fill="' + G[2] + '">' + C.v + '</text><text x="85" y="128" text-anchor="end" font-family="Baloo 2, sans-serif" font-weight="800" font-size="28" fill="' + G[2] + '">' + C.v + '</text>';
+        gemShape(C.c, 50, 72, 1.05) + '<text x="15" y="31" font-family="Gabarito, sans-serif" font-weight="800" font-size="28" fill="' + G[2] + '">' + C.v + '</text><text x="85" y="128" text-anchor="end" font-family="Gabarito, sans-serif" font-weight="800" font-size="28" fill="' + G[2] + '">' + C.v + '</text>';
     } else {
       body = '<rect x="3" y="3" width="94" height="134" rx="12" fill="#2a1840" stroke="#a35cf0" stroke-width="5"/><path d="M20 20l12 18-8 16 14 20-6 22M80 30l-14 16 10 18-12 22" fill="none" stroke="#a35cf0" stroke-opacity=".5" stroke-width="2"/>' +
-        '<g transform="translate(26 42) scale(2)" color="#e6d6ff">' + IC.skull + '</g><text x="50" y="126" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="30" fill="#ff8fa0">' + C.v + '</text>';
+        '<g transform="translate(26 42) scale(2)" color="#e6d6ff">' + IC.skull + '</g><text x="50" y="126" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="30" fill="#ff8fa0">' + C.v + '</text>';
     }
     return '<svg class="acard' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 140" role="img" aria-label="' + ALEngine.cardName(id) + '">' + body + '</svg>';
   }
   // pallino piccolo di una gemma (per le collezioni dei giocatori)
   function dot(c) { return '<svg class="gdot" viewBox="-34 -34 68 68" aria-hidden="true">' + gemShape(c, 0, 0, .95) + '</svg>'; }
-  function hero() {
-    return '<div class="hero-lots"><span class="hb1">' + card(3) + '</span><span class="hb2">' + card(6) + '</span><span class="hb3">' + card(16) + '</span><span class="hbolt">' + icon('bolt') + '</span><span class="hgavel">' + icon('gavel') + '</span></div>';
-  }
   function defs() { return ''; }
   function logo() {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="al-bg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2d5ba8"/><stop offset=".55" stop-color="#14264f"/><stop offset="1" stop-color="#0a1128"/></radialGradient></defs><rect width="512" height="512" fill="url(#al-bg)"/>' +
       '<path d="M300 40L150 280h104L222 472 382 228H276z" fill="#ffd84a" stroke="#a87a00" stroke-width="8" stroke-linejoin="round"/>' +
       gemShape(0, 150, 360, 2.6) + gemShape(2, 370, 380, 2.2) + gemShape(1, 372, 150, 1.8) + '</svg>';
   }
-  return { icon: icon, card: card, dot: dot, hero: hero, defs: defs, logo: logo, GEM: GEM };
+  return { icon: icon, card: card, dot: dot, defs: defs, logo: logo, GEM: GEM };
 })();

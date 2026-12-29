@@ -30,7 +30,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx(), mi = mainIdx(g);
-    setHTML('gv-info', '<b>Flip 7</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Manche ' + g.round) + ' · fino a ' + g.opts.target + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
+    setHTML('gv-info', '<b>Flip 7</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Manche ' + g.round) + ' · fino a ' + g.opts.target + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
     setHTML('gv-opp', opponents(g, mi));
     setHTML('gv-mid', middle(g, me));
     setHTML('gv-prompt', prompt(g, me));
@@ -166,7 +166,7 @@ var Game = (function () {
   function floatTxt(r, txt, cls) {
     if (!r) return;
     var f = document.createElement('div'); f.className = 'floatxt ' + (cls || ''); f.innerHTML = txt; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
-    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1700);
+    document.body.appendChild(f); Scena.entro(f); setTimeout(function () { f.remove(); }, 1700);
   }
   function stamp(p, txt, cls) {
     var pn = panelEl(p); if (!pn || reduce) return;
@@ -335,12 +335,6 @@ var Game = (function () {
     }
     w.innerHTML = o; document.body.appendChild(w); setTimeout(function () { w.remove(); }, 3600);
   }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '';
-    var cols = ['#ff5ad1', '#3dd6ff', '#ffd23d', '#5dff9a', '#ff8a3d', '#b28bff', '#ffffff'];
-    for (var i = 0; i < 70; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, tableau: tableau, banner: banner };
 })();

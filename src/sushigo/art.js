@@ -14,7 +14,7 @@ var SGArt = (function () {
       '<pattern id="sg-wave" width="20" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 Q5 0 10 10 T20 10" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.4"/></pattern>' +
       '</defs></svg>';
   }
-  var FONT = "font-family=\"'Baloo 2',Nunito,system-ui,sans-serif\" font-weight=\"800\"";
+  var FONT = "font-family=\"'Gabarito',system-ui,sans-serif\" font-weight=\"800\"";
   function kawaii(x, y, s, blush) {
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')"><circle cx="-5" cy="0" r="1.8" fill="#2a1a1a"/><circle cx="5" cy="0" r="1.8" fill="#2a1a1a"/>' +
       '<path d="M-2.4 3 Q0 5.4 2.4 3" fill="none" stroke="#2a1a1a" stroke-width="1.3" stroke-linecap="round"/>' +
@@ -75,6 +75,7 @@ var SGArt = (function () {
     check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   function icon(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || '') + '</svg>'; }
+  // il maki della classifica finale
   function hero(x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + roll(0, 0, 24, '#ff7b6b') + kawaii(0, -2, .9, false) + '</g>'; }
   return { defs: defs, face: face, back: back, card: card, flat: flat, icon: icon, chipIcon: chipIcon, hero: hero, NAME: NAME, HINT: HINT, C: C };
 })();

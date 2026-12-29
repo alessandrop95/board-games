@@ -1,0 +1,12 @@
+/* La Miniera: la galleria che si allunga sta al centro, sotto c'è cosa rischio */
+.sc[data-fam="a"] .gv-path { order: 4; flex: none; } .sc[data-fam="a"] .gv-mid { order: 4; flex: 1 0 104px; }
+.sc .gal { width: clamp(104px, min(33vw, 21vh), 168px); border: 0; border-radius: 18px; box-shadow: none; background: #4a2f17; } .sc .gal.gem { background: radial-gradient(70% 55% at 50% 40%, rgba(255, 207, 63, .38), transparent 70%), #5d3b1c; } .sc .gal.haz { background: radial-gradient(70% 55% at 50% 40%, rgba(255, 90, 60, .4), transparent 70%), #5a1d12; } .sc .gal.idol { background: radial-gradient(70% 55% at 50% 40%, rgba(63, 193, 165, .45), transparent 70%), #1d4a41; }
+.sc .gv-path { margin-top: auto; } .sc .mid-h { justify-items: center; text-align: center; } .sc .step { font: 800 21px var(--f-body); }
+.sc .gv-mid .tm { width: min(100%, 380px); }
+.sc .trail { justify-content: safe center; }
+/* schermi bassi: tasca, cassa e pepite per terra su una riga sola, così la scelta resta in vista */
+@media (max-height: 700px) and (orientation: portrait) { .sc[data-fam="a"] .gv-mid { flex-basis: 84px; } .sc .gal { width: clamp(92px, 17.5vh, 124px); } .sc .pocket { flex-wrap: nowrap; gap: 6px; } .sc .pocket > span { flex: 1 1 0; min-width: 0; padding: 4px 8px; column-gap: 5px; } .sc .pocket > span b { font-size: 21px; } .sc .pocket > span .ic { font-size: 22px; } .sc .pocket > span small { font-size: 11.5px; white-space: nowrap; } .sc .pocket > span.fl { font-size: 12.5px; line-height: 1.12; text-align: center; } .sc .pocket > span.fl b { font-size: 15px; } .sc .choice .btn.big { min-height: 46px; padding-block: 7px; } .sc .mine-n { font-size: 12.5px; line-height: 1.2; } }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .gal { width: 84px; } .sc .gal .gl { font-size: 12px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc[data-fam="a"] .gv { grid-template-rows: auto auto auto auto auto minmax(0, 1fr); grid-template-areas: 'top top' 'pl prompt' 'dock me' 'news me' 'path me' 'mid me'; } .sc[data-fam="a"] .gv-path { grid-area: path; margin-top: 0; } .sc .gal { width: 27vh; } .sc .pocket { flex-wrap: nowrap; gap: 6px; } .sc .pocket > span { flex: 1 1 0; min-width: 0; padding: 4px 8px; } .sc .pocket > span.fl { font-size: 12.5px; line-height: 1.12; text-align: center; } }

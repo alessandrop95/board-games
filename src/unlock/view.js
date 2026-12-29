@@ -30,7 +30,7 @@ var Game = (function () {
     var g = G(); if (!g) return;
     if (mountedFor !== App.code + ':' + sid() || !el('gv')) mount();
     var me = myIdx(), S = SCN.get(g.scen);
-    setHTML('gv-info', '<b>Unlock!</b> <span class="muted">· ' + connInfo(esc(S.name) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Unlock!</b> <span class="muted">' + connInfo(esc(S.name) + ' · tavolo ' + esc(App.code)) + '</span>');
     setHTML('hud', hud(g, me));
     setHTML('gv-table', table(g, me));
     setHTML('gv-bar', bar(g, me));

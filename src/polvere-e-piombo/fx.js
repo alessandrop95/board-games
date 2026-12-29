@@ -215,15 +215,7 @@ var FX = (function () {
     if (reduce) setTimeout(function () { b.remove(); }, 1200);
   }
   var STAR = '<svg viewBox="0 0 24 24"><path fill="COL" d="M12 1.8l2.4 4.6 5.1-.9-1.3 5 3.6 3.6-5 1.4-.3 5.2L12 18l-4.5 2.7-.3-5.2-5-1.4 3.6-3.6-1.3-5 5.1.9z"/></svg>';
-  function confetti() {
-    if (reduce) return;
-    var cols = ['#f3d58a', '#d9a845', '#e2604c', '#f4e7c9', '#7fa0aa'];
-    for (var i = 0; i < 46; i++) (function (i) {
-      var c = add(STAR.replace('COL', cols[i % cols.length]), 'confetti'), x = Math.random() * window.innerWidth, s = 10 + Math.random() * 14;
-      c.style.left = x + 'px'; c.style.top = '-20px'; c.style.width = c.style.height = s + 'px';
-      anim(c, [{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + (Math.random() - .5) * 160 + 'px,' + (window.innerHeight + 40) + 'px) rotate(' + (Math.random() * 900 - 450) + 'deg)' }], { duration: 2200 + Math.random() * 1600, delay: Math.random() * 700, easing: 'cubic-bezier(.3,.2,.6,1)', fill: 'backwards' }).then(function () { c.remove(); });
-    })(i);
-  }
+  function confetti() { Scena.festa(); }
   function deal(g, me) {
     Sound.play('shuffle'); setTimeout(function () { Sound.play('deal'); }, 600);
     if (reduce) return;
@@ -340,7 +332,7 @@ var FX = (function () {
     });
     // cambio di turno e fine partita
     if (g.phase === 'over' && prev.phase !== 'over') later(900, function () { stamp(g.winner === 'legge' ? 'Vince la legge!' : g.winner === 'banditi' ? 'Vincono i banditi!' : 'Vince il traditore!', 'small'); confetti(); Sound.play('win'); });
-    else if (g.turn !== prev.turn && g.phase === 'play' && g.turn === me && g.players[me].alive) later(700, function () { banner('Tocca a te!'); Sound.play('turn'); });
+    else if (g.turn !== prev.turn && g.phase === 'play' && g.turn === me && g.players[me].alive) later(700, function () { Scena.turno(); Sound.play('turn'); });
     prev = snapshot(g); rects = null;
   }
   function whoIn(g, text) { var best = -1, len = 0; g.players.forEach(function (P, i) { if (text.indexOf(P.nick) === 0 && P.nick.length > len) { best = i; len = P.nick.length; } }); return best; }

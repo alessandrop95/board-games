@@ -15,7 +15,7 @@ var NGArt = (function () {
       '<clipPath id="ng-clip"><rect x="6" y="6" width="88" height="128" rx="8"/></clipPath>' +
       '</defs></svg>';
   }
-  var FONT = "font-family=\"'Baloo 2',Nunito,system-ui,sans-serif\" font-weight=\"800\"";
+  var FONT = "font-family=\"'Gabarito',system-ui,sans-serif\" font-weight=\"800\"";
   function bow(x, y, s, fill) {
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 0 C-6 -10 -20 -12 -20 -4 C-20 3 -8 3 0 0Z M0 0 C6 -10 20 -12 20 -4 C20 3 8 3 0 0Z" fill="' + fill + '" stroke="#7a4b00" stroke-width="1"/>' +
       '<path d="M-2 1 L-8 12 M2 1 L8 12" stroke="' + fill + '" stroke-width="3.4" stroke-linecap="round"/><circle cx="0" cy="0" r="3.4" fill="' + fill + '" stroke="#7a4b00" stroke-width="1"/></g>';

@@ -1,0 +1,9 @@
+/* Il Porto: le navi in rada, gli ordini dei mercanti come biglietti, la stiva sulla sponda */
+.sc .gv-mid { gap: 10px; } .sc .gv-mid .mid-h:first-child { display: none; } .sc .gv-mid .kicker { color: #fff; }
+.sc .dock { border: 0; border-radius: 20px; background: rgba(6, 34, 58, .62); box-shadow: none; } .sc .dock.can { box-shadow: inset 0 0 0 2.5px var(--w-acc); } .sc .ord { border-radius: 16px; box-shadow: none; }
+.sc .docks { min-height: min(46cqh, 190px); }
+@media (max-height: 700px) { .sc .gv-mid { gap: 6px; } .sc .docks { min-height: 0; } .sc .dock { padding: 4px 4px 3px; } .sc .dock svg { max-height: 74px; } .sc .gv-me .muted.tc, .sc .gv-me p.hint { display: none; } .sc .pl .mini { flex-wrap: nowrap; } }
+/* le merci degli altri stanno su una riga sola; quelle che non hai restano leggibili */
+.sc .pl .mini { flex-wrap: nowrap; gap: 5px; } .sc .pl .mini .gd { width: 14px; height: 14px; } .sc .sg.none { opacity: .62; }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .dock svg { max-height: 56px; } .sc .gv-mid .mid-h { display: none; } .sc .ord { padding-block: 5px; } .sc .gv-mid { gap: 5px; } .sc .gv-me > .card { gap: 6px; } }

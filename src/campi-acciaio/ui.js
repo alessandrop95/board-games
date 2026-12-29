@@ -239,7 +239,7 @@ function onDoc() {
     if (App.sheet && ['combat', 'enc', 'factory'].indexOf(App.sheet.kind) >= 0 && kind !== App.sheet.kind) App.sheet = null;
     // turno nuovo
     var tk = g.ts ? g.ts.p + ':' + g.round : null;
-    if (g.ts && g.ts.p === me && g.ts.stage === 'pick' && tk !== App.lastTurnKey && App.seenFirstDoc) { Sound.play('turn'); banner('Tocca a te!'); }
+    if (g.ts && g.ts.p === me && g.ts.stage === 'pick' && tk !== App.lastTurnKey && App.seenFirstDoc) { Sound.play('turn'); Scena.turno(); }
     App.lastTurnKey = tk;
     // prima volta: presentazione della fazione
     if (me >= 0 && g.phase === 'play' && !App.introShown) { var ik = 'ca-intro-' + App.code + '-' + g.players[me].fac + g.players[me].mat; if (!lsGet(ik)) { lsSet(ik, '1'); App.sheet = { kind: 'faction', p: me, intro: true }; } App.introShown = true; }
@@ -285,11 +285,8 @@ function render() {
 
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
-  var art = '<svg class="hero-art" viewBox="0 0 360 170" aria-hidden="true">' + ART.DEFS +
-    '<g transform="translate(80 150) scale(1.1)">' + ART.mech('ferro') + '</g><g transform="translate(190 150) scale(1.15)">' + ART.mech('brina') + '</g><g transform="translate(292 150) scale(1)">' + ART.mech('carbone') + '</g></svg>';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><h1>Scythe</h1><p class="tag">Cinque fazioni, una vecchia Fabbrica di mech e campagne da contendersi. Produci, costruisci, arruola e combatti: vince chi alla fine ha più monete. Da 2 a 5 giocatori, ognuno dal proprio telefono.</p>' +
-    '<div class="faces">' + D.FAC_ORDER.map(function (k) { return ART.portrait(k, 54); }).join('') + '</div></div>' + art + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">Mech, raccolti e vecchi rancori</div><h1>Scythe</h1><p class="tag">Cinque fazioni e una vecchia Fabbrica di mech: produci, costruisci, combatti. Vince chi ha più monete. Da 2 a 5 giocatori.</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
@@ -316,5 +313,5 @@ function roomHTML() {
     (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= 5 ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < 2 ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < 2 ? '<p class="lead">Manca almeno un altro giocatore.</p>' : '<p class="lead">Una partita dura circa ' + (n * 12 + 20) + '–' + (n * 18 + 30) + ' minuti.</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('turn') + '<button class="btn ghost small" data-act="rules">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + RU.section('goal') + RU.section('turn') + '</div><button class="btn ghost small" data-act="rules">Tutte le regole</button></section></div>';
 }

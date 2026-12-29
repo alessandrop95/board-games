@@ -1,0 +1,10 @@
+/* Sushi Go!: il vassoio al centro, la mano sul fondo su due file */
+.sc .hcard .skc { --cw: min(calc((100cqw - 44px) / 5), 11.5vh, 96px); } .sc .handrow { gap: 8px 7px; }
+.sc .mytray { background: none; border: 0; justify-items: center; text-align: center; width: 100%; } .sc .mt-h { justify-content: center; }
+.sc .tray.big { justify-content: center; min-height: 96px; } .sc .tray.big .skc { --cw: clamp(52px, min(15vw, 10vh), 84px); } .sc .tray.big .tc.tail { margin-left: calc(clamp(52px, min(15vw, 10vh), 84px) * -.62); }
+.sc .mine-h b { flex: none; overflow: visible; } .sc .mine-h > :last-child:not(b) { font-size: 13px; line-height: 1.2; min-width: 0; }
+@media (min-width: 760px) { .sc[data-fam="b"] .gv-me > .mine { max-width: 830px; } .sc .handrow { grid-template-columns: repeat(var(--n), auto); } .sc .hcard .skc { --cw: min(calc((100cqw - 90px) / max(var(--n, 7), 7)), 13vh, 92px); } }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .opp-t { display: none; } .sc .opp.sc-ok { box-shadow: inset 0 -3px 0 #5fd08a; } .sc .tray.big { min-height: 0; } .sc .tray.big .skc { --cw: 44px; } .sc .tray.big .tc.tail { margin-left: -27px; } .sc .mt-h { font-size: 12.5px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc .handrow { grid-template-columns: repeat(5, auto); gap: 7px; } .sc .hcard .skc { --cw: min(calc((100cqw - 50px) / 5), 17.5vh); } .sc .opp-t { display: none; } .sc .opp.sc-ok { box-shadow: inset 0 -3px 0 #5fd08a; } }

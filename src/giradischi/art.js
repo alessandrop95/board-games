@@ -15,13 +15,8 @@ var GDArt = (function () {
   }
   function stripes(d, w, cols) { return cols.map(function (c, i) { return '<path d="' + d(i * w) + '" fill="none" stroke="' + c + '" stroke-width="' + (w + .6) + '"/>'; }).join(''); }
   var C = ['#f2b441', '#e87b35', '#cf4a2b', '#1f9a8f'];
-  function hero() {
-    return '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice"><defs><linearGradient id="gd-f" x1="0" y1="0" x2="0" y2="1"><stop offset=".42" stop-color="#23130c" stop-opacity="0"/><stop offset=".68" stop-color="#23130c" stop-opacity=".96"/></linearGradient></defs><rect width="400" height="400" fill="#f6e3bf"/>' +
-      stripes(function (k) { return 'M-10 ' + (40 + k) + 'H150Q' + (250 - k) + ' ' + (40 + k) + ' ' + (250 - k) + ' ' + (140 + k * .2) + 'V420'; }, 20, C) + '<rect x="96" y="34" width="232" height="204" rx="22" fill="#5a2f1a"/><rect x="106" y="44" width="212" height="184" rx="15" fill="#7a4326"/>' + vinyl(196, 136, 82, '#cf4a2b') +
-      '<circle cx="296" cy="70" r="13" fill="#e9d3a4"/><path d="M296 70v92l-34 28" fill="none" stroke="#e9d3a4" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M266 182l-16 14 9 10 16-13z" fill="#f2b441"/><circle cx="298" cy="206" r="8" fill="#f2b441"/><rect width="400" height="400" fill="url(#gd-f)"/></svg>';
-  }
   function back() { return '<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice"><rect width="400" height="800" fill="#2e1a11"/><g opacity=".3">' + stripes(function (k) { return 'M-10 ' + (560 + k) + 'H180Q' + (330 - k) + ' ' + (560 + k) + ' ' + (330 - k) + ' ' + (690 + k * .2) + 'V820'; }, 22, C) + '</g></svg>'; }
   function logo() { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#f6e3bf"/>' + stripes(function (k) { return 'M-20 ' + (330 + k) + 'H532'; }, 42, C) + vinyl(256, 236, 186, '#cf4a2b') + '<circle cx="430" cy="70" r="24" fill="#5a2f1a"/><path d="M430 70v150l-62 62" fill="none" stroke="#5a2f1a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
-  return { icon: icon, col: col, hero: hero, back: back, defs: function () { return ''; }, logo: logo, disc: function (y) { return '<svg viewBox="-100 -100 200 200" aria-hidden="true">' + vinyl(0, 0, 98, y ? col(y) : '#cf4a2b', y ? String(y) : '?') + '</svg>'; } };
+  return { icon: icon, col: col, back: back, defs: function () { return ''; }, logo: logo, disc: function (y) { return '<svg viewBox="-100 -100 200 200" aria-hidden="true">' + vinyl(0, 0, 98, y ? col(y) : '#cf4a2b', y ? String(y) : '?') + '</svg>'; } };
 })();
 if (typeof module !== 'undefined') module.exports = GDArt;

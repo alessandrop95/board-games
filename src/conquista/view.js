@@ -19,7 +19,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx(), Q = D.Q[g.q];
-    setHTML('gv-info', '<b>Conquista l’Italia</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Domanda ' + g.round + ' di ' + g.opts.questions) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Conquista l’Italia</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Domanda ' + g.round + ' di ' + g.opts.questions) + ' · tavolo ' + esc(App.code)) + '</span>');
     setHTML('gv-teams', g.teams.map(function (T, t) {
       return '<button class="team' + (t === myTeam(g, me) ? ' mine' : '') + '" style="--tc:' + tcol(g, t) + '" data-act="team" data-t="' + t + '"><span class="tm-h"><b>' + esc(T.name) + '</b><span class="tm-s">' + E.count(g, t) + '</span></span><span class="tm-w">regioni · ' + T.wins + ' domande vinte</span>' +
         (g.opts.teams ? '<span class="tm-m">' + E.members(g, t).map(function (i) { var P = g.players[i]; return '<span class="pv sm' + (g.phase === 'q' && P.ans ? ' rd' : '') + '" style="--pc:' + pcol(g, i) + '" title="' + esc(P.nick) + '">' + esc(P.nick.charAt(0).toUpperCase()) + '</span>'; }).join('') + '</span>' : '') + '</button>';
@@ -56,7 +56,7 @@ var Game = (function () {
     var live = g.phase !== 'over', ms = live ? left(g) : 0, s = Math.ceil(ms / 1000);
     var total = g.phase === 'q' ? g.opts.time * 1000 : g.phase === 'claim' ? 15000 : 4500, txt = g.phase === 'q' || g.phase === 'claim' ? s + '″' : '';
     if (el('tmv').textContent !== txt) el('tmv').textContent = txt;
-    el('tbar').style.width = live ? Math.max(0, Math.min(100, ms / total * 100)).toFixed(1) + '%' : '0%';
+    el('tbar').style.transform = 'scaleX(' + (live ? Math.max(0, Math.min(1, ms / total)) : 0).toFixed(3) + ')';
     el('gv-mid').classList.toggle('low', g.phase === 'q' && s <= 5);
     if (g.phase === 'q' && s <= 3 && s > 0) { var k = g.round + ':' + s; if (lastTick !== k) { lastTick = k; Sound.play('tick'); } }
   }

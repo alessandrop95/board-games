@@ -10,7 +10,7 @@ var P6Art = (function () {
       '<pattern id="p6-grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M2 12 l2 -6 M7 12 l1 -5 M10 12 l-1 -4" stroke="#fff" stroke-opacity=".12" stroke-width="1.2"/></pattern>' +
       '</defs></svg>';
   }
-  var FONT = "font-family=\"'Baloo 2',Nunito,system-ui,sans-serif\" font-weight=\"800\"";
+  var FONT = "font-family=\"'Gabarito',system-ui,sans-serif\" font-weight=\"800\"";
   // testa di toro simpatica (centrata in 0,0, larga circa 24)
   function bull(x, y, s, col) {
     col = col || '#6a3a1a';
@@ -58,6 +58,6 @@ var P6Art = (function () {
     check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   function icon(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || '') + '</svg>'; }
-  function hero(x, y, s) { return bull(x, y, s * 1.6); }
+  function hero(x, y, s) { return bull(x, y, s * 1.6); }   // il toro della classifica finale
   return { defs: defs, face: face, back: back, card: card, flat: flat, icon: icon, head: head, hero: hero, bull: bull, bulls: bulls, COL: COL };
 })();

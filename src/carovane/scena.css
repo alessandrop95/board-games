@@ -1,0 +1,10 @@
+/* Carovane: la pista nel deserto, le scommesse come gettoni */
+.sc .gv-mid { gap: 10px; } .sc .gv-mid .kicker { color: #fff; font-size: 14px; }
+.sc .track { border: 0; border-radius: 22px; box-shadow: none; } .sc .bt { border: 0; background: rgba(40, 10, 16, .5); border-radius: 16px; } .sc .bt.can { box-shadow: inset 0 0 0 2px rgba(255, 250, 240, .5); }
+.sc[data-fam="a"] .gv-mid { flex-basis: clamp(190px, 34vh, 340px); } @media (max-height: 700px) { .sc .track { gap: 1px; padding-block: 3px; } .sc .lane .road { min-height: 0; height: 25px; } .sc .cm .cml { width: 25px; height: 25px; } .sc .gv-mid .mid-h { display: none; } .sc .gv-mid { gap: 5px; } }
+/* il numero della tessera ha il bordo del suo colore: si legge anche sul giallo */
+.sc .tile { text-shadow: 0 0 2px var(--cs), 0 1px 1px var(--cs), 1px 0 1px var(--cs), -1px 0 1px var(--cs); }
+/* chi è di turno mostra «tocca a te»: «nessuna scommessa» non serve e si sovrapponeva */
+.sc .pl.turn .zero { display: none; }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .me-h { display: none; } .sc .lane .road { height: 22px; } .sc .cm .cml { width: 23px; height: 23px; } .sc .hc { width: 62px; } .sc .bt { padding-block: 3px; min-height: 0; } .sc .gv-me > .card { gap: 6px; } .sc .gv-me .btn { min-height: 42px; padding-block: 6px; } .sc[data-fam="a"] .gv-mid { flex-basis: 204px; } }

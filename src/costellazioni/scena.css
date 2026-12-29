@@ -1,0 +1,17 @@
+/* Costellazioni: le parole sono targhe nel cielo */
+.sc .gv-mid { gap: 10px; }
+.sc[data-fam="a"] .gv-mid { flex-basis: clamp(300px, 52vh, 560px); gap: 8px; } .sc .clue.wait { padding: 0; min-height: 0; }
+.sc .st { min-height: 0; height: min(60px, calc((100cqh - 112px) / 5)); }
+@media (max-height: 700px) { .sc .st { font-size: 12.5px; height: min(60px, calc((100cqh - 124px) / 5)); } .sc .gv-mid { gap: 5px; } .sc[data-fam="a"] .gv-mid { flex-basis: clamp(270px, 47vh, 560px); } }
+/* telefono in orizzontale: il cielo è più largo della sponda, con punti e indizio su una riga sola. Le parole si misurano sulla casella */
+@media (max-height: 500px) and (orientation: landscape) {
+  .sc[data-fam="a"] .gv { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); } .sc[data-fam="a"] .gv-mid { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: safe center; gap: 4px 12px; }
+  .sc .gv-mid > * { grid-column: 1 / -1; } .sc .gv-mid > .cscore { grid-column: 1; } .sc .gv-mid > .clue { grid-column: 2; min-height: 34px; flex-wrap: nowrap; }
+  .sc .clue { gap: 2px 8px; } .sc .clue b { font-size: clamp(20px, 3vw, 26px); min-width: 0; } .sc .clue span { width: 30px; height: 30px; flex: none; } .sc .clue small { flex: 1 1 0; min-width: 52px; line-height: 1.1; } .sc .cscore { gap: 6px; } .sc .tms { padding: 3px 9px; font-size: 13px; gap: 4px; } .sc .st { height: min(60px, calc((100cqh - 74px) / 5)); } .sc .st b { font-size: min(14.5px, calc(18vw / var(--l))); }
+  .sc .sti { position: absolute; top: 3px; left: 5px; } .sc .sti .ic { width: 11px; height: 11px; }
+  .sc .acts { flex-direction: column; align-items: stretch; } .sc .acts .btn.big { flex: none; } .sc .acts .ghost { max-width: none; } .sc .gv-me .guess { flex-wrap: wrap; } .sc .gv-me .guess .field { flex: 1 1 100%; } .sc .gv-me .guess .btn { flex: 1; } .sc .nrow .muted { flex: 1 0 100%; } .sc .nrow .chip { width: auto; flex: 1 1 28px; }
+  /* se non ho mosse da fare il cielo prende tutta l'altezza: punti, indizio e tempo gli stanno a fianco */
+  .sc[data-fam="a"] .gv.me-vuota .gv-mid { grid-template: 1fr auto auto auto 1fr / minmax(150px, 25%) minmax(0, 1fr); align-content: stretch; gap: 6px 14px; } .sc .gv.me-vuota .gv-mid > * { grid-column: 1; }
+  .sc .gv.me-vuota .gv-mid > .cscore { grid-row: 2; } .sc .gv.me-vuota .gv-mid > .clue { grid-row: 3; flex-wrap: wrap; } .sc .gv.me-vuota .clue small { flex: 1 0 100%; text-align: center; } .sc .gv.me-vuota .gv-mid > .sky { grid-area: 1 / 2 / -1 / -1; align-self: center; }
+  .sc .gv.me-vuota .st { height: min(60px, calc((100cqh - 32px) / 5)); } .sc .gv.me-vuota .st b { font-size: min(15px, calc(21vw / var(--l))); }
+}

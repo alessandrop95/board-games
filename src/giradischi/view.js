@@ -47,7 +47,7 @@ var Game = makeGame({
   // il disco entra con un giro solo quando cambia canzone; lo scaffale scorre fino allo spazio scelto
   after: function (g) { var v = document.querySelector('.vin.in'); if (v && App.lastSong === App.gid + ':' + g.song) v.classList.remove('in'); App.lastSong = App.gid + ':' + g.song; document.querySelectorAll('.shelf').forEach(function (s) { var t = s.querySelector('.slt.sel, .slt.tk'), k = g.turnN + ':' + s.getAttribute('data-shelf'); if (App.shAt && App.shAt[k] != null && !t) s.scrollLeft = App.shAt[k]; else if (t) s.scrollLeft = t.offsetLeft - s.clientWidth / 2 + t.offsetWidth / 2; }); },
   fx: function (g, me, e, S) {
-    if (e.k === 'turn') S.enqueue(function () { Sound.play('needle'); if (e.p === me) { Sound.play('turn'); S.banner('Tocca a te', 'In che anno è uscita?'); } else if (e.dj === me) { Sound.play('turn'); S.banner('Sei il DJ', 'Fai partire la canzone'); } return S.sleep(300); });
+    if (e.k === 'turn') S.enqueue(function () { Sound.play('needle'); if (e.p === me) { Sound.play('turn'); Scena.turno('In che anno è uscita?'); } else if (e.dj === me) { Sound.play('turn'); S.banner('Sei il DJ', 'Fai partire la canzone'); } return S.sleep(300); });
     else if (e.k === 'place' || e.k === 'bid') S.enqueue(function () { Sound.play('put'); });
     else if (e.k === 'skip') S.enqueue(function () { Sound.play('needle'); toast(pname(g, e.p) + ' cambia canzone.'); });
     else if (e.k === 'token') S.enqueue(function () { Sound.play('token'); if (e.p === me) toast('Hai guadagnato un gettone!'); });

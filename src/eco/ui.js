@@ -4,8 +4,7 @@ function turns(o, n) { return o.mode === 'gara' ? Math.max(1, Math.round((o.word
 var CFG = {
   key: 'se', name: 'Senza eco', min: 3, max: 10, rule2: 'turn', confetti: ['#ff8f7a', '#6fe0c2', '#ffd36b', '#a99bff', '#ffffff'],
   botNames: ['Sussurro', 'Tamburo', 'Flauto', 'Campana', 'Fischio', 'Ronzio', 'Brusio', 'Rimbombo', 'Trillo'],
-  kicker: 'Una parola, tanti indizi', tag: 'Scrivi un indizio per far indovinare la parola a chi ascolta. Ma se un altro scrive lo stesso, fate eco e sparite tutti e due. Da 3 a 10 giocatori, tutti insieme o in gara.',
-  hero: function () { return ART.hero(); },
+  kicker: 'Una parola, tanti indizi', tag: 'Scrivi un indizio per far indovinare la parola. Ma se un altro scrive lo stesso, sparite tutti e due. Da 3 a 10 giocatori.',
   defaults: function (o) { if (o.mode == null) o.mode = 'coop'; if (o.words == null) o.words = 9; if (o.timer == null) o.timer = 60; },
   setOpt: function (o, op) { if (E.MODES.indexOf(op.mode) >= 0) o.mode = op.mode; ['words', 'timer'].forEach(function (k) { if (op[k] != null && E.OPT[k].indexOf(+op[k]) >= 0) o[k] = +op[k]; }); },
   options: function (d, isHost) {

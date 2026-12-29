@@ -20,20 +20,13 @@ var CVArt = (function () {
     var C = CVEngine.DECK[id], f = COL[C.c][0], s = COL[C.c][1];
     return '<svg class="cvc' + (cls ? ' ' + cls : '') + '" viewBox="0 0 70 96" role="img" aria-label="' + CVEngine.cardTxt(C) + '"><rect x="2" y="2" width="66" height="92" rx="9" fill="#fbf1dc" stroke="' + s + '" stroke-width="3"/><rect x="7" y="7" width="56" height="50" rx="6" fill="' + f + '" opacity=".2"/>' +
       '<g transform="translate(11 6) scale(2)">' + camelBody(C.c) + '</g>' +
-      (C.s < 0 ? '<g transform="translate(23 60) scale(1)" color="#5a6a80">' + IC.storm + '</g><text x="35" y="90" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="13" fill="#5a6a80">−1</text>'
-        : '<text x="35" y="85" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="28" fill="' + s + '">+' + C.s + '</text>') + '</svg>';
-  }
-  function hero() {
-    var h = '<svg class="hero-scene" viewBox="0 0 380 200" aria-hidden="true"><circle cx="70" cy="50" r="28" fill="#fff0b0"/>' +
-      '<path d="M0 130c60-26 120-26 190-6s130 16 190-8v84H0z" fill="#e8b46a"/><path d="M0 160c80-18 160-14 240 4s110 6 140-2v38H0z" fill="#d99a4e"/>' +
-      '<g transform="translate(300 60) scale(3.4)">' + IC.palm + '</g><ellipse cx="340" cy="138" rx="34" ry="7" fill="#4fb6d8"/>';
-    [[40, 118, 0, 2.6], [110, 124, 3, 2.4], [178, 112, 1, 2.8], [240, 128, 2, 2.3]].forEach(function (k) { h += '<g transform="translate(' + k[0] + ' ' + (k[1] - 24 * k[3] / 1.3) + ') scale(' + k[3] + ')">' + camelBody(k[2]) + '</g>'; });
-    return h + '</svg>';
+      (C.s < 0 ? '<g transform="translate(23 60) scale(1)" color="#5a6a80">' + IC.storm + '</g><text x="35" y="90" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="13" fill="#5a6a80">−1</text>'
+        : '<text x="35" y="85" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="28" fill="' + s + '">+' + C.s + '</text>') + '</svg>';
   }
   function defs() { return ''; }
   function logo() {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="cv-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a52"/><stop offset=".6" stop-color="#f6c66a"/><stop offset=".61" stop-color="#e3a95a"/><stop offset="1" stop-color="#b8743a"/></linearGradient></defs>' +
       '<rect width="512" height="512" fill="url(#cv-bg)"/><circle cx="380" cy="150" r="64" fill="#fff0b0"/><g transform="translate(60 118) scale(16)">' + camelBody(0) + '</g></svg>';
   }
-  return { icon: icon, camel: camel, camelBody: camelBody, card: card, hero: hero, defs: defs, logo: logo, COL: COL };
+  return { icon: icon, camel: camel, camelBody: camelBody, card: card, defs: defs, logo: logo, COL: COL };
 })();

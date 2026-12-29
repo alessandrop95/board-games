@@ -578,7 +578,7 @@ var UArt = (function () {
       '<defs><pattern id="' + uid('bp') + '" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 5h10M5 0v10" stroke="rgba(255,255,255,.06)"/></pattern></defs>' +
       '<rect width="100" height="140" fill="none"/><circle cx="50" cy="62" r="30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/><circle cx="50" cy="62" r="22" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6" stroke-dasharray="3 4"/>' +
       '<circle cx="50" cy="56" r="8" fill="#0c0f12"/><path d="M45 60h10l4 20h-18z" fill="#0c0f12"/><circle cx="50" cy="56" r="8" fill="none" stroke="url(#u-gold)" stroke-width="1.5"/>' +
-      '<text x="50" y="114" text-anchor="middle" font-family="Bungee,sans-serif" font-size="12" fill="#ffe9a6">UNLOCK!</text><text x="50" y="126" text-anchor="middle" font-family="Nunito,sans-serif" font-size="6.5" font-weight="800" fill="rgba(255,255,255,.7)" letter-spacing="1">' + S.name.toUpperCase() + '</text></svg></div></div></div>';
+      '<text x="50" y="114" text-anchor="middle" font-family="Bungee,sans-serif" font-size="12" fill="#ffe9a6">UNLOCK!</text><text x="50" y="126" text-anchor="middle" font-family="Nunito,sans-serif" font-size="' + Math.min(6.5, 84 / (S.name.length * .8)).toFixed(2) + '" font-weight="800" fill="rgba(255,255,255,.7)" letter-spacing=".5">' + S.name.toUpperCase() + '</text></svg></div></div></div>';
   }
   function icon(n) {
     var I = {

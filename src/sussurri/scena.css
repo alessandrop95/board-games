@@ -1,0 +1,7 @@
+/* Sussurri: il foglio della seduta occupa la scena, le domande stanno sotto */
+.sc .gv-mid { gap: 10px; } @media (max-height: 700px) { .sc .obj { padding: 5px 22px 7px; } .sc .obj small { display: none; } .sc .gho { width: 52px; height: 52px; } .sc .board { padding: 10px; } .sc .gv-mid { gap: 6px; } }
+/* telefono in orizzontale: se non ho mosse da fare, punti, oggetto e tentativi stanno a fianco del foglio */
+@media (max-height: 500px) and (orientation: landscape) {
+  .sc[data-fam="a"] .gv.me-vuota .gv-mid { display: grid; grid-template: 1fr auto auto auto auto 1fr / minmax(170px, 30%) minmax(0, 1fr); align-content: safe center; gap: 6px 16px; } .sc .gv.me-vuota .gv-mid > * { grid-column: 1; grid-row: 4; }
+  .sc .gv.me-vuota .gv-mid > .cscore { grid-row: 2; } .sc .gv.me-vuota .gv-mid > .obj { grid-row: 3; } .sc .gv.me-vuota .obj { padding: 5px 14px 7px; max-width: 100%; } .sc .gv.me-vuota .obj b { font-size: clamp(20px, 3.4vw, 30px); overflow-wrap: anywhere; } .sc .gv.me-vuota .gv-mid > .tries { grid-row: 5; } .sc .gv.me-vuota .gv-mid > .board { grid-area: 1 / 2 / 7 / 3; align-self: center; } .sc .gv.me-vuota .gv-mid > .asks { grid-area: 7 / 1 / 8 / 3; }
+}

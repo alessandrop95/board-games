@@ -20,11 +20,11 @@ var F7Art = (function () {
   function burstRays(cx, cy, col, n, op) { var o = ''; for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n, b = a + Math.PI / n; o += '<path d="M' + cx + ' ' + cy + 'L' + (cx + Math.cos(a) * 120).toFixed(1) + ' ' + (cy + Math.sin(a) * 120).toFixed(1) + 'L' + (cx + Math.cos(b) * 120).toFixed(1) + ' ' + (cy + Math.sin(b) * 120).toFixed(1) + 'Z" fill="' + col + '" opacity="' + (op || .16) + '"/>'; } return o; }
   function bulbs(col) { var o = '', i; for (i = 0; i < 9; i++) o += '<circle cx="' + (10 + i * 10) + '" cy="10" r="2.2" fill="' + col + '"/><circle cx="' + (10 + i * 10) + '" cy="130" r="2.2" fill="' + col + '"/>'; for (i = 1; i < 12; i++) o += '<circle cx="10" cy="' + (10 + i * 10) + '" r="2.2" fill="' + col + '"/><circle cx="90" cy="' + (10 + i * 10) + '" r="2.2" fill="' + col + '"/>'; return o; }
   function big(t, x, y, size, ink, fill) {
-    var f = 'font-family="\'Baloo 2\',Nunito,system-ui,sans-serif" font-weight="800" text-anchor="middle"';
+    var f = 'font-family="\'Gabarito\',system-ui,sans-serif" font-weight="800" text-anchor="middle"';
     return '<text x="' + x + '" y="' + (y + size * .07) + '" ' + f + ' font-size="' + size + '" fill="' + ink + '" opacity=".55">' + t + '</text>' +
       '<text x="' + x + '" y="' + y + '" ' + f + ' font-size="' + size + '" fill="' + (fill || '#fff') + '" stroke="' + ink + '" stroke-width="' + (size * .13).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + t + '</text>';
   }
-  function small(t, x, y, ink, sz) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="' + (sz || 15) + '" fill="' + ink + '">' + t + '</text>'; }
+  function small(t, x, y, ink, sz) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="\'Gabarito\',sans-serif" font-weight="800" font-size="' + (sz || 15) + '" fill="' + ink + '">' + t + '</text>'; }
   function frame(fill, edge) { return '<rect x="1" y="1" width="98" height="138" rx="11" fill="' + fill + '"/>'; }
   function finish(edge) { return '<rect x="1" y="1" width="98" height="138" rx="11" fill="url(#f7-shine)"/><rect x="1" y="1" width="98" height="138" rx="11" fill="none" stroke="' + edge + '" stroke-width="2.2"/>'; }
 
@@ -79,7 +79,7 @@ var F7Art = (function () {
     return (backC[k] = '<svg class="f7c-svg" viewBox="0 0 100 140" aria-hidden="true"><rect x="1" y="1" width="98" height="138" rx="11" fill="url(#f7-back)"/>' +
       '<g clip-path="url(#f7-clip)">' + burstRays(50, 64, '#ff5ad1', 16, .12) + '</g>' + (mini ? '' : bulbs('#ffe7a0')) +
       '<rect x="16" y="16" width="68" height="108" rx="8" fill="none" stroke="#ff5ad1" stroke-width="2" opacity=".8"/>' + star +
-      '<text x="50" y="' + (mini ? 112 : 108) + '" text-anchor="middle" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="' + (mini ? 34 : 30) + '" fill="#fff" stroke="#ff2fb4" stroke-width="3" paint-order="stroke">7</text>' +
+      '<text x="50" y="' + (mini ? 112 : 108) + '" text-anchor="middle" font-family="\'Gabarito\',sans-serif" font-weight="800" font-size="' + (mini ? 34 : 30) + '" fill="#fff" stroke="#ff2fb4" stroke-width="3" paint-order="stroke">7</text>' +
       '<rect x="1" y="1" width="98" height="138" rx="11" fill="url(#f7-shine)"/><rect x="1" y="1" width="98" height="138" rx="11" fill="none" stroke="#0e0426" stroke-width="2"/></svg>');
   }
   // carta completa con le due facce (per girarla in 3D): up = scoperta

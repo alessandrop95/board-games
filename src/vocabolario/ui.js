@@ -5,8 +5,7 @@ var CFG = {
   key: 'vb', name: 'Vocabolario bugiardo', min: 3, max: 12, rule2: 'write',
   botNames: ['Dizionario', 'Accademico', 'Erudito', 'Lessico', 'Etimo', 'Glossario', 'Sillaba', 'Professore', 'Calamaio', 'Grammatica', 'Pergamena', 'Lemma'],
   kicker: 'Chi conosce la parola giusta?',
-  tag: 'Esce una parola italiana vera e rarissima: ognuno inventa una definizione credibile e poi tutti cercano quella vera in mezzo alle bugie. Punti a chi indovina e a chi inganna gli altri. Da 3 a 12 giocatori, anche a distanza.',
-  hero: function () { return ART.hero(); },
+  tag: 'Una parola vera e rarissima: inventa una definizione credibile e scopri quella giusta in mezzo alle bugie. Da 3 a 12 giocatori.',
   defaults: function (o) { if (o.rounds == null) o.rounds = 6; if (o.time == null) o.time = 90; },
   setOpt: function (o, op) {
     if (op.rounds != null && E.OPT.rounds.indexOf(+op.rounds) >= 0) o.rounds = +op.rounds;
@@ -283,14 +282,14 @@ function render() {
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">' + CFG.kicker + '</div><h1>' + CFG.name + '</h1><p class="tag">' + CFG.tag + '</p></div><div class="hero-art" aria-hidden="true">' + CFG.hero() + '</div></section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">' + CFG.kicker + '</div><h1>' + CFG.name + '</h1><p class="tag">' + CFG.tag + '</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
     (App.inviteCode ? '<button class="btn ghost small" data-act="noinvite">Apri invece un tavolo tuo</button>' : '') + '</section>' +
     '<section class="panel" style="order:-1"><h2>Tavoli aperti</h2>' + Lobby.panelHTML() + '<h3 class="muted" style="font-size:16px;margin:6px 0 0">I tuoi tavoli recenti</h3><div id="tlist" class="tables" style="display:grid;gap:8px">' + Lobby.recentRows() + '</div>' +
     '<div class="row"><button class="btn ghost small" data-act="rules">Regole</button>' + PWA.buttonHTML('btn ghost small') + '</div></section></div>' +
-    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2>' + RU.section('goal') + RU.section(CFG.rule2) + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2><div class="rs-row">' + RU.section('goal') + RU.section(CFG.rule2) + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
 function selOpt(id, title, sub, cur, list) {
@@ -312,7 +311,7 @@ function roomHTML() {
     (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= MAXP ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < MINP ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < MINP ? '<p class="lead">Servono almeno ' + MINP + ' giocatori: aggiungi giocatori automatici.</p>' : '<p class="lead">' + CFG.duration(d) + '</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section(CFG.rule2) + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + RU.section('goal') + RU.section(CFG.rule2) + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 
 /* ---------- finestre comuni ---------- */

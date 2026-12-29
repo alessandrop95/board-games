@@ -50,7 +50,7 @@ var Game = makeGame({
   ticks: function (g, me) { return E.pending(g).indexOf(me) >= 0; },
   fx: function (g, me, e, S) {
     var coop = g.opts.mode === 'coop';
-    if (e.k === 'turn') S.enqueue(function () { if (e.p === me) { Sound.play('turn'); S.banner('Tocca a te', 'Dai un indizio'); } });
+    if (e.k === 'turn') S.enqueue(function () { if (e.p === me) { Sound.play('turn'); Scena.turno('Dai un indizio'); } });
     else if (e.k === 'clue') S.enqueue(function () { Sound.play('clue'); S.banner(esc(e.c) + ' · ' + e.v, esc(G().players[e.p].nick)); return S.sleep(500); });
     else if (e.k === 'open') S.enqueue(function () {
       Sound.play(e.good ? 'star' : e.v === E.HOLE ? 'hole' : e.v === E.EMPTY ? 'empty' : 'rival'); var el = document.querySelector('.sky [data-i="' + e.i + '"]'); if (el && !S.reduce) el.classList.add('flip');

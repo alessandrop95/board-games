@@ -95,7 +95,7 @@ var Game = (function () {
     if (drag && drag.on) { drag.pending = true; return; }   // niente ridisegni mentre si trascina
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>Machiavelli</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Giro ' + g.round) + ' · mazzo ' + g.deck.length + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
+    setHTML('gv-info', '<b>Machiavelli</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Giro ' + g.round) + ' · mazzo ' + g.deck.length + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
     setHTML('gv-players', players(g, me));
     setHTML('gv-table', table(g, me));
     setHTML('gv-prompt', prompt(g, me));

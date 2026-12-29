@@ -1,0 +1,2 @@
+/* al computer: una colonna sola al centro, larga quanto serve per leggere */
+@media (min-width: 900px) { .sc .gv { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; grid-template-areas: 'top' 'teams' 'dock' 'mid' 'main' 'prompt'; } .sc .gv > :is(.gv-teams, .gv-mid, .gv-main, .gv-prompt) { justify-self: center; width: min(100%, 860px); max-width: none; } .sc .gv-main > * { max-width: none; } }

@@ -1,0 +1,5 @@
+/* Vocabolario bugiardo: la parola è un cartellino, le definizioni sono schede */
+.sc .gv-mid { gap: 14px; } .sc[data-fam="a"] .gv-mid { flex-basis: clamp(170px, 28vh, 340px); }
+@media (min-width: 760px) { .sc .defs { grid-template-columns: 1fr 1fr; } .sc .def { padding: 8px 11px; } }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .gv-me label.lead { display: none; } .sc #defin { min-height: 0; height: 64px; } .sc .gv-me > .card { gap: 6px; } .sc .gv-mid { gap: 8px; } .sc[data-fam="a"] .gv-mid { flex-basis: 136px; } }

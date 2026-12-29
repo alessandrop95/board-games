@@ -1,0 +1,4 @@
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { :root { --cw: 40px; --hcw: 48px; } .sc .gv-hand { padding-block: 2px 8px; } .sc .hd-cards { row-gap: 5px; padding-top: 8px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc[data-fam="e"] .gv { grid-template-areas: 'top top' 'players side' 'dock side' 'table side'; } }

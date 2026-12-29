@@ -34,7 +34,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx(), mi = mainIdx(g);
-    setHTML('gv-info', '<b>Citadels</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Round ' + g.round) + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
+    setHTML('gv-info', '<b>Citadels</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Round ' + g.round) + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
     setHTML('gv-court', court(g, me));
     setHTML('gv-opp', opponents(g, mi, me));
     setHTML('gv-mid', middle(g, me));
@@ -252,7 +252,7 @@ var Game = (function () {
     return '<div class="mine' + (on ? ' on' : '') + '" style="--pc:' + pcol(g, mi) + '"><div class="mine-h"><span class="pv">' + esc(P.nick.charAt(0).toUpperCase()) + '</span><b class="mnm">' + Net.dot(P.uid) + esc(P.nick) + (mi === me ? ' (tu)' : '') + '</b>' + (g.crown === mi ? '<span class="crn" title="Hai la corona: sceglierai per primo">' + IC('crown') + '</span>' : '') +
       '<span class="mg" id="me-gold" title="Il tuo oro">' + IC('coin') + '<b>' + P.gold + '</b></span><span class="mpt" title="Punti se la partita finisse adesso">' + sc + ' pt</span>' + chr + '</div>' +
       '<div class="lbl">La ' + (mi === me ? 'tua ' : '') + 'città <b>' + P.city.length + '/' + E.TARGET + '</b>' + (E.complete(P) ? ' <span class="tag done">completa</span>' : '') + '</div>' + cityRow(g, mi) +
-      '<div class="lbl">' + (mi === me ? 'La tua mano' : 'Carte in mano') + ' <b>' + P.hand.length + '</b>' + (mi === me && g.phase === 'turns' && g.turn && g.turn.p === me && g.turn.gathered && !g.turn.drawn && g.turn.built < g.turn.max && buildable(g, me).length ? ' <span class="hint">tocca una carta illuminata per costruirla</span>' : '') + '</div>' + handRow(g, mi, me) +
+      '<div class="lbl l-mano' + ((mi === me && g.phase === 'turns' && g.turn && g.turn.p === me && g.turn.gathered && !g.turn.drawn && g.turn.built < g.turn.max && buildable(g, me).length) ? ' con-hint' : '') + '">' + (mi === me ? 'La tua mano' : 'Carte in mano') + ' <b>' + P.hand.length + '</b>' + (mi === me && g.phase === 'turns' && g.turn && g.turn.p === me && g.turn.gathered && !g.turn.drawn && g.turn.built < g.turn.max && buildable(g, me).length ? ' <span class="hint">tocca una carta illuminata per costruirla</span>' : '') + '</div>' + handRow(g, mi, me) +
       (mi === me ? actions(g, me) : '') + '</div>';
   }
 
@@ -310,7 +310,7 @@ var Game = (function () {
   function floatTxt(r, txt, cls) {
     if (!r) return;
     var f = document.createElement('div'); f.className = 'floatxt ' + (cls || ''); f.innerHTML = txt; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
-    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1700);
+    document.body.appendChild(f); Scena.entro(f); setTimeout(function () { f.remove(); }, 1700);
   }
   function stamp(n, txt, cls) {
     if (!n || reduce) return;
@@ -503,12 +503,6 @@ var Game = (function () {
     }
     w.innerHTML = o; document.body.appendChild(w); setTimeout(function () { w.remove(); }, 3600);
   }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '';
-    var cols = ['#f2c23c', '#e8553f', '#3f8ee8', '#3fb36a', '#a368e8', '#ffffff'];
-    for (var i = 0; i < 70; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, cityRow: cityRow, visChar: visChar, charState: charState, buildable: buildable, il: il, Il: Il, banner: banner, STATE_L: STATE_L, nowInfo: nowInfo };
 })();

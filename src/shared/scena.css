@@ -1,0 +1,186 @@
+/* ===== La scena: come sono fatti tutti i tavoli =====
+   Dall'alto in basso: barra sottile, giocatori (chi è di turno è illuminato), l'ultima mossa in una riga, la scena senza
+   riquadri, e in fondo la sponda con le istruzioni e le mie cose, che si accende quando tocca a me.
+   html[data-fam] dice com'è fatta la schermata: a = colonna, b = carte con avversari in alto, c = squadre, d = tavolo a posti,
+   e = mappa. Il movimento sta in scena.js. */
+.sc .gv > :is(.felt, .sky, .rock, .fair, .scenery, .sea, .amb, .bg, .backdrop) { display: none; }
+.sc .gv { background: none; gap: 0; }
+/* ---------- barra ---------- */
+.sc .gv .gv-top { background: none; border: 0; gap: 0; padding: 6px max(8px, env(safe-area-inset-right, 0px)) 4px max(8px, env(safe-area-inset-left, 0px)); min-height: 50px; align-items: center; box-shadow: none; }
+.sc .gv .gv-top :is(.iconbtn, .snd-btn) { min-width: 36px; min-height: 38px; height: 38px; padding: 0 7px; border: 0; border-radius: 0; background: rgba(8, 5, 10, .34); color: #fffaf0; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+.sc .gv .gv-top .iconbtn.brandbtn { border-radius: 14px; font-size: 18px; min-width: 40px; }
+.sc .gv .gv-top .snd-btn { border-radius: 14px 0 0 14px; }
+.sc .gv .gv-top > .iconbtn:last-child { border-radius: 0 14px 14px 0; }
+.sc .gv .gv-top .ic { width: 20px; height: 20px; }
+.sc .gv #gv-chat { display: inline-flex; gap: 0; }
+.sc .gv .gv-info { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); line-height: 1.16; padding: 0 8px 0 10px; font-size: 12.5px; text-shadow: 0 1px 6px rgba(0, 0, 0, .4); }
+.sc .gv .gv-info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc .gv .gv-info > b:first-child { font: 800 17px/1.15 var(--f-body); letter-spacing: -.02em; color: #fffaf0; text-transform: none; }
+.sc .gv .gv-info .muted { font: 600 12.5px/1.25 var(--f-body); color: rgba(255, 250, 240, .8); } .sc .gv .gv-info .muted b { font: inherit; color: inherit; }
+.sc .gv .gv-info .tt { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--w-acc); } .sc .gv .gv-info .tt:empty { display: none; }
+@media (max-width: 559px) {
+  .sc .gv .gv-top .snd-btn { display: none; } .sc .gv #gv-chat > :first-child { border-radius: 14px 0 0 14px; }
+  .sc .gv .gv-top [data-chat="open"] { font-size: 0; position: relative; gap: 0; }
+  .sc .gv .gv-top [data-chat="open"]::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--chat-ic) center / contain no-repeat; mask: var(--chat-ic) center / contain no-repeat; }
+  .sc .gv .gv-top .chat-n { position: absolute; top: -4px; right: -4px; font-size: 11px; }
+}
+:root { --chat-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 5.500h16v11H11l-5 4v-4H4zM8.500 11h.01M12 11h.01M15.500 11h.01'/%3E%3C/svg%3E"); }
+
+/* Exploding Kittens, Wizard e Bang! hanno una barra scritta a modo loro: stesse misure e stesse icone */
+.sc .tv-top, .sc .topbar.barra .wrap { display: flex; flex-wrap: nowrap; align-items: center; gap: 0; padding: 6px max(8px, env(safe-area-inset-right, 0px)) 4px max(8px, env(safe-area-inset-left, 0px)); min-height: 50px; max-width: none; background: none; }
+.sc :is(.tv-top, .topbar.barra .wrap) :is(.iconbtn, .snd-btn) { min-width: 36px; height: 38px; min-height: 38px; padding: 0 7px; border: 0; border-radius: 0; background: rgba(8, 5, 10, .34); color: #fffaf0; display: inline-flex; align-items: center; justify-content: center; font: 700 14px var(--f-body); letter-spacing: 0; text-transform: none; }
+.sc :is(.tv-top, .topbar.barra .wrap) .snd-btn { border-radius: 14px 0 0 14px; } .sc #tv-chat { display: inline-flex; gap: 0; }
+.sc :is(.tv-top, .topbar.barra .wrap) > [data-act="menu"] { order: -1; border-radius: 14px; min-width: 40px; }
+.sc :is(.tv-top, .topbar.barra .wrap) [data-act="menu"] { font-size: 0; } .sc :is(.tv-top, .topbar.barra .wrap) [data-act="menu"]::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--menu-ic) center / contain no-repeat; mask: var(--menu-ic) center / contain no-repeat; }
+.sc .topbar.barra .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: auto; } .sc .topbar.barra .wrap > * { grid-row: 1 / 3; align-self: center; } .sc .topbar.barra .wrap > [data-act="menu"] { grid-column: 1; }
+.sc .topbar.barra .wrap > .brand { grid-area: 1 / 2; align-self: end; font: 800 17px/1.15 var(--f-body); padding: 0 8px 0 10px; } .sc .topbar.barra .wrap > .info { grid-area: 2 / 2; align-self: start; display: block; padding: 0 8px 0 10px; font: 600 12.5px/1.25 var(--f-body); color: rgba(255, 250, 240, .8); overflow: hidden; text-overflow: ellipsis; }
+.sc .tv-top .brand { display: none; } .sc .tv-top .info { flex: 1; min-width: 0; display: grid; gap: 0; padding: 0 8px 0 10px; font-family: var(--f-body); letter-spacing: 0; line-height: 1.16; }
+.sc .tv-top .info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sc .tv-top .info b { font: 800 17px/1.15 var(--f-body); letter-spacing: -.02em; color: #fffaf0; } .sc .tv-top .info small { font: 600 12.5px/1.25 var(--f-body); letter-spacing: 0; color: rgba(255, 250, 240, .8); opacity: 1; }
+.sc :is(.tv-top, .topbar.barra .wrap) :is([data-act="rules"], [data-act="scores"], [data-act="log"]) { font-size: 0; } .sc :is(.tv-top, .topbar.barra .wrap) :is([data-act="rules"], [data-act="scores"], [data-act="log"])::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.sc :is(.tv-top, .topbar.barra .wrap) [data-act="rules"] { --ic: var(--book-ic); } .sc :is(.tv-top, .topbar.barra .wrap) :is([data-act="scores"], [data-act="log"]) { --ic: var(--list-ic); }
+.sc .tv-top > #tv-chat:nth-last-child(2) > :last-child, .sc .topbar.barra .wrap > :nth-last-child(2) { border-radius: 0 14px 14px 0; }
+@media (max-width: 559px) { .sc :is(.tv-top, .topbar.barra .wrap) .snd-btn { display: none; } .sc :is(.tv-top, .topbar.barra .wrap) .info + .snd-btn + .iconbtn { border-radius: 14px 0 0 14px; }
+  .sc :is(.tv-top, .topbar.barra .wrap) [data-chat="open"] { font-size: 0; position: relative; gap: 0; } .sc :is(.tv-top, .topbar.barra .wrap) [data-chat="open"]::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--chat-ic) center / contain no-repeat; mask: var(--chat-ic) center / contain no-repeat; }
+  .sc :is(.tv-top, .topbar.barra .wrap) .chat-n { position: absolute; top: -4px; right: -4px; font-size: 11px; } }
+:root { --menu-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E"); --book-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 6c-2-1.600-5-2-8-1.500v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-13c-3-.5-6-.1-8 1.500zM12 6v13'/%3E%3C/svg%3E"); --list-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01'/%3E%3C/svg%3E"); }
+
+/* ---------- giocatori ---------- */
+.sc .gv-pl, .sc .gv-teams { display: grid; gap: 6px; padding: 4px max(8px, env(safe-area-inset-right, 0px)) 4px max(8px, env(safe-area-inset-left, 0px)); grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.sc .gv-pl[data-n="3"] { --cols: 3; } .sc .gv-pl[data-n="5"], .sc .gv-pl[data-n="6"] { --cols: 3; } .sc .gv-pl[data-n="1"] { --cols: 1; }
+/* tavoli pieni (dai 7 giocatori: la classe la mette scena.js): sei per riga sugli schermi larghi, due righe che scorrono di lato sul telefono */
+.sc .gv-pl.molti { --cols: 6; }
+@media (max-width: 759px) { .sc .gv-pl.molti { grid-auto-flow: column; grid-template: repeat(2, auto) / none; grid-auto-columns: 118px; overflow-x: auto; scrollbar-width: none; } }
+.sc .gv-pl > .pl { border: 0; border-radius: 17px; background: rgba(8, 5, 10, .36); box-shadow: none; padding: 6px 9px 6px 6px; gap: 1px 7px; min-height: 46px; align-content: center; transition: background .3s, opacity .3s; }
+.sc .gv-pl > .pl.mine { border: 0; }
+.sc .gv-pl > .pl:is(.turn, .now, .on) { background: color-mix(in srgb, var(--pc) 42%, rgba(8, 5, 10, .55)); box-shadow: inset 0 0 0 2px var(--pc); }
+.sc .pl-n { font-size: 14px; font-weight: 700; color: #fffaf0; }
+.sc :is(.pl-av, .pv) { font-family: var(--f-body); font-weight: 800; color: #1c1330; text-shadow: none; box-shadow: none; }
+.sc .pl small.th { animation: none; font-weight: 700; }
+.sc .opp { border: 0; background: rgba(8, 5, 10, .36); border-radius: 17px; box-shadow: none; transform: none; }
+.sc .opp.on { background: color-mix(in srgb, var(--pc) 42%, rgba(8, 5, 10, .55)); box-shadow: inset 0 0 0 2px var(--pc); transform: none; }
+.sc .gv-players { gap: 6px; padding: 4px 8px; } .sc .gv-players[data-n] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); }
+.sc .gv-opp { gap: 6px; padding-block: 4px; justify-content: safe center; }
+.sc .team { border: 0; border-radius: 20px; box-shadow: none; }
+.sc .opp { flex: 1 0 auto; max-width: 190px; padding: 7px 10px 8px; gap: 3px; } .sc .opp-h { gap: 7px; } .sc .opp-h .pv { width: 26px; height: 26px; font-size: 13px; border-radius: 50%; } .sc .opp-h b { font: 700 14.5px var(--f-body); color: #fffaf0; max-width: 104px; }
+/* chi gioca da solo (automatico) ha la figura squadrata, le persone tonda: niente etichetta «auto» ripetuta */
+.sc :is(.opp, .pl, .pchip, .seat-t) .tag.bot { display: none; } .sc .sc-auto :is(.pv, .pl-av) { border-radius: 32%; }
+.sc .tag { border-radius: 7px; font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: 11px; } .sc .tag.wait { animation: none; }
+
+.sc svg.btn { min-height: 0; padding: 0; background: none; border-radius: 0; }
+
+/* ---------- ultima mossa ---------- */
+.sc-news { min-height: 30px; max-height: 44px; padding: 4px 22px; font: 600 13.5px/1.3 var(--f-body); color: #fffaf0; text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, .55); text-wrap: balance; grid-area: news; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sc-news i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--pc, var(--w-acc)); margin-right: 6px; } .sc-news i[hidden] { display: none; }
+
+/* ---------- la scena al centro ---------- */
+.sc .gv-mid { background: none; border: 0; box-shadow: none; border-radius: 0; }
+.sc .gv-mid .mid-h b { font-size: 21px; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
+.sc .gv-mid .waiting, .sc .gv-mid .kicker { text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+/* sui mondi chiari (spiaggia, deserto, prato, mare) un velo scuro in alto tiene leggibili le scritte sulla scena */
+.sc body::before { box-shadow: inset 0 300px 200px -120px rgba(4, 6, 14, .5); }
+.sc .qb { border: 0; background: rgba(255, 250, 240, .13); } .sc .chip:not(.on) { background: rgba(255, 250, 240, .13); }
+.sc .qv b { text-shadow: none; } .sc .hint { font-size: 14.5px; color: rgba(255, 250, 240, .78); }
+
+/* ---------- la sponda: istruzioni e mie cose ---------- */
+.sc .gv .gv-prompt { margin: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--w-rail); box-shadow: none; padding: 13px 12px 9px 20px; min-height: 60px; position: relative; gap: 10px; transition: background .4s; }
+.sc .gv .gv-prompt::before { content: ""; position: absolute; left: 28px; right: 28px; top: 0; height: 3px; border-radius: 3px; background: var(--w-acc); scale: 0 1; opacity: 0; transition: scale .6s var(--ease), opacity .3s; }
+.sc .gv[data-mine="1"] .gv-prompt::before { scale: 1 1; opacity: 1; }
+.sc .gv .pr-txt { font: 600 16px/1.3 var(--f-body); min-width: 150px; color: #fffaf0; } .sc .gv .pr-txt b { color: var(--w-acc); font-weight: 800; }
+.sc .gv .gv-prompt .help { border: 0; background: rgba(255, 250, 240, .12); color: #fffaf0; width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 50%; }
+.sc .gv .gv-me { background: var(--w-rail); margin: 0; border: 0; }
+.sc .gv-me > :is(.card, .mine) { background: none; border: 0; box-shadow: none; border-radius: 0; }
+
+/* a: colonna. Tutto sta nello schermo: barra, giocatori e sponda restano fermi, la scena prende il resto e si adatta
+   (i pezzi grandi si misurano in cqh/cqw, cioè sulla scena). Se proprio non ci sta, scorre solo la scena. */
+.sc[data-fam="a"] .gv { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding-bottom: 0; }
+.sc[data-fam="a"] .gv > * { flex: none; }
+.sc[data-fam="a"] .gv-top { order: 0; } .sc[data-fam="a"] .gv-pl { order: 1; } .sc[data-fam="a"] .chat-dock { order: 2; } .sc[data-fam="a"] .sc-news { order: 3; }
+.sc[data-fam="a"] .gv-mid { order: 4; flex: 1 0 clamp(170px, 33vh, 340px); min-height: 0; margin: 0; container: scena / size; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow: hidden auto; scrollbar-width: none; padding: 4px max(10px, env(safe-area-inset-right, 0px)) 12px max(10px, env(safe-area-inset-left, 0px)); }
+.sc[data-fam="a"] .gv-mid > * { flex: none; } .sc[data-fam="a"] .gv-mid > :first-child { margin-top: auto; } .sc[data-fam="a"] .gv-mid > :last-child { margin-bottom: auto; }
+.sc[data-fam="a"] .gv-prompt { order: 5; } .sc[data-fam="a"] .gv-me { order: 6; flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.sc[data-fam="a"] .gv-me > .card { padding: 2px 4px 0; gap: 10px; }
+.sc[data-fam="a"] .gv-me:empty { display: none; } .sc[data-fam="a"] .gv.me-vuota .gv-prompt { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 760px) { .sc[data-fam="a"] .gv > :is(.gv-prompt, .gv-me, .gv-mid, .gv-pl, .sc-news) { width: 100%; max-width: 760px; margin-inline: auto; } }
+
+/* b: carte con gli avversari in alto. Le mie carte prendono solo l'altezza che serve e poggiano sul fondo; il centro ha il resto */
+.sc[data-fam="b"] .gv { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto; grid-template-areas: 'top' 'opp' 'dock' 'news' 'mid' 'prompt' 'me'; }
+.sc[data-fam="b"] .gv-mid { align-content: center; justify-self: stretch; min-height: 0; }
+.sc[data-fam="b"] .gv-me { container-type: inline-size; min-height: 0; max-height: 46vh; overflow-y: auto; scrollbar-width: none; place-items: end center; padding: 0 max(10px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+.sc[data-fam="b"] .gv-me > .mine { width: 100%; max-width: 720px; padding: 2px 4px 0; gap: 10px; }
+.sc .mine-h { font: 600 15px var(--f-body); gap: 8px; min-height: 30px; } .sc .mine-h .pv { width: 28px; height: 28px; font-size: 14px; border-radius: 50%; }
+.sc .mine-h b { font-weight: 800; font-size: 16px; color: #fffaf0; }
+@media (min-width: 1000px) and (min-height: 700px) { .sc[data-fam="b"] .gv-prompt { align-self: auto; margin: 0; } .sc[data-fam="b"] .gv > :is(.gv-prompt, .gv-me) { justify-self: center; width: min(100%, 860px); } .sc[data-fam="b"] .gv-me { max-height: 44vh; } }
+
+/* c: squadre. La sponda è solo la riga delle istruzioni */
+.sc[data-fam="c"] .gv-prompt { padding-bottom: calc(13px + env(safe-area-inset-bottom, 0px)); }
+.sc[data-fam="c"] .sc-news { display: none; }
+.sc .gv-teams { --cols: 2; }
+
+/* d: tavolo con i posti intorno. Chi è di turno ha la targhetta accesa */
+.sc[data-fam="d"] .who { background: rgba(8, 5, 10, .42); box-shadow: none; color: #fffaf0; font-weight: 700; transition: background .3s, scale .3s var(--spring); } .sc[data-fam="d"] .who .pv { color: #1c1330; }
+.sc .seat-t.on .who { background: var(--w-acc); color: var(--w-on); box-shadow: none; scale: 1.06; } .sc .seat-t.on .who b { color: inherit; }
+.sc[data-fam="d"] .gv-me { padding-top: 2px; } .sc[data-fam="d"] .sc-news { display: none; }
+.sc .score span, .sc .deck i, .sc .mine-s { background: rgba(8, 5, 10, .42); }
+.sc .handrow .hcard { transition: transform .24s var(--spring), opacity .2s; }
+
+/* al computer la sponda resta stretta anche sui tavoli a posti, sotto il centro del tavolo */
+@media (min-width: 1000px) { .sc[data-fam="d"] .gv > :is(.gv-prompt, .gv-me) { justify-self: center; width: min(100%, 860px); } }
+
+/* e: mappa. I segnaposto dei giocatori stanno in riga; la mappa arriva ai bordi, la plancia è la sponda */
+.sc .pchip { border: 0; border-radius: 17px; background: rgba(8, 5, 10, .4); box-shadow: none; padding: 6px 10px 6px 8px; min-width: 0; position: relative; animation: none; transition: background .3s; }
+.sc .pchip.on { background: color-mix(in srgb, var(--pc, var(--fc)) 46%, rgba(8, 5, 10, .55)); box-shadow: inset 0 0 0 2px var(--pc, var(--fc)); animation: none; }
+.sc .pchip .pn { min-width: 0; flex: 1; } .sc .pchip .pn b { font: 700 14px/1.2 var(--f-body); color: #fffaf0; max-width: none; } .sc .pchip .ps { font-size: 12.5px; gap: 6px; } .sc .pchip .away.bot { display: none; }
+.sc .gv-players { scrollbar-width: none; overflow-x: auto; } .sc .gv-players[data-n="4"] > * { min-width: 108px; }
+.sc .gv-side { background: var(--w-rail); border: 0; box-shadow: none; } .sc .gv-side .gv-prompt { border-radius: 0; }
+
+/* schermi bassi (iPhone in Safari, con le barre del browser): tutto un filo più stretto, così la scena respira */
+@media (max-height: 700px) and (orientation: portrait) {
+  .sc .gv .gv-top { min-height: 44px; padding-top: 3px; padding-bottom: 2px; } .sc .gv-pl, .sc .gv-teams { gap: 5px; padding-block: 2px; } .sc .gv-pl > .pl { min-height: 40px; padding: 4px 8px 4px 5px; border-radius: 14px; }
+  .sc-news { display: block; min-height: 22px; max-height: 22px; padding: 2px 14px; font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+  .sc .gv .gv-prompt { min-height: 50px; padding: 10px 10px 6px 18px; } .sc .gv .pr-txt { font-size: 15px; line-height: 1.22; } .sc .gv .gv-prompt .help { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
+  .sc .gv .btn { min-height: 46px; padding-block: 8px; font-size: 16px; } .sc .gv .btn.small { min-height: 40px; font-size: 14.5px; }
+  .sc[data-fam="a"] .gv-me { padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px)); } .sc[data-fam="a"] .gv-me > .card { gap: 7px; } .sc .gv-me p.hint { font-size: 13px; line-height: 1.22; } .sc[data-fam="b"] .gv-me { padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- schermi molto bassi ----------
+   Un iPhone SE, 7 o 8 dentro Safari lascia al tavolo circa 375x553: i giocatori stanno su una riga sola che scorre di lato (scena.js porta
+   in vista chi è di turno) e la sponda si stringe, così le mosse restano sempre visibili. */
+@media (max-height: 600px) and (orientation: portrait) {
+  .sc .gv-pl { display: flex; overflow-x: auto; scrollbar-width: none; } .sc .gv-pl > .pl { flex: 1 0 112px; }
+  .sc .gv-prompt { padding-block: 5px 2px; min-height: 0; } .sc .pr-txt { font-size: 15px; line-height: 1.18; }
+}
+/* ---------- telefono in orizzontale: il tavolo a sinistra, istruzioni e mie mosse a destra ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .sc .gv .gv-top, .sc .tv-top, .sc .topbar.barra .wrap { min-height: 42px; padding-top: 2px; padding-bottom: 2px; } .sc .gv .gv-top :is(.iconbtn, .snd-btn), .sc :is(.tv-top, .topbar.barra .wrap) :is(.iconbtn, .snd-btn) { height: 36px; min-height: 36px; }
+  .sc .gv .gv-prompt { min-height: 46px; padding: 8px 10px 6px 16px; border-radius: 22px 0 0 0; align-self: stretch; } .sc .gv .gv-prompt::before { left: 22px; right: 12px; } .sc .gv .pr-txt { font-size: 14.5px; line-height: 1.2; min-width: 0; }
+  .sc .gv .gv-prompt .help { width: 34px; height: 34px; min-width: 34px; min-height: 34px; } .sc .gv .btn { min-height: 44px; padding-block: 7px; font-size: 15.5px; } .sc .gv .btn.small { min-height: 40px; font-size: 14px; }
+  .sc-news { display: block; min-height: 20px; max-height: 20px; padding: 1px 12px; font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+  .sc .gv-pl { display: flex; overflow-x: auto; scrollbar-width: none; padding-block: 2px; } .sc .gv-pl > .pl { flex: 1 0 112px; min-height: 40px; padding: 4px 8px 4px 5px; border-radius: 14px; }
+  .sc:is([data-fam="a"], [data-fam="b"], [data-fam="d"]) .gv > :is(.gv-prompt, .gv-me, .gv-mid, .gv-pl, .gv-opp, .sc-news) { width: auto; max-width: none; margin-inline: 0; justify-self: stretch; }
+  .sc[data-fam="a"] .gv { display: grid; column-gap: 10px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr); grid-template-areas: 'top top' 'pl prompt' 'dock me' 'news me' 'mid me'; }
+  .sc[data-fam="a"] .gv.me-vuota { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; grid-template-areas: 'top' 'pl' 'dock' 'news' 'mid' 'prompt'; } .sc[data-fam="a"] .gv.me-vuota .gv-prompt { border-radius: 22px 22px 0 0; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .sc .gv > .gv-top { grid-area: top; } .sc .gv > .gv-pl { grid-area: pl; } .sc .gv > .chat-dock { grid-area: dock; } .sc .gv > .gv-prompt { grid-area: prompt; }
+  .sc[data-fam="a"] .gv > .gv-mid { grid-area: mid; } .sc[data-fam="a"] .gv > .gv-me { grid-area: me; padding-top: 4px; } .sc[data-fam="a"] .gv-me > .card { gap: 7px; }
+  .sc[data-fam="b"] .gv { column-gap: 10px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto minmax(0, 1fr); grid-template-areas: 'top top' 'opp prompt' 'opp me' 'dock me' 'news me' 'mid me'; }
+  .sc[data-fam="b"] .gv-me { max-height: none; place-items: center; padding-top: 4px; } .sc .gv-opp { justify-content: safe center; } .sc .opp { padding: 4px 8px 5px; }
+  .sc[data-fam="c"] .gv { column-gap: 10px; grid-template-columns: minmax(230px, 36vw) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; grid-template-areas: 'top top' 'dock dock' 'teams main' 'mid main' 'prompt main'; }
+  .sc[data-fam="c"] .gv > :is(.gv-teams, .gv-mid, .gv-main, .gv-prompt) { justify-self: stretch; width: auto; max-width: none; margin-inline: 0; } .sc[data-fam="c"] .gv > .gv-mid { overflow: hidden auto; scrollbar-width: none; min-height: 0; } .sc[data-fam="c"] .gv-prompt { border-radius: 0 22px 0 0; }
+  .sc[data-fam="d"] .gv { column-gap: 10px; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: 'top top' 'dock dock' 'table prompt' 'table me'; } .sc[data-fam="d"] .gv-me { align-content: center; }
+  .sc[data-fam="e"] .gv { column-gap: 0; grid-template-columns: minmax(0, 1fr) minmax(330px, 45vw); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: 'top top' 'players side' 'dock side' 'map side'; } .sc[data-fam="e"] .gv-side { overflow: hidden auto; scrollbar-width: none; align-content: start; min-height: 0; border: 0; }
+}
+
+/* ---------- barre del tempo: si accorciano con transform, non con la larghezza ---------- */
+.sc .tbar2, .sc .tbar2 i { border-radius: 99px; }
+.sc .low .tmv { animation: sc-batti 1s var(--ease) infinite; } @keyframes sc-batti { 0%, 60%, 100% { scale: 1; } 14% { scale: 1.28; } }
+
+/* ---------- striscione: una fascia inclinata, alta quanto la scritta, nella parte alta della scena ---------- */
+.sc .banner { inset: auto; left: -6vw; right: -6vw; top: 33vh; translate: 0 -50%; rotate: -3deg; padding: 16px 8vw 18px; display: grid; place-items: center; overflow: visible; }
+.sc .banner::before, .sc .banner::after { content: ""; position: absolute; inset: 0; background: var(--w-acc); animation: sc-fascia 1.9s var(--ease) both; }
+.sc .banner::after { inset: -7px 0; z-index: -1; background: var(--w-deep); opacity: .84; }
+.sc .banner > div, .sc .banner span { -webkit-text-stroke: 0; background: none; border-radius: 0; position: relative; z-index: 1; font: var(--w-tp, 400) clamp(30px, 8.8vw, 54px)/1 var(--f-title); color: var(--w-on); text-shadow: none; padding: 0; max-width: 92vw; text-align: center; text-wrap: balance; letter-spacing: 0; animation: sc-parola 1.9s var(--ease) both; }
+.sc .banner small { font: 700 clamp(14.5px, 4vw, 18px)/1.2 var(--f-body); color: var(--w-on); opacity: .88; text-shadow: none; letter-spacing: 0; max-width: 34ch; margin-top: 6px; text-wrap: balance; }
+@keyframes sc-fascia { 0% { transform: translateX(-114vw); } 16%, 84% { transform: none; } 100% { transform: translateX(114vw); } }
+@keyframes sc-parola { 0%, 8% { transform: translateX(-60px); opacity: 0; } 24% { transform: none; opacity: 1; } 80% { transform: translateX(8px); opacity: 1; } 92%, 100% { transform: translateX(70px); opacity: 0; } }
+
+/* ---------- finale ---------- */
+.sc .over h2, .sc .sh-over h2 { justify-content: center; text-align: center; }

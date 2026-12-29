@@ -1,6 +1,6 @@
 /* ===== Nomi, cose, città: grafica disegnata da zero (lettere su tessere di legno, quaderno a righe) e icone ===== */
 var NCArt = (function () {
-  var FONT = "font-family=\"'Baloo 2',Nunito,system-ui,sans-serif\" font-weight=\"800\"";
+  var FONT = "font-family=\"'Gabarito',system-ui,sans-serif\" font-weight=\"800\"";
   function defs() {
     return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
       '<linearGradient id="nc-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".55" stop-color="#f4c271"/><stop offset="1" stop-color="#d99a45"/></linearGradient>' +

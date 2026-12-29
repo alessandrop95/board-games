@@ -64,7 +64,7 @@ Strategia dieselpunk da 2 a 5 giocatori (regole equivalenti a un noto gioco di m
 
 - Cinque fazioni (Regno di Brina, Unione di Ferro, Orda della Steppa, Impero di Carbone, Repubblica dei Campi), ognuna con personaggio, animale, abilità e quattro mech diversi; cinque plance giocatore. Fazioni e plance vengono assegnate a caso.
 - Ogni turno si sceglie una colonna della plancia: azione in alto (Muovi, Rinforza, Commercia, Produci) e poi in basso (Aggiorna, Schiera, Costruisci, Arruola). La partita finisce quando qualcuno conquista la sesta stella; vince chi ha più monete.
-- Mappa di 54 esagoni dipinta dal codice (nessuna immagine esterna): fiumi animati, gallerie, laghi, incontri, la Fabbrica che fuma. Le mosse si preparano sulla mappa in anteprima e partono solo alla conferma.
+- Mappa di 54 esagoni dipinta dal codice (nessuna immagine esterna): fiumi, gallerie, laghi, incontri, la Fabbrica che fuma (sul computer). Le mosse si preparano sulla mappa in anteprima e partono solo alla conferma.
 - Battaglie con scelta segreta di potere e carte, 28 incontri, 12 carte Fabbrica e 23 obiettivi scritti da zero. Ogni passo ha un «?» con la spiegazione; le regole complete sono nel gioco.
 - Giocatori automatici che valutano ogni colonna della plancia su una copia della partita.
 
@@ -89,7 +89,7 @@ Gioco di coloni, risorse e commercio da 3 a 4 giocatori, con le regole del gioco
 **Gioca:** https://alessandrop95.github.io/board-games/catan/
 
 - Isola di 19 tessere diversa a ogni partita (6 e 8 mai vicini), 9 porti, numeri con i puntini della probabilità. I sei terreni sono dipinti dal codice: foreste di abeti, pascoli con le pecore, campi di grano, colline d’argilla con la fornace, montagne innevate con la miniera, deserto.
-- Fondazione a serpentina, poi a ogni turno: lancio dei dadi, commercio e costruzione nell’ordine che si vuole (variante combinata). I posti validi lampeggiano sull’isola: si tocca e si conferma.
+- Fondazione a serpentina, poi a ogni turno: lancio dei dadi, commercio e costruzione nell’ordine che si vuole (variante combinata). I posti validi si accendono sull’isola: si tocca e si conferma.
 - Scambi tra giocatori dal proprio telefono: chi è di turno propone a tutti, gli altri accettano o rifiutano, lui sceglie con chi chiudere. Scambi con la banca e i porti (4:1, 3:1, 2:1).
 - Col 7: scarto di metà delle carte per chi ne ha più di 7, poi ladro e furto. Carte sviluppo: Cavaliere, Punto vittoria, Costruzione di strade, Invenzione, Monopolio.
 - Opzioni dell’host: punti per vincere (8, 10 o 12) e «ladro gentile» (non colpisce chi ha 2 punti o meno).
@@ -420,6 +420,21 @@ L'azione *Ricostruisci i giochi* controlla che il codice non abbia errori di scr
 dei giochi i cui sorgenti sono cambiati (tutte, se cambia `src/shared/` o `build.py`) e le pubblica: dopo 1–2 minuti il gioco aggiornato è online. Se qualcosa va storto, la scheda *Actions* mostra l'errore in rosso
 e il gioco online resta com'era. Conviene modificare `src/`: se cambi a mano una pagina `*/index.html`, l'azione se ne accorge e **non** la sovrascrive
 (compare un avviso giallo in *Actions*), ma quella pagina smette di ricevere gli aggiornamenti finché la stessa modifica non viene riportata in `src/`.
+
+## Grafica: manifesti, mondi e scena
+
+Ogni gioco ha il suo **manifesto**: i colori, il carattere del titolo e il fondale del tavolo vengono da lì, e sono gli stessi nella home, nella pagina del gioco, in sala d’attesa e al tavolo. Tutti i disegni sono originali.
+
+- `src/shared/mondi.js`: per ogni gioco i cinque colori e il carattere del titolo. `build.py` li scrive nella pagina come variabili `--w-*`.
+- `src/arte/`: i manifesti e i fondali, disegnati dal codice. `python src/arte/arte.py skyjo` ridisegna quelli di un gioco (serve Playwright); le immagini `.webp` pronte stanno nella cartella del gioco.
+- `src/shared/mondo.css`: pulsanti, pagina del gioco, sala d’attesa e finestre. `src/shared/scena.css`: com’è fatto un tavolo (barra, giocatori con la luce del turno, ultima mossa, scena, sponda con le istruzioni e la mano).
+- `src/shared/scena.js`: il movimento di tutti i tavoli. Guarda cosa è cambiato e lo fa vedere (il turno che passa, l’ultima mossa, i punti, le carte che scorrono), senza toccare le regole. `src/shared/look.js`: gli ingressi delle schermate.
+- `src/<gioco>/scena.css` (se c’è): i ritocchi di quel gioco, dopo tutto il resto.
+- Con il telefono **in orizzontale** (`max-height: 500px`) il tavolo va a due colonne: partita a sinistra, istruzioni e mie mosse a destra. La regola generale è in `scena.css`, le eccezioni nel file del gioco.
+- `src/arte/icona.py` disegna l'**icona dell'app** (`icon.svg`) e ne ricava le immagini per iPhone e Android. Chi ha già l'app installata su iPhone vede quella nuova solo se la toglie e la rimette.
+- `src/shared/vecchi.js`: il ripiego per gli iPhone fermi a **iOS 15**, che non conoscono `cqw`/`cqh` e `color-mix`. Sta nella testa della pagina e lavora solo su quei telefoni.
+
+Regole per restare leggeri sui telefoni: si muovono solo `transform` e `opacity`, con misure in pixel (con le percentuali Chrome non usa la scheda grafica); niente sfocature e niente `:has()` nella parte alta del tavolo (a ogni mossa il telefono ricontrolla tutta la pagina); gli effetti continui sui telefoni durano tre giri e, se cambiano ombre o tratteggi, vanno a scatti (ci pensa `build.py`). Con il risparmio batteria (`html.eco`) resta tutto fermo.
 
 ## Presenza e notifiche
 

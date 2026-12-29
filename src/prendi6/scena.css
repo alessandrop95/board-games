@@ -1,0 +1,15 @@
+/* Prendi 6!: le quattro file occupano il centro, la mano sul fondo. Quando si scoprono le carte, la riga dell'ultima mossa lascia il posto a loro */
+.sc .hcard .skc { --cw: min(calc((100cqw - 44px) / 5), 10.5vh, 92px); } .sc .handrow { gap: 11px 7px; }
+.sc .gv-mid { padding: 0 6px 8px; gap: 4px; --fw: min(calc((100vw - 96px) / 6), 5.9vh, 66px); } .sc .gv.con-strip .gv-mid { --fw: min(calc((100vw - 96px) / 6), 5vh, 66px); }
+.sc .rows { padding: 0; gap: 5px; } .sc .frow { background: rgba(8, 14, 4, .38); border: 0; border-radius: 15px; padding: 4px 6px; gap: 3px; }
+.sc .frow .slot .skc { --cw: var(--fw); } .sc .frow .slot.empty { width: var(--fw); }
+.sc .frow.full { background: rgba(190, 52, 30, .45); }
+.sc .gv.con-strip .sc-news { display: none; } .sc .strip { gap: 7px; padding: 2px 8px 4px; } .sc .sp .skc { --cw: min(44px, calc((100vw - 24px) / var(--n, 4) - 8px)); } .sc .sp i { font-size: 11.5px; color: #fffaf0; }
+@media (max-height: 700px) and (orientation: portrait) { .sc .opp-t { display: none; } .sc .opp.sc-ok { box-shadow: inset 0 -3px 0 #5fd08a; } .sc .rows { gap: 3px; } .sc .frow { padding: 3px 6px; } .sc .gv-mid { --fw: min(calc((100vw - 96px) / 6), 5.6vh, 66px); } .sc .gv.con-strip .gv-mid { --fw: min(calc((100vw - 96px) / 6), 4.35vh, 66px); align-content: end; } .sc .sp .skc { --cw: min(34px, calc((100vw - 24px) / var(--n, 4) - 8px)); } .sc .hcard .skc { --cw: min(calc((100cqw - 44px) / 5), 9.4vh, 92px); } }
+@media (min-width: 760px) { .sc[data-fam="b"] .gv-me > .mine { max-width: 830px; } .sc .handrow { grid-template-columns: repeat(var(--n), auto); } .sc .hcard .skc { --cw: min(calc((100cqw - 90px) / max(var(--n, 7), 7)), 13vh, 92px); } }
+@media (min-width: 760px) { .sc .gv-mid { --fw: min(5.4vh, 62px); } .sc .gv.con-strip .gv-mid { --fw: min(4.7vh, 56px); } .sc .opp-t { display: none; } .sc .opp.sc-ok { box-shadow: inset 0 -3px 0 #5fd08a; } }
+@media (max-height: 700px) and (orientation: portrait) { .sc .opp { padding: 3px 8px; } .sc .gv.con-strip .gv-mid { --fw: min(calc((100vw - 96px) / 6), 4.1vh, 66px); } }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .gv-opp { transition: opacity .2s; } .sc .gv.con-strip .gv-opp { opacity: 0; } .sc .sp i { font-size: 12px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc .handrow { grid-template-columns: repeat(5, auto); gap: 7px; } .sc .hcard .skc { --cw: min(calc((100cqw - 50px) / 5), 17.5vh); } }

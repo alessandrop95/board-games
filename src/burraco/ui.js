@@ -6,8 +6,8 @@ var CFG = {
   defaults: { target: 1505 },
   opt: function (doc, op) { if (op.target != null && [1005, 1505, 2005].indexOf(+op.target) >= 0) doc.opts.target = +op.target; },
   lobbyNote: function (o) { return 'a ' + (o.target || 1505) + ' punti'; },
-  kicker: 'Il gioco di carte a coppie più giocato in Italia', heroCards: [104, 4, 5, 6, 1],
-  tagline: 'Scale, tris, pinelle e jolly: cala combinazioni con il tuo compagno, fai burraco, prendi il pozzetto e chiudi. Uno contro uno o due contro due, ognuno dal proprio telefono e anche a distanza.',
+  kicker: 'Il gioco di carte a coppie più giocato in Italia',
+  tagline: 'Scale, tris, pinelle e jolly: fai burraco, prendi il pozzetto e chiudi. In 2 o in 4, anche a distanza.',
   quick: ['goal', 'turn', 'burraco'],
   optionsHTML: function (d, isHost) {
     var tg = (d.opts || {}).target || 1505;
@@ -289,21 +289,17 @@ function render() {
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }
-function heroArt() {
-  var cs = CFG.heroCards || [0, 12, 27, 39, 10];
-  return '<div class="hero-art" aria-hidden="true">' + cs.map(function (c, i) { return '<span class="hc hc' + (i + 1) + '">' + ART.flat(c) + '</span>'; }).join('') + '</div>';
-}
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">' + CFG.kicker + '</div><h1>' + CFG.title + '</h1><p class="tag">' + CFG.tagline + '</p></div>' + heroArt() + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">' + CFG.kicker + '</div><h1>' + CFG.title + '</h1><p class="tag">' + CFG.tagline + '</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
     (App.inviteCode ? '<button class="btn ghost small" data-act="noinvite">Apri invece un tavolo tuo</button>' : '') + '</section>' +
     '<section class="panel" style="order:-1"><h2>Tavoli aperti</h2>' + Lobby.panelHTML() + '<h3 class="muted" style="font-size:16px;margin:6px 0 0">I tuoi tavoli recenti</h3><div id="tlist" class="tables" style="display:grid;gap:8px">' + Lobby.recentRows() + '</div>' +
     '<div class="row"><button class="btn ghost small" data-act="rules">Regole</button>' + PWA.buttonHTML('btn ghost small') + '</div></section></div>' +
-    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2>' + CFG.quick.map(RU.section).join('') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2><div class="rs-row">' + CFG.quick.map(RU.section).join('') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
 function sel(id, cur, list) { return '<select id="' + id + '" class="field" style="max-width:220px">' + list.map(function (k) { return '<option value="' + k[0] + '"' + (String(k[0]) === String(cur) ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>'; }
@@ -332,5 +328,5 @@ function roomHTML() {
     (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= MAXP ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (okN ? '' : ' disabled') + '>Inizia la partita</button></div>' + (okN ? '' : '<p class="lead">Si gioca in 2 o in 4: aggiungi giocatori automatici.</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.' + (four ? ' Puoi cambiare coppia.' : '') + '</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + CFG.quick.map(RU.section).join('') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + CFG.quick.map(RU.section).join('') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }

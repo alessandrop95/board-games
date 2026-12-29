@@ -58,7 +58,7 @@ var Game = makeGame({
   ticks: function (g, me) { return E.pending(g).indexOf(me) >= 0; },
   after: function (g, me) { var f = document.querySelector('#gv-me .field'), k = g.turnN + ':' + g.phase; if (f && App.focusKey !== k && window.matchMedia('(hover: hover)').matches) f.focus(); App.focusKey = k; },
   fx: function (g, me, e, S) {
-    if (e.k === 'turn') S.enqueue(function () { if (e.p === me) { Sound.play('turn'); S.banner('Tocca a te', 'Ascolti gli indizi degli altri'); } return S.sleep(200); });
+    if (e.k === 'turn') S.enqueue(function () { if (e.p === me) { Sound.play('turn'); Scena.turno('Ascolti gli indizi degli altri'); } return S.sleep(200); });
     else if (e.k === 'pick') S.enqueue(function () { Sound.play('pick'); });
     else if (e.k === 'check') S.enqueue(function () { Sound.play(e.off ? 'echo' : 'write'); if (e.off && me !== g.who) S.banner('Eco!', e.off + ' indizi si cancellano', 'bad'); return S.sleep(300); });
     else if (e.k === 'guess') S.enqueue(function () { if (e.p === me) Sound.play('turn'); });

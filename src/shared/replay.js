@@ -30,10 +30,10 @@ var Replay = (function () {
     if (document.getElementById('rp-css')) return;
     var s = document.createElement('style'); s.id = 'rp-css';
     s.textContent = '.rp-catch{position:fixed;inset:0;z-index:74;background:transparent}' +
-      '.rp-bar{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:76;width:min(600px,calc(100vw - 16px));display:flex;align-items:center;gap:5px;padding:6px 7px;border-radius:999px;background:rgba(14,16,21,.92);color:#f2f0eb;box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.12);font:14px/1.3 var(--k-font,system-ui,sans-serif);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
-      '.rp-bar button{appearance:none;border:0;width:38px;height:38px;flex:none;border-radius:50%;background:rgba(255,255,255,.1);color:inherit;font-size:14px;cursor:pointer;display:grid;place-items:center}' +
+      '.rp-bar{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:76;width:min(600px,calc(100vw - 16px));display:flex;align-items:center;gap:5px;padding:7px 8px;border-radius:22px;background:var(--k-bg,#1e1914);color:#fffaf0;box-shadow:0 14px 40px -8px rgba(0,0,0,.6);font:600 14px/1.3 var(--k-font,system-ui,sans-serif)}' +
+      '.rp-bar button{appearance:none;border:0;width:40px;height:40px;flex:none;border-radius:14px;background:rgba(255,250,240,.12);color:inherit;font-size:14px;cursor:pointer;display:grid;place-items:center}' +
       '.rp-bar button.go{background:var(--k-accent,#e8ab4c);color:var(--k-on-accent,#17120a)}.rp-bar input{flex:1;min-width:30px;accent-color:var(--k-accent,#e8ab4c)}' +
-      '.rp-bar small{font-variant-numeric:tabular-nums;opacity:.75;font-size:12.5px;white-space:nowrap;padding:0 2px}.rp-bar .rp-x{width:auto;padding:0 13px;font:650 13.5px var(--k-font,system-ui,sans-serif);background:rgba(255,255,255,.16)}' +
+      '.rp-bar small{font-variant-numeric:tabular-nums;opacity:.75;font-size:12.5px;white-space:nowrap;padding:0 2px}.rp-bar .rp-x{width:auto;padding:0 14px;font:800 14px var(--k-font,system-ui,sans-serif);background:rgba(255,250,240,.18)}' +
       '@media(max-width:400px){.rp-bar [data-rp=first],.rp-bar [data-rp=last]{display:none}}';
     document.head.appendChild(s);
   }
