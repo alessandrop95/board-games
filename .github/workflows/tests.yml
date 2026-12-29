@@ -5,6 +5,8 @@ name: Prove
 # Si provano SOLO i giochi cambiati dall'ultima volta che le prove sono passate (src/<gioco>/ o le loro prove,
 # che dichiarano il gioco nella prima riga «gioco: …»). Codice condiviso (src/shared/, build.py), home, server,
 # notifiche e strumenti di prova fanno partire le prove «comuni», che passano comunque da tutti i giochi.
+# Le prove scelte girano divise in parti, una macchina ciascuna e tutte insieme: una parte ogni 5 minuti di lavoro, al
+# massimo 6. In fila un giro completo passava la mezz'ora. Chi prova cosa lo decide tests/run.sh (PARTE=2/6).
 # Avvio a mano (Actions → Prove → Run workflow): si scelgono i giochi, «tutti» o «comuni». Se qualcosa non va il pallino diventa rosso e GitHub manda una email;
 # nel riepilogo dell'esecuzione c'è l'elenco delle prove, tra gli allegati le schermate.
 on:
@@ -24,26 +26,20 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: prove
+  # sullo stesso ramo vale l'ultimo avvio; le prove di un ramo non fermano quelle di un altro
+  group: prove-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  prove:
+  scelta:
+    name: Scegli le prove
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
-    env:
-      PGHOST: localhost
-      PGPORT: 5432
-      PGUSER: postgres
-      PGPASSWORD: postgres
+    timeout-minutes: 5
+    outputs:
+      giochi: ${{ steps.which.outputs.games }}
+      commit: ${{ steps.which.outputs.commit }}
+      quante: ${{ steps.which.outputs.quante }}
+      parti: ${{ steps.which.outputs.parti }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,33 +73,65 @@ jobs:
           fi
           sel=$(echo $sel)
           echo "Prove da fare: ${sel:-nessuna}"
-          echo "games=$sel" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
-        if: steps.which.outputs.games != ''
-        with:
-          node-version: 22
-      - uses: actions/setup-python@v5
-        if: steps.which.outputs.games != ''
-        with:
-          python-version: '3.12'
-      - name: Browser per le prove
-        if: steps.which.outputs.games != ''
-        run: |
-          pip install -q playwright
-          python -m playwright install --with-deps chromium webkit
-      - name: Prove
-        if: steps.which.outputs.games != ''
-        env:
-          GAMES: ${{ steps.which.outputs.games }}
-        run: bash tests/run.sh
+          # in quante parti: una ogni 5 minuti di prove, da 1 a 6
+          tot=0; n=1
+          if [ -n "$sel" ]; then
+            tot=$(GAMES="$sel" ELENCO=1 bash tests/run.sh | awk -F'\t' '{s+=$2} END{print s+0}')
+            n=$(( (tot + 299) / 300 )); [ "$n" -lt 1 ] && n=1; [ "$n" -gt 6 ] && n=6
+            echo "In fila durerebbero circa $tot secondi: divise in $n."
+            GAMES="$sel" PARTE="1/$n" ELENCO=1 bash tests/run.sh | sort -t"$(printf '\t')" -k1,1n -k2,2nr
+          fi
+          { echo "games=$sel"; echo "commit=$(git rev-parse HEAD)"; echo "quante=$n"; echo "parti=[$(seq -s, 1 "$n")]"; } >> "$GITHUB_OUTPUT"
       - name: Niente da provare
         if: steps.which.outputs.games == ''
         run: |
           echo "### Prove: nessun gioco cambiato, niente da provare" >> "$GITHUB_STEP_SUMMARY"
+  prove:
+    name: Parte ${{ matrix.parte }} di ${{ needs.scelta.outputs.quante }}
+    needs: scelta
+    if: needs.scelta.outputs.giochi != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false   # se una parte trova un errore le altre finiscono lo stesso: si vede tutto quello che non va
+      matrix:
+        parte: ${{ fromJSON(needs.scelta.outputs.parti || '[1]') }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.scelta.outputs.commit }}   # tutte le parti provano lo stesso identico codice
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Browser per le prove
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium webkit
+      - name: Prove
+        env:
+          GAMES: ${{ needs.scelta.outputs.giochi }}
+          PARTE: ${{ matrix.parte }}/${{ needs.scelta.outputs.quante }}
+        run: bash tests/run.sh
       - name: Schermate e registri
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: prove
+          name: prove-${{ matrix.parte }}
           path: tests/.out
           retention-days: 7
