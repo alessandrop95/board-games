@@ -1,0 +1,55 @@
+# Secondi di ogni prova su GitHub (giro completo del 29 dicembre 2026), dalla più lunga. Servono a tests/run.sh solo per dare
+# alle parti lo stesso lavoro: non serve tenerli precisi. Una prova che manca vale 25 secondi (browser) o 1 (le altre).
+720 Browser: test_rematch
+183 Browser: test_features
+84 Browser: test_rete
+79 Browser: test_exit
+77 Browser: test_unlock
+56 Browser: test_citadels
+56 Browser: test_sessions
+54 Browser: test_skyjo_action
+53 Browser: test_access
+53 Browser: test_flip7
+51 Browser: test_background
+40 Browser: test_skyjo
+39 Browser: test_cabo
+37 Browser: test_account
+35 Browser: test_identity_push
+32 Browser: test_unlock_new
+31 Browser: test_catan
+28 Browser: test_unlock_hard
+27 Browser: test_reconnect
+26 Browser: test_bang
+24 Browser: test_emoji
+22 Browser: test_lobby_refresh
+19 Browser: test_private
+14 Browser: test_forziere
+14 Browser: test_ttr_italy
+13 Browser: test_prendi6
+11 Browser: test_machiavelli
+10 Browser: test_miniera
+10 Browser: test_nograzie
+10 Regole e partite tra bot di Disegna e indovina
+9 Browser: test_tressette
+9 Browser: test_sushigo
+9 Browser: test_briscola
+8 Database
+8 Regole e partite tra bot di Emoji in scena
+7 Browser: test_disegna
+7 Browser: test_costellazioni
+7 Browser: test_sussurri
+7 Browser: test_bugiardo
+6 Regole e partite tra bot di Costellazioni
+6 Browser: test_nomicose
+6 Browser: test_scopa
+6 Browser: test_tombola
+6 Browser: test_giradischi
+5 Browser: test_eco
+5 Browser: test_fune
+5 Partite intere tra bot (Ticket to Ride Italy)
+5 Browser: test_burraco
+4 Browser: test_conquista
+4 Partite intere tra bot (Skyjo)
+4 Browser: test_sintonia
+4 Regole di Ticket to Ride Italy
+2 Regole e partite tra bot di Sussurri

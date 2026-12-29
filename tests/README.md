@@ -1,6 +1,9 @@
 # Prove automatiche
 
 `bash tests/run.sh` fa girare tutto; su GitHub lo fa il workflow **Prove** dopo ogni ricostruzione dei giochi.
+Su GitHub le prove girano divise in parti, tutte insieme (una ogni 5 minuti di lavoro, al massimo 6): `PARTE=2/6 bash tests/run.sh`
+esegue la seconda di sei, `ELENCO=1 bash tests/run.sh` elenca le prove senza eseguirle. `durate.txt` dice quanto dura ognuna e serve
+solo a dare alle parti lo stesso lavoro; una prova lunga che gira gioco per gioco si può affettare (`# a fette`, vedi `web/test_rematch.py`).
 
 | Cartella | Cosa prova |
 |---|---|

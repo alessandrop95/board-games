@@ -5,6 +5,9 @@
 #      bash tests/run.sh comuni          → solo le prove delle parti comuni (account, notifiche, sala d'attesa, rivincita…)
 # (oppure la variabile GAMES con gli stessi nomi; «tutti» = tutto). Ogni prova nel browser dichiara il suo gioco
 # nella prima riga («# gioco: skyjo»); senza dichiarazione conta tra le «comuni».
+# Prove divise in parti (su GitHub girano insieme, una macchina ciascuna):
+#      PARTE=2/6 bash tests/run.sh       → solo la seconda di sei parti: ogni prova sta in una parte e in una sola
+#      ELENCO=1 bash tests/run.sh        → non prova niente: elenca parte, secondi previsti e nome di ogni prova
 # Serve PostgreSQL (variabili PGHOST, PGPORT, PGUSER, PGPASSWORD; il database «bgtest» viene ricreato da zero),
 # Node 22 e Python con Playwright (python -m playwright install chromium webkit).
 set -u
@@ -13,17 +16,21 @@ export PGDATABASE=bgtest OUT="$PWD/tests/.out"
 mkdir -p "$OUT"
 SEL=" ${*:-${GAMES:-tutti}} "
 want() { [[ "$SEL" == *" tutti "* || "$SEL" == *" $1 "* ]]; }
-echo "Prove scelte:$SEL"
+PARTE=${PARTE:-1/1}; K=${PARTE%/*}; N=${PARTE#*/}
+[[ "$PARTE" =~ ^[0-9]+/[0-9]+$ && "$K" -ge 1 && "$K" -le "$N" ]] || { echo "PARTE non valida: $PARTE (serve per esempio 2/6)"; exit 1; }
 fail=0; summary=()
 step() { local name="$1"; shift; echo "::group::$name"; if "$@"; then summary+=("OK  $name"); else summary+=("NO  $name"); fail=1; fi; echo "::endgroup::"; }
-# prova di un gioco: parte solo se quel gioco è tra quelli scelti
-gstep() { local g="$1"; shift; want "$g" && step "$@"; return 0; }
+# prova di un gioco: va in coda solo se quel gioco è tra quelli scelti. Si esegue in fondo, dopo la divisione in parti.
+nomi=(); secondi=(); comandi=()
+gstep() { local g="$1" n="$2" c; shift 2; want "$g" || return 0; previsti "$n"; printf -v c '%q ' "$@"; nomi+=("$n"); secondi+=("$sec"); comandi+=("$c"); }
+# secondi previsti: servono solo a dare alle parti lo stesso lavoro. Una prova che manca nell'elenco si esegue lo stesso.
+declare -A durate; while read -r sec nome; do [[ "$sec" =~ ^[0-9]+$ ]] && durate["${nome%$'\r'}"]=$sec; done < tests/durate.txt
+previsti() {   # mette la risposta in «sec»
+  local intera="${1% [0-9]*/[0-9]*}"; sec=${durate["$intera"]:-}
+  [ -n "$sec" ] || { [[ "$1" == Browser:* ]] && sec=25 || sec=1; }
+  [ "$intera" = "$1" ] || sec=$(( (sec + N - 1) / N ))   # una fetta («… 2/6») vale la sua quota della prova intera
+}
 retry() { "$@" || { echo "Riprovo una volta (le prove nel browser dipendono dai tempi della rete)…"; "$@"; }; }
-
-# database di prova: ruoli come su Supabase e tutte le migrazioni, da zero
-psql -d postgres -qc "drop database if exists bgtest" -c "create database bgtest" || exit 1
-psql -q -v ON_ERROR_STOP=1 -f tests/db/setup.sql || exit 1
-for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -f "$f" || { echo "Migrazione non riuscita: $f"; exit 1; }; done
 
 gstep binari-italia "Regole di Ticket to Ride Italy" node tests/rules/binari.js
 gstep binari-italia "Partite intere tra bot (Ticket to Ride Italy)" node tests/rules/binari_bots.js 6
@@ -79,18 +86,44 @@ gstep comuni "Notifiche: cifratura e firma (RFC 8291/8292)" node tests/push/webp
 gstep comuni "Database" python3 tests/db/test_db.py
 gstep comuni "Funzione notify" node --experimental-strip-types --no-warnings tests/push/notify.mjs
 
-# server locali: broker MQTT + sito «senza server» su 8897, Supabase simulato + sito con account su 8898
-node tests/tools/broker.js . 8897 > "$OUT/broker.log" 2>&1 & BR=$!
-node --experimental-strip-types --no-warnings tests/tools/mock.mjs 8898 > "$OUT/mock.log" 2>&1 & MO=$!
-trap 'kill $BR $MO 2>/dev/null' EXIT
-for i in $(seq 1 60); do curl -sf localhost:8897/index.html >/dev/null && curl -sf localhost:8898/server.json >/dev/null && break; sleep 0.5; done
-
 for f in tests/web/test_*.py; do
-  g=$(head -3 "$f" | sed -n 's/^# gioco: *//p' | head -1); g=${g:-comuni}
-  gstep "$g" "Browser: $(basename "$f" .py)" retry python3 "$f"
+  n=${f##*/}; n="Browser: ${n%.py}"; g=comuni; fette=
+  { read -r r1; read -r r2; read -r r3; } < "$f"
+  for r in "$r1" "$r2" "$r3"; do case "$r" in '# gioco: '*) g=${r#\# gioco: }; g=${g%$'\r'};; '# a fette'*) fette=1;; esac; done
+  # prova lunga che gira gioco per gioco («# a fette» nelle prime righe): se le prove sono divise, ogni parte ne fa una fetta
+  if [ "$N" -gt 1 ] && [ -n "$fette" ]; then
+    for ((i=1; i<=N; i++)); do gstep "$g" "$n $i/$N" retry env FETTA="$i/$N" python3 "$f"; done
+  else gstep "$g" "$n" retry python3 "$f"; fi
 done
 
-if [ ${#summary[@]} = 0 ]; then summary=("--  nessuna prova per:$SEL"); fi
+# A chi tocca ogni prova: dalle più lunghe, ognuna va alla parte che finora ha meno lavoro. Tutte le parti fanno lo stesso
+# conto sullo stesso elenco, quindi nessuna prova resta fuori e nessuna si ripete.
+mapfile -t di < <(for i in "${!nomi[@]}"; do echo "${secondi[$i]} $i"; done | LC_ALL=C sort -k1,1nr -k2,2n |
+  awk -v n="$N" 'BEGIN{for(j=1;j<=n;j++) t[j]=0} {k=1; for(j=2;j<=n;j++) if(t[j]<t[k]) k=j; t[k]+=$1; print $2, k}' | LC_ALL=C sort -n | cut -d' ' -f2)
+[ "${#di[@]}" = "${#nomi[@]}" ] || { echo "Divisione non riuscita: ${#di[@]} prove assegnate su ${#nomi[@]}"; exit 1; }
+if [ -n "${ELENCO:-}" ]; then for i in "${!nomi[@]}"; do printf '%s\t%s\t%s\n' "${di[$i]}" "${secondi[$i]}" "${nomi[$i]}"; done; exit 0; fi
+mie=(); tot=0; for i in "${!nomi[@]}"; do [ "${di[$i]}" = "$K" ] && { mie+=("$i"); tot=$((tot + secondi[i])); }; done
+echo "Prove scelte:$SEL— parte $K di $N: ${#mie[@]} prove su ${#nomi[@]}, circa $tot secondi"
+
+# database di prova: ruoli come su Supabase e tutte le migrazioni, da zero
+psql -d postgres -qc "drop database if exists bgtest" -c "create database bgtest" || exit 1
+psql -q -v ON_ERROR_STOP=1 -f tests/db/setup.sql || exit 1
+for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -f "$f" || { echo "Migrazione non riuscita: $f"; exit 1; }; done
+
+# server locali: broker MQTT + sito «senza server» su 8897, Supabase simulato + sito con account su 8898 (servono solo al browser)
+BR=; MO=; trap 'kill $BR $MO 2>/dev/null' EXIT
+accendi() {
+  [ -n "$BR" ] && return 0
+  node tests/tools/broker.js . 8897 > "$OUT/broker.log" 2>&1 & BR=$!
+  node --experimental-strip-types --no-warnings tests/tools/mock.mjs 8898 > "$OUT/mock.log" 2>&1 & MO=$!
+  for i in $(seq 1 60); do curl -sf localhost:8897/index.html >/dev/null && curl -sf localhost:8898/server.json >/dev/null && break; sleep 0.5; done
+}
+for m in "${mie[@]}"; do
+  [[ "${nomi[$m]}" == Browser:* ]] && accendi
+  step "${nomi[$m]}" eval "${comandi[$m]}"
+done
+
+if [ ${#summary[@]} = 0 ]; then summary=("--  nessuna prova per:$SEL(parte $K di $N)"); fi
 echo; printf '%s\n' "${summary[@]}"
-if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then { echo "### Prove ($SEL)"; printf -- '- %s\n' "${summary[@]}"; } >> "$GITHUB_STEP_SUMMARY"; fi
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then { echo "### Prove ($SEL), parte $K di $N"; printf -- '- %s\n' "${summary[@]}"; } >> "$GITHUB_STEP_SUMMARY"; fi
 exit $fail

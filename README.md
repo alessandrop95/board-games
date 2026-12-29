@@ -457,7 +457,7 @@ Regole per restare leggeri sui telefoni: si muovono solo `transform` e `opacity`
 ## Prove automatiche
 
 In `tests/` ci sono le prove di tutto il progetto (regole, notifiche, database e partite vere nel browser con più telefoni simulati): vedi `tests/README.md`.
-Le fa girare da solo il workflow **Prove** dopo ogni ricostruzione dei giochi e quando cambiano server, home o pagine: se qualcosa si rompe il pallino in *Actions* diventa rosso e arriva una email da GitHub.
+Le fa girare da solo il workflow **Prove** dopo ogni ricostruzione dei giochi e quando cambiano server, home o pagine: se qualcosa si rompe il pallino in *Actions* diventa rosso e arriva una email da GitHub. Le prove girano divise in parti, tutte insieme: un giro completo dura meno di 10 minuti.
 
 ## Configurare il server
 
