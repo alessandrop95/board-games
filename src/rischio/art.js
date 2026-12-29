@@ -21,9 +21,6 @@ var DRArt = (function () {
       PIPS[v].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (v === 1 ? 13 : 9.5) + '" fill="' + COL[v] + '"/>'; }).join('');
     return '<svg class="die' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" role="img" aria-label="' + (v ? v : 'vuoto') + '">' + body + '</svg>';
   }
-  function hero() {
-    return '<div class="hero-dice"><span class="hflame">' + icon('flame') + '</span>' + [6, 3, 5, 1, 4].map(function (v, i) { return '<span class="hd d' + (i + 1) + '">' + die(v) + '</span>'; }).join('') + '<span class="hero-say">+15!</span></div>';
-  }
   function defs() { return ''; }
   function logo() {
     function d(x, y, r, v, s) {
@@ -34,5 +31,5 @@ var DRArt = (function () {
       '<path d="M256 70c14 74 112 122 112 236a112 112 0 0 1-224 0c0-46 22-80 46-108 7 38 28 60 52 68-14-74 2-136 14-196z" fill="#ffb347" opacity=".85"/><path d="M256 190c8 40 60 66 60 128a60 60 0 0 1-120 0c0-26 12-44 26-60 4 20 14 32 28 36-8-40 0-74 6-104z" fill="#ffe08a"/>' +
       d(150, 360, -16, 6, 1.25) + d(362, 352, 14, 5, 1.25) + d(256, 410, 4, 1, 1.05) + '</svg>';
   }
-  return { icon: icon, die: die, hero: hero, defs: defs, logo: logo, COL: COL };
+  return { icon: icon, die: die, defs: defs, logo: logo, COL: COL };
 })();

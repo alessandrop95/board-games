@@ -36,6 +36,7 @@ var MNEngine = (function () {
     startExp(g, now);
     return g;
   }
+  function pep(n) { return n + (n === 1 ? ' pepita' : ' pepite'); }
   // il mazzo di una spedizione: pepite, pericoli (meno quelli già usciti doppi) e un idolo nuovo
   function buildDeck(g) {
     var d = GEMS.map(function (v) { return 'g' + v; });
@@ -61,7 +62,7 @@ var MNEngine = (function () {
       ins.forEach(function (p) { g.players[p].carry += share; });
       cell.left = v - share * ins.length; cell.share = share;
       g.path.push(cell);
-      log(g, 'Galleria ' + g.step + ': ' + v + ' pepite, ' + share + ' a testa' + (cell.left ? ', ' + cell.left + ' restano per terra' : '') + '.', 'gem');
+      log(g, 'Galleria ' + g.step + ': ' + pep(v) + ', ' + share + ' a testa' + (cell.left ? ', ' + cell.left + (cell.left === 1 ? ' resta' : ' restano') + ' per terra' : '') + '.', 'gem');
       fx(g, { k: 'card', c: c, share: share, left: cell.left });
     } else if (c === 'i') {
       g.path.push(cell);
@@ -107,7 +108,7 @@ var MNEngine = (function () {
     ins.forEach(function (p) { var P = g.players[p]; if (!P.ch) P.ch = 'back'; });   // chi non sceglie torna al campo
     var back = ins.filter(function (p) { return g.players[p].ch === 'back'; }), go = ins.filter(function (p) { return g.players[p].ch === 'go'; });
     var r = back.length ? goHome(g, back) : { got: 0, idols: [] };
-    log(g, (back.length ? back.map(function (p) { return nick(g, p); }).join(', ') + ' torna' + (back.length > 1 ? 'no' : '') + ' al campo' + (r.got ? ' raccogliendo ' + r.got + ' pepite a testa da terra' : '') + (r.idols.length ? ' con ' + (r.idols.length > 1 ? r.idols.length + ' idoli' : 'l’idolo') : '') + '. ' : '') +
+    log(g, (back.length ? back.map(function (p) { return nick(g, p); }).join(', ') + ' torna' + (back.length > 1 ? 'no' : '') + ' al campo' + (r.got ? ' raccogliendo ' + pep(r.got) + ' a testa da terra' : '') + (r.idols.length ? ' con ' + (r.idols.length > 1 ? r.idols.length + ' idoli' : 'l’idolo') : '') + '. ' : '') +
       (go.length ? go.map(function (p) { return nick(g, p); }).join(', ') + ' va' + (go.length > 1 ? 'nno' : '') + ' avanti.' : 'Nessuno va avanti.'), 'choice');
     fx(g, { k: 'choice', back: back, go: go, got: r.got, idols: r.idols });
     if (!go.length) { endExp(g, now, null); return; }
@@ -131,7 +132,7 @@ var MNEngine = (function () {
     var place = g.players.map(function (P, i) { return 1 + g.players.filter(function (Q, j) { return tot[j] > tot[i] || (tot[j] === tot[i] && Q.idols.length > P.idols.length); }).length; });
     g.final = { order: order, place: place, tot: tot };
     g.phase = 'over';
-    log(g, (g.winners.length > 1 ? 'Pari tra ' + g.winners.map(function (i) { return nick(g, i); }).join(' e ') : 'Vince ' + nick(g, g.winners[0])) + ' con ' + best + ' pepite!', 'win');
+    log(g, (g.winners.length > 1 ? 'Pari tra ' + g.winners.map(function (i) { return nick(g, i); }).join(' e ') : 'Vince ' + nick(g, g.winners[0])) + ' con ' + pep(best) + '!', 'win');
     fx(g, { k: 'over' });
   }
   function tick(g, now) {

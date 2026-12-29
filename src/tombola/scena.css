@@ -1,0 +1,14 @@
+/* Tombola: il numero uscito e il pulsante stanno affiancati, poi i premi; le cartelle hanno tutto il resto */
+.sc[data-fam="a"] .gv-mid { flex: 0 0 auto; container-type: normal; max-height: 62vh; gap: 10px; }
+.sc[data-fam="a"] .gv-me { flex: 1 1 0; }
+.sc .stage { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 16px; width: min(100%, 520px); margin-inline: auto; min-height: 0; padding: 0; }
+.sc .now { width: 146px; min-width: 0; } .sc .tok { width: 104px; height: 111px; } .sc .smo { font-size: 16.5px; line-height: 1.1; text-wrap: balance; } .sc .nowt.wait .ic { width: 76px; height: 76px; }
+.sc .lato { display: grid; gap: 10px; align-content: center; min-width: 0; } .sc .lato .btn { width: 100%; min-width: 0; padding-inline: 12px; } .sc .lato .ctlr { display: grid; gap: 7px; } .sc .lato .hint { text-align: left; } .sc .last { justify-content: flex-start; max-width: none; }
+/* telefono in verticale: i giocatori (fino a 20) stanno su una riga che scorre */
+@media (max-width: 759px) and (orientation: portrait) { .sc .gv-pl { display: flex; overflow-x: auto; scrollbar-width: none; } .sc .gv-pl > .pl { flex: 0 0 122px; } }
+/* schermi bassi: tutto si stringe, perché servono le cartelle */
+@media (max-height: 700px) and (orientation: portrait) { .sc[data-fam="a"] .gv-mid { gap: 6px; padding-bottom: 6px; } .sc .now { width: 124px; } .sc .tok { width: 84px; height: 90px; } .sc .smo { font-size: 15px; } .sc .nowt.wait .ic { width: 58px; height: 58px; } .sc .last { max-height: 34px; overflow: hidden; } .sc .prz > * { padding-block: 4px; } .sc .cn { aspect-ratio: 1 / .92; font-size: 16px; } .sc .cart { padding: 5px; gap: 2px; } }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .now { width: 118px; } .sc .tok { width: 66px; height: 71px; } .sc .smo { font-size: 13.5px; } .sc .nowt.wait .ic { width: 44px; height: 44px; } .sc .lato { gap: 7px; } .sc .lato .btn { min-height: 44px; padding-block: 6px; font-size: 16px; } .sc .last span { width: 30px; height: 30px; font-size: 13.5px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc[data-fam="a"] .gv-mid { max-height: none; min-height: 0; } .sc .stage { gap: 4px 10px; } .sc .now { width: 120px; } .sc .smo { font-size: 14.5px; } .sc .last { max-height: 34px; overflow: hidden; } .sc .nowt.wait .ic { width: 58px; height: 58px; } .sc .tok { width: 84px; height: 90px; } .sc .gv-mid { gap: 6px; padding-bottom: 4px; } .sc .prz > * { padding-block: 3px; } .sc .cn { aspect-ratio: 1 / .86; font-size: 15.5px; } .sc .cart { padding: 5px; gap: 2px; } }

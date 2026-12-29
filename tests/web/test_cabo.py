@@ -108,8 +108,8 @@ with sync_playwright() as p:
     click(A, '.sh-power [data-act=pgo]')
     A.wait_for_function('G().players[%d].line[0].v === 0 && G().players[%d].line[0].v === 13' % (a, b), timeout=10000)
     t('Scambia: il mio 13 a Bea, il suo 0 a me', True)
-    # Cabo
-    myturn(A, a, "g.players[%d].line=%s;g.players[%d].line=%s;g.players[%d].line=%s;g.players[%d].total=0;g.players[%d].total=0;g.players[%d].total=0" % (a, line([0, 1, 2]), b, line([5, 5, 5, 5]), bot, line([9, 9, 9, 9]), a, b, bot))
+    # Cabo: in cima al mazzo due carte con un potere, l’8 per Bea (che rinuncia) e il 7 per l’automatico, che gioca dopo di lei
+    myturn(A, a, "g.players[%d].line=%s;g.players[%d].line=%s;g.players[%d].line=%s;g.players[%d].total=0;g.players[%d].total=0;g.players[%d].total=0;g.deck.push({id:998,v:7},{id:997,v:8})" % (a, line([0, 1, 2]), b, line([5, 5, 5, 5]), bot, line([9, 9, 9, 9]), a, b, bot))
     click(A, '[data-act=cabo]'); A.wait_for_function('G().caller === myIdx()', timeout=10000)
     B.wait_for_selector('.lastbar', timeout=10000); t('per gli altri è l’ultimo giro', 'Cabo' in B.inner_text('.lastbar'))
     for k in range(4):
@@ -117,7 +117,9 @@ with sync_playwright() as p:
         if js(B, 'G().phase') != 'play': break
         idle(B); click(B, '[data-act=deck]'); B.wait_for_function('G().drawn', timeout=10000); idle(B); click(B, '[data-act=disc]')
         B.wait_for_function('!G().drawn', timeout=10000)
-        if js(B, 'G().power'): B.wait_for_selector('[data-act=pskip]', timeout=10000); click(B, '[data-act=pskip]')
+        if js(B, 'G().power && G().turn === myIdx()'): B.wait_for_selector('[data-act=pskip]', timeout=10000); click(B, '[data-act=pskip]')
+        # finché il turno non è passato davvero non si ricomincia: altrimenti il potere dell’automatico sembrava quello di Bea
+        B.wait_for_function("G().turn !== myIdx() || G().phase !== 'play'", timeout=10000)
     for P in (A, B): P.wait_for_function("G().phase === 'scores'", timeout=40000)
     for P in (A, B): P.wait_for_selector('.sh-round', timeout=20000)
     rr = js(A, 'G().roundRes')

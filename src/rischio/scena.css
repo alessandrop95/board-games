@@ -1,0 +1,4 @@
+/* Dadi e rischio: il piatto è il protagonista */
+.sc .gv-mid { gap: 18px; } .sc .turnh { font: 700 19px var(--f-body); } .sc .pot-v { font-size: clamp(84px, 30cqh, 150px); line-height: .9; text-shadow: none; } .sc .pot-l { font: 700 16px var(--f-body); text-transform: none; letter-spacing: 0; }
+.sc .slot { border-width: 2px; border-radius: 18px; }
+@media (max-height: 700px) { .sc .gv-mid { gap: 8px; } .sc .turnh { display: none; } .sc .pot-v { font-size: clamp(56px, 26cqh, 110px); } .sc .row5 .slot { width: 52px; height: 52px; } .sc .gv-me p { font-size: 13px; line-height: 1.2; margin: 0; } }

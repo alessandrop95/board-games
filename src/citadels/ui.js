@@ -261,22 +261,17 @@ function render() {
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }
-function heroArt() {
-  var cs = [[{ r: 1 }, 'hc1'], [{ r: 4 }, 'hc2'], [{ d: RU.firstOf('Cattedrale').d }, 'hc3'], [{ r: 8 }, 'hc4'], [{ d: RU.firstOf('Porta del Drago').d }, 'hc5']];
-  return '<div class="hero-art" aria-hidden="true"><div class="skyline">' + [3, 5, 2, 6, 4, 7, 3, 5].map(function (h, i) { return '<i style="--h:' + h + ';--i:' + i + '"></i>'; }).join('') + '</div><span class="hcrown">' + '<svg viewBox="-20 -16 40 30">' + ART.crownPath(0, 0, 1) + '</svg></span>' +
-    cs.map(function (c) { return '<span class="hc ' + c[1] + '">' + ART.card(c[0]) + '</span>'; }).join('') + '</div>';
-}
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">Intrighi a corte, torri e mercati</div><h1>Citadels</h1><p class="tagline">Ogni round scegli <b>in segreto</b> un personaggio: Assassino, Ladro, Mago, Re, Vescovo, Mercante, Architetto o Condottiero. Raccogli oro, costruisci i quartieri della tua città e manda a monte i piani degli altri. Il primo a <b>7 quartieri</b> chiude la partita. Da 4 a 7 giocatori, ognuno dal proprio telefono.</p></div>' + heroArt() + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">Intrighi a corte, torri e mercati</div><h1>Citadels</h1><p class="tagline">A ogni round scegli <b>in segreto</b> un personaggio, raccogli oro e costruisci la tua città prima degli altri. Da 4 a 7 giocatori.</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
     (App.inviteCode ? '<button class="btn ghost small" data-act="noinvite">Apri invece un tavolo tuo</button>' : '') + '</section>' +
     '<section class="panel" style="order:-1"><h2>Tavoli aperti</h2>' + Lobby.panelHTML() + '<h3 class="muted" style="font-size:16px;margin:6px 0 0">I tuoi tavoli recenti</h3><div id="tlist" class="tables" style="display:grid;gap:8px">' + Lobby.recentRows() + '</div>' +
     '<div class="row"><button class="btn ghost small" data-act="rules">Regole</button>' + PWA.buttonHTML('btn ghost small') + '</div></section></div>' +
-    '<section class="panel"><h2>Come si gioca, in un minuto</h2>' + RU.section('goal') + RU.section('round') + RU.section('turn') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Come si gioca, in un minuto</h2><div class="rs-row">' + RU.section('goal') + RU.section('round') + RU.section('turn') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
 function roomHTML() {
@@ -295,5 +290,5 @@ function roomHTML() {
     (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= MAXP ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start">Inizia la partita</button></div>' + '<p class="lead">' + (n < MINP ? 'Siete in ' + n + ': all’inizio arriveranno ' + (MINP - n) + (MINP - n === 1 ? ' giocatore automatico' : ' giocatori automatici') + ' per arrivare a 4. ' : '') + 'Una partita dura circa ' + (Math.max(n, MINP) * 8 + 10) + '–' + (Math.max(n, MINP) * 11 + 20) + ' minuti.</p>'
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('round') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + RU.section('goal') + RU.section('round') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }

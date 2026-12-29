@@ -1,0 +1,7 @@
+/* Cabo: i mazzi al centro sono grandi, le mie carte stanno in riga sul fondo */
+.sc .gv-mid { --pw: clamp(84px, min(25vw, 15vh), 128px); gap: 16px; }
+.sc .piles { gap: clamp(12px, 5vw, 34px); }
+.sc .board.line.big .skc { --cw: min(calc((100cqw - 14px - (var(--n) - 1) * 8px) / var(--n)), 19vh, 132px); }
+.sc .mine { --cw: min(calc((100cqw - 46px) / 4), 19vh, 132px); }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc .gv-mid { --pw: 60px; gap: 6px; padding-block: 4px; } .sc .opp { padding-block: 4px; } }

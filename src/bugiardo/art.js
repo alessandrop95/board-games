@@ -15,16 +15,13 @@ var LBArt = (function () {
   // un dado: v da 1 a 6, 0 = coperto
   function die(v, cls) {
     var body;
-    if (!v) body = '<rect x="4" y="4" width="92" height="92" rx="20" fill="#7a1f2b" stroke="#3c0a12" stroke-width="4"/><text x="50" y="66" text-anchor="middle" font-size="48" font-weight="800" fill="rgba(255,255,255,.35)" font-family="Baloo 2, sans-serif">?</text>';
+    if (!v) body = '<rect x="4" y="4" width="92" height="92" rx="20" fill="#7a1f2b" stroke="#3c0a12" stroke-width="4"/><text x="50" y="66" text-anchor="middle" font-size="48" font-weight="800" fill="rgba(255,255,255,.35)" font-family="Gabarito, sans-serif">?</text>';
     else body = '<rect x="4" y="4" width="92" height="92" rx="20" fill="#fbf6ea" stroke="#b9a98a" stroke-width="4"/><rect x="10" y="10" width="80" height="80" rx="15" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2"/>' +
       PIPS[v].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (v === 1 ? 13 : 9.5) + '" fill="' + (v === 1 ? '#c8202f' : '#2a1a1a') + '"/>'; }).join('');
     return '<svg class="die' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" aria-label="' + (v ? v : 'dado coperto') + '">' + body + '</svg>';
   }
   function cup() {
     return '<svg class="cupsvg" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 14h64l-9 76H27z" fill="#8a2433" stroke="#3c0a12" stroke-width="4" stroke-linejoin="round"/><path d="M14 14h72" stroke="#c9a24a" stroke-width="7" stroke-linecap="round"/><path d="M28 30h44M30 74h40" stroke="#c9a24a" stroke-width="4"/><path d="M34 20l-4 64" stroke="rgba(255,255,255,.22)" stroke-width="6" stroke-linecap="round"/></svg>';
-  }
-  function hero() {
-    return '<div class="hero-dice">' + cup() + '<span class="hd d1">' + die(5) + '</span><span class="hd d2">' + die(1) + '</span><span class="hd d3">' + die(5) + '</span><span class="hd d4">' + die(0) + '</span><span class="hero-say">«quattro 5»</span></div>';
   }
   function defs() { return ''; }
   function logo() {
@@ -33,5 +30,5 @@ var LBArt = (function () {
       '<g transform="translate(250 230) rotate(14)"><rect width="190" height="190" rx="40" fill="#fbf6ea" stroke="#2a060a" stroke-width="10"/><circle cx="52" cy="52" r="20" fill="#2a1a1a"/><circle cx="138" cy="52" r="20" fill="#2a1a1a"/><circle cx="95" cy="95" r="20" fill="#2a1a1a"/><circle cx="52" cy="138" r="20" fill="#2a1a1a"/><circle cx="138" cy="138" r="20" fill="#2a1a1a"/></g>' +
       '<g transform="translate(190 330) rotate(-20)"><rect width="130" height="130" rx="28" fill="#fbf6ea" stroke="#2a060a" stroke-width="9"/><circle cx="65" cy="65" r="22" fill="#c8202f"/></g></svg>';
   }
-  return { icon: icon, die: die, cup: cup, hero: hero, defs: defs, logo: logo };
+  return { icon: icon, die: die, cup: cup, defs: defs, logo: logo };
 })();

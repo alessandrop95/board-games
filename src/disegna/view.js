@@ -297,7 +297,7 @@ var Game = (function () {
     var total = phaseTotal(g);
     var txt = live && g.phase !== 'reveal' && g.phase !== 'show' ? s + '″' : '', tv = el('tmv'), tb = el('tbar');
     if (tv.textContent !== txt) tv.textContent = txt;
-    if (tb) tb.style.width = live ? Math.max(0, Math.min(100, ms / total * 100)).toFixed(1) + '%' : '0%';
+    if (tb) tb.style.transform = 'scaleX(' + (live ? Math.max(0, Math.min(1, ms / total)) : 0).toFixed(3) + ')';
     el('gv-mid').classList.toggle('low', live && (g.phase === 'draw' || g.phase === 'steal' || g.phase === 'chain' || g.phase === 'last' || (g.phase === 'fdraw' && s <= 5)) && s <= 10);
     var rv = el('rlv'); if (rv && g.relay) { var rs = Math.max(0, Math.ceil((g.relay.next - hostNow()) / 1000)) + '″'; if (rv.textContent !== rs) rv.textContent = rs; }
     if ((g.phase === 'draw' || g.phase === 'steal' || g.phase === 'chain') && s <= 5 && s > 0) { var k = g.turn + g.phase + s + (g.chain ? g.chain.k : ''); if (lastTick !== k) { lastTick = k; Sound.play('tick'); } }
@@ -388,14 +388,14 @@ var Game = (function () {
   }
   function plan(g, me, e) {
     switch (e.k) {
-      case 'turn': enqueue(function () { Sound.play('turn'); if (e.hinter === me) banner('Tocca a te!', 'Prepara gli aiuti per ' + esc(g.players[e.p].nick)); else if (e.p === me) banner('Tocca a te!', g.opts.mode === 'blind' ? 'Tra poco arrivano gli aiuti' : 'Scegli cosa disegnare'); else banner(esc(g.players[e.p].nick) + ' disegna', g.teams[e.t].pc ? '' : 'per i ' + esc(g.teams[e.t].name)); return sleep(200); }); break;
+      case 'turn': enqueue(function () { Sound.play('turn'); if (e.hinter === me) Scena.turno('Prepara gli aiuti per ' + esc(g.players[e.p].nick)); else if (e.p === me) Scena.turno(g.opts.mode === 'blind' ? 'Tra poco arrivano gli aiuti' : 'Scegli cosa disegnare'); else banner(esc(g.players[e.p].nick) + ' disegna', g.teams[e.t].pc ? '' : 'per i ' + esc(g.teams[e.t].name)); return sleep(200); }); break;
       case 'relay': enqueue(function () { Sound.play('turn'); if (e.p === me) banner('La penna è tua!', 'Disegna: ' + esc(G().word || '')); else banner('Penna a ' + esc(g.players[e.p].nick), ''); return sleep(200); }); break;
       case 'chain': enqueue(function () { Sound.play('turn'); var tk = E.chainTask(G(), me); if (tk) banner(tk.kind === 'draw' ? 'Disegna!' : 'Che cos’è?', tk.kind === 'draw' ? esc(tk.text) : 'scrivi cosa vedi nel disegno'); return sleep(200); }); break;
       case 'rule': enqueue(function () { Sound.play('steal'); banner('Nuova regola!', esc(E.RULE_NAME[e.r]) + ' · ' + RULE_HOW[e.r]); return sleep(900); }); break;
       case 'show': enqueue(function () { Sound.play('hit'); banner('Le catene!', 'guardate com’è cambiata ogni parola'); return sleep(200); }); break;
       case 'finale': enqueue(function () { Sound.play('steal'); banner('Gran finale!', 'da adesso i punti valgono doppio'); return sleep(900); }); break;
       case 'fake': enqueue(function () { Sound.play('turn'); var F = G().fake; if (F) banner(F.imp === me ? 'Sei l’impostore!' : 'C’è un impostore…', F.imp === me ? 'non farti scoprire' : me >= 0 ? 'la parola è ' + esc(G().word) : 'chi sarà?'); return sleep(700); }); break;
-      case 'fturn': if (e.p === me) enqueue(function () { Sound.play('turn'); banner('Tocca a te!', 'un tratto solo'); return sleep(100); }); break;
+      case 'fturn': if (e.p === me) enqueue(function () { Sound.play('turn'); Scena.turno('un tratto solo'); return sleep(100); }); break;
       case 'vote': enqueue(function () { Sound.play('steal'); banner('Si vota!', 'chi è l’impostore?'); return sleep(200); }); break;
       case 'last': enqueue(function () { Sound.play('steal'); banner('Scoperto!', e.p === me ? 'indovina la parola per salvarti' : esc(g.players[e.p].nick) + ' era l’impostore'); return sleep(200); }); break;
       case 'fend': enqueue(function () { var w = e.caught && !e.saved, iw = e.p === me ? !w : w; Sound.play(iw ? 'hit' : 'miss'); banner(!e.caught ? 'L’impostore la fa franca!' : e.saved ? 'Si è salvato!' : 'Impostore battuto!', 'era ' + esc(g.players[e.p].nick)); if (iw && me >= 0) confetti(30); return sleep(300); }); break;
@@ -407,12 +407,7 @@ var Game = (function () {
     }
   }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2200); }
-  function confetti(n) {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '';
-    for (var i = 0; i < n; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + COLORS[i % COLORS.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti(n) { Scena.festa(); }
   Net.onLive(function (m) { if (m && m.d) live(m.d); });
   return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock, undo: undo, clear: clear, picNow: picNow, strokes: strokes, submitChain: submitChain };
 })();

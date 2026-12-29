@@ -1,0 +1,9 @@
+/* No Grazie!: il regalo in palio al centro, grande; sotto le due scelte */
+.sc .gv-mid { gap: 18px; } .sc .cur .skc { --cw: clamp(118px, min(36vw, 24vh), 190px); } .sc .cur .dempty { width: clamp(118px, min(36vw, 24vh), 190px); }
+.sc .piles { --pw: clamp(70px, min(20vw, 13vh), 104px); gap: clamp(18px, 7vw, 44px); }
+.sc .choice { max-width: 460px; margin-inline: auto; padding: 0 4px; } .sc .bigbtn { border: 0; border-radius: 22px; padding: 13px 10px; box-shadow: none; max-width: none; } .sc .bigbtn.take { background: #1f8a50; } .sc .bigbtn small { opacity: 1; font-weight: 600; font-size: 12.5px; } .sc .bigbtn.pass { background: #ff5d6c; color: #2b0410; }
+.sc .runs.big { justify-content: flex-start; min-height: 76px; }
+/* schermi bassi: il regalo si stringe, le due scelte restano tutte in vista */
+@media (max-height: 700px) and (orientation: portrait) { .sc .gv-mid { gap: 8px; } .sc .cur .skc { --cw: clamp(84px, 16.5vh, 118px); } .sc .cur .dempty { width: clamp(84px, 16.5vh, 118px); } .sc .piles { --pw: clamp(54px, 10.5vh, 80px); } .sc .choice { margin-top: 0; } .sc .bigbtn { padding: 9px 8px; border-radius: 18px; } .sc .runs.big { min-height: 58px; } .sc .opp { padding-block: 4px 5px; gap: 2px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc .gv-mid { gap: 5px; } .sc .cur .skc { --cw: 23vh; } .sc .cur .dempty { width: 23vh; } .sc .piles { --pw: 15.5vh; gap: 16px; } .sc .choice { margin-top: 0; } .sc .bigbtn { padding: 6px 8px; border-radius: 16px; } .sc .opp .runs, .sc .opp .noc { display: none; } .sc .runs.big { min-height: 58px; } }

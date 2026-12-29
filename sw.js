@@ -2,18 +2,21 @@
    saltando anche la cache del browser) e, se la rete manca o è troppo lenta, dalla copia salvata. Le immagini e i
    font si prendono dalla copia salvata e si aggiornano dietro le quinte. version.json (la versione pubblicata di
    ogni gioco, vedi build.py) va sempre e solo in rete. La partita vera passa da WebSocket e non tocca questo file. */
-var CACHE = 'board-games-v60';
+var CACHE = 'board-games-v61';
+// Manifesti e sfondi dei giochi: l'indirizzo contiene la versione (?v=…), quindi una copia salvata è buona per sempre. Stanno a parte:
+// un aggiornamento dell'app non li fa riscaricare, e aprendo la home non si richiedono 42 immagini già salvate.
+var ARTE = 'board-games-arte';
 var NET_WAIT = 3500;   // rete lenta: oltre questa attesa si usa la copia salvata (quella nuova si salva per la volta dopo)
 // Alla prima visita si salva solo la home. I giochi si salvano uno alla volta, quando si aprono: scaricarli tutti
 // insieme (42 pagine, 23 MB sul telefono) occupava rete e processore proprio mentre si cercava un tavolo o ci si registrava.
-var CORE = ['./', './manifest.webmanifest', './icon-192.png', './src/shared/kit.js', './src/shared/install.js', './src/shared/net.js', './src/shared/calm.js', './src/shared/alerts.js', './src/shared/account.js', './src/shared/news.js', './src/shared/feste.js'];
+var CORE = ['./', './manifest.webmanifest', './icon-192.png', './src/shared/kit.js', './src/shared/mondi.js', './src/shared/install.js', './src/shared/net.js', './src/shared/calm.js', './src/shared/alerts.js', './src/shared/account.js', './src/shared/news.js', './src/shared/feste.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== ARTE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
@@ -30,6 +33,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (url.origin === location.origin && /\.(js|css|json|webmanifest)$/.test(url.pathname)) { netFirst(e, req, url, false); return; }
+  if (url.origin === location.origin && /\.webp$/.test(url.pathname) && /[?&]v=/.test(url.search)) { e.respondWith(arte(req, url)); return; }
   // icone, immagini, font: copia salvata subito, aggiornata in background
   e.respondWith(caches.match(req).then(function (hit) {
     var net = fetch(req).then(function (res) {
@@ -39,6 +43,21 @@ self.addEventListener('fetch', function (e) {
     return hit || net;
   }));
 });
+
+// Immagine con la versione nell'indirizzo: se c'è la copia basta quella; quando ne arriva una nuova si butta la vecchia.
+function arte(req, url) {
+  return caches.open(ARTE).then(function (c) {
+    return c.match(req).then(function (hit) {
+      return hit || fetch(req).then(function (res) {
+        if (res.ok) {
+          var copy = res.clone();
+          c.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return new URL(k.url).pathname === url.pathname; }).map(function (k) { return c.delete(k); })); }).then(function () { return c.put(req, copy); }).catch(function () {});
+        }
+        return res;
+      });
+    });
+  });
+}
 
 // Rete prima (senza la cache HTTP del browser, che GitHub Pages tiene 10 minuti: dopo un aggiornamento la versione
 // nuova arriva subito); se la rete manca, o tarda più di NET_WAIT, la copia salvata. La risposta della rete, anche

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Board Games</title>
 <meta name="description" content="Giochi da tavolo da giocare online con gli amici, ognuno dal proprio telefono.">
-<meta name="theme-color" content="#0c2222">
+<meta name="theme-color" content="#0a1440">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,141 +15,178 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pwa-sw" content="sw.js" data-scope="./">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&display=swap">
 <style>
-:root { --bg: #0c2222; --card: #133030; --card2: #1a3b3a; --line: rgba(222,240,232,.1); --line2: rgba(222,240,232,.2); --text: #f4f1e7; --muted: #9bb3ad; --accent: #ff7d5c; --on-accent: #2a0c04; --glow: rgba(70,150,135,.28); --top: rgba(12,34,34,.82); --err: #ffb3a2; --shade: rgba(0,10,10,.5); color-scheme: dark; }
-html:root { --k-accent: #ff7d5c; --k-on-accent: #2a0c04; --k-bg: #102a2a; --k-surface: #163434; --k-surface-2: #1d4040; --k-surface-3: #274d4c; --k-font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; }
-/* tema chiaro (Impostazioni → Aspetto, o il tema del telefono) */
-:root[data-k-theme="light"] { --bg: #edf2ee; --card: #ffffff; --card2: #f7faf8; --line: rgba(16,48,45,.1); --line2: rgba(16,48,45,.2); --text: #10302d; --muted: #55706b; --accent: #c7421d; --on-accent: #ffffff; --glow: rgba(120,190,170,.3); --top: rgba(237,242,238,.86); --err: #a92c12; --shade: rgba(16,48,45,.24); color-scheme: light; }
-html:root[data-k-theme="light"] { --k-accent: #c7421d; --k-on-accent: #ffffff; }
-html[data-k-theme="light"][data-k-home] body { --k-on-accent: #ffffff; --k-bg: #f2f6f3; --k-text: #10302d; --k-muted: #55706b; }
-:root[data-k-theme="light"] .kit-me { background: rgba(16,48,45,.06); box-shadow: none; }
+/* La home. In alto la vetrina: i manifesti si scorrono e lo sfondo diventa il mondo del gioco al centro (colori in
+   src/shared/mondi.js). Sotto, il foglio: tavolo da riprendere, codice, tavoli aperti e la ludoteca.
+   Movimento solo con transform, translate, scale e opacity: sul telefono non si ridisegna niente. */
+:root { --carta: #17130f; --carta2: #241e18; --carta3: #332b22; --ink: #fffaf0; --muted: #bfb3a2; --err: #ffbdb1; --w-deep: #0a1440; --w-mid: #2c4fb0; --w-acc: #ffd25a; --w-on: #2a1a06; --f: "Gabarito", "Segoe UI", system-ui, sans-serif; --ease: cubic-bezier(.2, .9, .25, 1); --spring: cubic-bezier(.3, 1.5, .5, 1); color-scheme: dark; }
+:root[data-k-theme="light"] { --carta: #fbf5ea; --carta2: #f1e7d6; --carta3: #e4d6bf; --ink: #231a12; --muted: #6b5e4f; --err: #a82a1b; color-scheme: light; }
+html:root { --k-accent: #ffc845; --k-on-accent: #2a1a06; }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 128px; }
-body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); font: 16px/1.5 var(--k-font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; font-weight: 700; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
+html { -webkit-text-size-adjust: 100%; background: var(--w-deep); scroll-padding-top: 76px; }
+body { margin: 0; color: var(--ink); font: 500 16px/1.42 var(--f); -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.03em; margin: 0; text-wrap: balance; }
 p { margin: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--w-acc); outline-offset: 3px; }
 
-/* intestazione */
-.top { position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top, 0px); background: var(--top); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 700 18px/1 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -.02em; white-space: nowrap; }
-.brand img { width: 32px; height: 32px; border-radius: 9px; }
-#account-slot:empty { display: none; }
+/* ---------- la vetrina ---------- */
+.vetrina { position: relative; color: #fffaf0; padding-bottom: 62px; }
+.mondo { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: var(--w-deep); }
+.mondo i { position: absolute; inset: 0; opacity: 0; transition: opacity .6s linear; background: linear-gradient(var(--m1, #2c4fb0), var(--m2, #0a1440)); } .mondo i.on { opacity: 1; }
+.mondo i::before { content: ""; position: absolute; inset: 0; background: var(--m, none) center / cover no-repeat; }
+.mondo i::after { content: ""; position: absolute; inset: 0 0 auto; height: 260px; background: linear-gradient(var(--m2, #0a1440) 30%, transparent); opacity: .66; }
+.top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding-top: env(safe-area-inset-top, 0px); }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font: 800 19px/1 var(--f); letter-spacing: -.02em; white-space: nowrap; }
+.brand img { width: 38px; height: 38px; border-radius: 12px; }
+#account-slot:empty { display: none; } #news-slot { display: contents; }
 .top-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
-#news-slot { display: contents; }
-@media (max-width: 460px) { .top .kit-me { min-height: 44px; } .top .kit-me > .kit-ic { display: none; } .top .kit-me > span:not(.kit-avatar):not(.kit-badge) { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
-
-/* il mazzo: pesca il gioco della serata */
-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; padding-bottom: 48px; }
-.hero { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding-top: 26px; position: relative; }
-.hero::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 0; width: 100vw; height: 560px; transform: translateX(-50%); background: radial-gradient(52% 46% at 50% 44%, var(--glow), transparent 72%); pointer-events: none; }
-.eyebrow { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-.hero h1 { font-size: clamp(42px, 11.5vw, 84px); line-height: .98; letter-spacing: -.045em; }
-.deck { position: relative; width: min(100%, 560px); height: clamp(226px, 58vw, 320px); margin-top: 22px; touch-action: manipulation; }
-.deck a { --w: clamp(150px, 40vw, 220px); position: absolute; left: 50%; top: 14px; width: var(--w); height: var(--w); margin-left: calc(var(--w) / -2); border-radius: 22%; transform-origin: 50% 130%; transform: translateX(calc(var(--s) * 16%)) rotate(calc(var(--s) * 9deg)) scale(calc(1 - var(--d) * .09)); z-index: calc(5 - var(--d)); transition: transform .55s cubic-bezier(.2,1.15,.3,1); outline-offset: 4px; }
-.deck img { width: 100%; height: 100%; display: block; border-radius: 22%; box-shadow: 0 18px 34px -14px var(--shade), inset 0 0 0 1px rgba(255,255,255,.12); }
-.deck a:not(.c) img { filter: saturate(.8) brightness(.82); }
-.deck a.c { transform: translateY(-6px); }
-.deck a.c:active { transform: translateY(-2px) scale(.97); transition-duration: .1s; }
-.deck.gather a { transform: translateY(16px) rotate(calc(var(--s) * 1.5deg)) scale(.86); transition: transform .2s cubic-bezier(.5,0,.8,.4); }
-.deck.deal a { animation: deal .7s cubic-bezier(.2,1,.3,1) backwards; animation-delay: calc(.06s * (3 - var(--d))); }
-@keyframes deal { from { transform: translateY(120%) rotate(calc(var(--s) * -14deg)) scale(.7); opacity: 0; } }
-.pick { display: grid; justify-items: center; gap: 4px; min-height: 96px; max-width: 430px; }
-.pick h2 { font-size: 27px; line-height: 1.1; }
-.pick p { color: var(--muted); font-size: 15px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pick.swap > * { animation: swap .4s cubic-bezier(.2,.8,.2,1) backwards; } .pick.swap p { animation-delay: .05s; }
-@keyframes swap { from { transform: translateY(10px); opacity: 0; } }
-.acts { display: flex; gap: 10px; margin-top: 18px; }
-.b { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 12px 24px; border-radius: 16px; font: 700 16px/1 var(--k-font); text-decoration: none; background: var(--accent); color: var(--on-accent); transition: transform .15s, background-color .15s; }
-.b.sec { background: var(--card2); color: var(--text); }
-.b:active { transform: scale(.96); }
-.b svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-.b.sec.go svg { animation: shuf .5s cubic-bezier(.3,1.4,.5,1); } @keyframes shuf { from { transform: rotate(-180deg); } }
-.who { border: 0; padding: 0; margin: 20px 0 0; display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
-.who legend { float: left; padding: 0 8px 0 0; color: var(--muted); font-size: 15px; white-space: nowrap; }
-.who label { position: relative; display: grid; place-items: center; min-width: 40px; height: 40px; border-radius: 12px; font-weight: 600; cursor: pointer; color: var(--muted); transition: background-color .2s, color .2s; }
+html .top .news-btn, html .top .kit-me { background: rgba(255, 250, 240, .15); color: #fffaf0; box-shadow: none; min-height: 44px; }
+@media (max-width: 460px) { .top .kit-me > .kit-ic { display: none; } .top .kit-me > span:not(.kit-avatar):not(.kit-badge) { max-width: 92px; } }
+.hero-h { display: grid; justify-items: center; gap: 12px; padding-top: 4px; text-align: center; }
+.eyebrow { font-weight: 700; font-size: 15px; color: var(--w-acc); margin-bottom: -8px; } .eyebrow[hidden], .live[hidden], .live:not([hidden]) + .eyebrow { display: none; }
+/* c'è un tavolo aperto adesso: si vede subito, senza scorrere */
+.live { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; min-height: 42px; margin: -4px 0 9px; padding: 0 17px 0 15px; border-radius: 21px; background: #fffaf0; color: #231a12; font-weight: 700; font-size: 15.5px; text-decoration: none; }
+.live i { position: relative; width: 11px; height: 11px; border-radius: 50%; background: #12a150; flex: none; } .live i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: polso 1.6s ease-out 5; } @keyframes polso { to { transform: scale(2.8); opacity: 0; } }
+.live span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero h1 { font-size: clamp(38px, 10.8vw, 76px); font-weight: 900; line-height: .96; letter-spacing: -.045em; }
+.who { padding: 4px; display: flex; align-items: center; border-radius: 18px; background: rgba(0, 0, 0, .26); }
+.who > span { padding: 0 6px 0 12px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.who label { position: relative; display: grid; place-items: center; min-width: 38px; height: 42px; border-radius: 14px; font-weight: 800; font-size: 17px; cursor: pointer; transition: background-color .25s, color .25s; }
 .who input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.who label:has(:checked) { background: var(--text); color: var(--bg); }
-.who label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.who label:has(:checked) { background: var(--w-acc); color: var(--w-on); } .who label:has(:focus-visible) { outline: 3px solid var(--w-acc); outline-offset: 2px; }
 
-/* codice, continua, tavoli aperti */
-.now { display: grid; gap: 30px; grid-template-columns: minmax(0, 1fr); }
-.join { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 20px; background: var(--card); }
-.join:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+/* i manifesti: si scorrono col dito e si fermano da soli su uno */
+.deck { --pw: min(62vw, 30vh); --pw: min(62vw, 30svh); display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: 22px calc(50% - var(--pw) / 2) 30px; outline-offset: -6px; }
+.deck::-webkit-scrollbar { display: none; }
+.deck a { position: relative; flex: 0 0 var(--pw); aspect-ratio: 3 / 4; scroll-snap-align: center; border-radius: 24px; background: linear-gradient(var(--c1), var(--c2)); box-shadow: 0 26px 34px -20px rgba(0, 0, 0, .75); transform-origin: 50% 92%; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.deck img { display: grid; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; color: #fffaf0; font: 900 26px/1 var(--f); -webkit-user-drag: none; }
+.deck.gira { scroll-snap-type: none; }
+.deck.preso a.c { animation: preso .7s var(--spring); } @keyframes preso { 30% { scale: 1.09; } }
+.deck.preso a.c::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 6px solid var(--w-acc); animation: onda .8s var(--ease) forwards; } @keyframes onda { to { scale: 1.45; opacity: 0; } }
+.pick { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; min-height: 116px; transition: opacity .16s linear; }
+.pick h2 { font-size: 25px; line-height: 1.08; } .pick .meta { font-weight: 700; font-size: 15px; color: var(--w-acc); }
+.pick .d { font-size: 15.5px; line-height: 1.36; color: rgba(255, 250, 240, .86); max-width: 44ch; text-wrap: pretty; }
+.pick.swap > * { animation: su .5s var(--ease) backwards; } .pick.swap .meta { animation-delay: .05s; } .pick.swap .d { animation-delay: .09s; } @keyframes su { from { translate: 0 14px; opacity: 0; } }
+.vetrina.gira .pick { opacity: 0; }
+@media (max-height: 700px) { .pick { min-height: 54px; } .pick .d { display: none; } }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.b { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 56px; padding: 12px 22px; border-radius: 20px; font: 800 18px/1 var(--f); letter-spacing: -.01em; text-decoration: none; background: var(--w-acc); color: var(--w-on); transition: transform .18s var(--ease), background-color .4s, color .4s; -webkit-tap-highlight-color: transparent; }
+.b.sec { background: rgba(255, 250, 240, .16); color: #fffaf0; } #pick-new { padding-inline: 12px; white-space: nowrap; }
+.b:active { transform: scale(.955); }
+.b svg { width: 24px; height: 24px; flex: none; }
+.vetrina.gira #pick-new svg { animation: dado .5s linear infinite; } @keyframes dado { to { rotate: 360deg; } }
+.fr { display: none; }
+
+/* ---------- il foglio ---------- */
+.foglio { position: relative; margin-top: -34px; padding: 26px 0 calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: 34px 34px 0 0; background: var(--carta); }
+.foglio :focus-visible { outline-color: var(--ink); }
+.now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.join { display: flex; align-items: center; gap: 6px; padding: 7px 7px 7px 20px; border-radius: 24px; background: var(--carta2); }
+.join:focus-within { box-shadow: inset 0 0 0 3px var(--ink); }
 .join .ic { display: none; }
-.join input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--text); font: 700 18px/1 var(--k-font); letter-spacing: .3em; text-transform: uppercase; padding: 0; min-height: 46px; }
-.join input::placeholder { letter-spacing: 0; font-weight: 500; font-size: 16px; text-transform: none; color: var(--muted); opacity: 1; }
-.join .b { min-height: 46px; padding: 10px 20px; border-radius: 14px; }
-.join-msg { font-size: 14.5px; color: var(--muted); padding: 8px 18px 0; } .join-msg:empty { display: none; } .join-msg.err { color: var(--err); }
-#install-slot:empty { display: none; } #install-slot { margin-top: 12px; }
-.install { appearance: none; cursor: pointer; border: 0; background: none; color: var(--text); font: 600 15px var(--k-font); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line2); min-height: 44px; padding: 8px 18px; }
-.panel { display: grid; gap: 12px; align-content: start; min-width: 0; } .panel[hidden] { display: none; }
-.panel h2 { font-size: 23px; }
-.h-rows { display: grid; gap: 8px; }
-.h-row { display: flex; align-items: center; gap: 13px; padding: 10px 14px 10px 10px; border-radius: 20px; background: var(--card); color: inherit; text-decoration: none; transition: transform .15s, background-color .15s; }
-.h-row:active { transform: scale(.985); }
-.h-row img { width: 50px; height: 50px; border-radius: 13px; flex: none; }
-.h-rt { flex: 1; min-width: 0; display: grid; }
-.h-rt b, .h-rt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.h-rt b { font-weight: 650; } .h-rt small { color: var(--muted); font-size: 13.5px; }
+.join input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: 800 20px/1 var(--f); letter-spacing: .26em; text-transform: uppercase; padding: 0; min-height: 50px; }
+.join input::placeholder { letter-spacing: 0; font-weight: 600; font-size: 16.5px; text-transform: none; color: var(--muted); opacity: 1; }
+.foglio .b { background: var(--ink); color: var(--carta); } .join .b { min-height: 50px; border-radius: 17px; }
+.join-msg { font-size: 15px; font-weight: 600; color: var(--muted); padding: 10px 20px 0; } .join-msg:empty { display: none; } .join-msg.err { color: var(--err); }
+#install-slot:empty { display: none; }
+.install { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; margin-top: 9px; padding: 8px 20px; border: 0; border-radius: 22px; box-shadow: inset 0 0 0 2px var(--carta3); background: none; color: var(--ink); font: 700 16px var(--f); text-align: left; }
+.install::before { content: ""; width: 23px; height: 23px; flex: none; background: currentColor; -webkit-mask: var(--giu) center / contain no-repeat; mask: var(--giu) center / contain no-repeat; --giu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v10m-4.5-4.5 4.5 4.5 4.5-4.5M5 19.5h14'/%3E%3C/svg%3E"); }
+.panel { display: grid; gap: 13px; align-content: start; min-width: 0; } .panel[hidden] { display: none; }
+.panel h2 { font-size: 25px; }
+.h-rows { display: grid; gap: 9px; }
+.h-row { display: flex; align-items: center; gap: 14px; padding: 9px 15px 9px 9px; border-radius: 24px; background: var(--carta2); color: inherit; text-decoration: none; transition: transform .18s var(--ease); }
+.h-row:active { transform: scale(.98); }
+.h-row img { width: 51px; height: 68px; border-radius: 16px; object-fit: cover; flex: none; }
+.h-rt { flex: 1; min-width: 0; display: grid; gap: 1px; } .h-rt b, .h-rt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-rt b { font-weight: 800; font-size: 17.5px; letter-spacing: -.015em; } .h-rt small { color: var(--muted); font-size: 14px; }
 @media (max-width: 480px) { .h-row .kit-pill { display: none; } }
-.panel .kit-empty { display: block; text-align: left; padding: 0; color: var(--muted); font-size: 15px; } .panel .kit-empty .kit-ic { display: none; } .panel .kit-empty b { display: block; font-weight: 600; }
-.panel .kit-status { padding: 0; background: none; box-shadow: none; margin-top: 4px; } .panel .kit-status .kit-sti { display: none; }
+/* la partita lasciata a metà: la prima cosa che si vede sotto i manifesti */
+#continue-slot .h-row { background: #ffc845; color: #2a1a06; } #continue-slot .h-rt small { color: #6a4a12; } #continue-slot .kit-btn { background: #2a1a06; color: #ffe9b0; }
+.panel .kit-empty { display: block; justify-items: start; text-align: left; padding: 0; color: var(--muted); font-size: 15.5px; } .panel .kit-empty .kit-ic { display: none; } .panel .kit-empty b { display: block; margin: 0; text-align: left; font-weight: 700; }
+.panel .kit-status { padding: 0; background: none; box-shadow: none; margin-top: 2px; } .panel .kit-status .kit-sti { display: none; }
 
-/* la ludoteca */
-.library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.lib-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
-.lib-h h2 { font-size: clamp(30px, 6vw, 44px); letter-spacing: -.035em; }
+/* ---------- la ludoteca ---------- */
+.library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 44px; }
+.lib-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.lib-h h2 { font-size: clamp(34px, 8vw, 58px); font-weight: 900; letter-spacing: -.045em; line-height: 1; }
 .search { position: relative; flex: 1 1 240px; max-width: 440px; display: block; }
-.search svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-.search input { width: 100%; appearance: none; font: 16px var(--k-font); color: var(--text); background: var(--card); border: 0; border-radius: 16px; min-height: 48px; padding: 9px 14px 9px 43px; outline: none; }
-.search input::placeholder { color: var(--muted); opacity: 1; } .search input:focus { box-shadow: 0 0 0 2px var(--accent); }
-.tabs { position: sticky; top: calc(60px + env(safe-area-inset-top, 0px)); z-index: 15; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 6px 20px 10px; background: var(--top); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.search svg { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search input { width: 100%; appearance: none; font: 600 16.5px var(--f); color: var(--ink); background: var(--carta2); border: 0; border-radius: 19px; min-height: 54px; padding: 9px 16px 9px 47px; outline: none; }
+.search input::placeholder { color: var(--muted); opacity: 1; } .search input:focus { box-shadow: inset 0 0 0 3px var(--ink); }
+.tabs { position: sticky; top: 0; z-index: 15; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: calc(8px + env(safe-area-inset-top, 0px)) 18px 10px; background: var(--carta); }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs a { flex: none; padding: 9px 14px; border-radius: 12px; color: var(--muted); font-weight: 600; font-size: 15px; text-decoration: none; transition: background-color .25s, color .25s; }
-.tabs a.on { background: var(--text); color: var(--bg); }
-.cats { display: grid; gap: 38px; padding-top: 8px; }
-.cat { scroll-margin-top: 128px; } .cat[hidden], .game[hidden], .empty[hidden], .tabs[hidden] { display: none; }
-.cat h3 { font-size: 21px; } .cat-s { color: var(--muted); font-size: 15px; margin: 2px 0 16px; }
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 14px; }
-.game { display: block; color: inherit; text-decoration: none; min-width: 0; border-radius: 18px; outline-offset: 5px; }
-.game img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 22%; display: block; box-shadow: 0 12px 22px -14px var(--shade); transition: transform .28s cubic-bezier(.2,1.3,.4,1); }
-.game b { display: block; font-weight: 650; font-size: 14.5px; line-height: 1.22; margin-top: 10px; overflow-wrap: anywhere; }
-.game small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
-.game:active img { transform: scale(.94); }
-@media (hover: hover) { .game:hover img { transform: translateY(-5px) rotate(-1.5deg); } .b:hover { background: color-mix(in srgb, var(--accent) 88%, #fff); } .b.sec:hover, .h-row:hover { background: color-mix(in srgb, var(--card2) 88%, var(--text)); } }
+.tabs a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 16px; color: var(--muted); font-weight: 700; font-size: 16px; text-decoration: none; transition: background-color .25s, color .25s; }
+.tabs a.on { background: var(--ink); color: var(--carta); }
+.cats { display: grid; gap: 46px; padding-top: 10px; }
+.cat { scroll-margin-top: 84px; } .cat[hidden], .game[hidden], .empty[hidden], .tabs[hidden] { display: none; }
+.cat h3 { font-size: 26px; line-height: 1.1; } .cat-s { color: var(--muted); font-size: 15.5px; margin: 4px 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 18px 12px; }
+.game { display: block; position: relative; color: inherit; text-decoration: none; min-width: 0; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
+.game img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; display: block; background: var(--carta3); transition: transform .3s var(--ease); }
+.game small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; line-height: 1.3; margin-top: 8px; } .game em { display: none; font-style: normal; }
+.game:active img { transform: scale(.95); }
+/* in ogni categoria uno sta in grande: cambia ogni giorno */
+.grid > .big { grid-column: span 2; grid-row: span 2; } .cat:nth-child(even) .grid > .big { grid-column: -3 / -1; }
+.big img { border-radius: 26px; } .big em { display: block; font: 800 19px/1.12 var(--f); letter-spacing: -.02em; margin-top: 11px; text-wrap: balance; } .big small { margin-top: 4px; font-size: 14px; } .big small br { display: none; } .big small span::before { content: "· "; }
+/* una categoria con un gioco solo: manifesto e testo fianco a fianco */
+.cat .grid > .game:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 18px; } .game:only-child img { grid-row: 1 / 4; } .game:only-child em { margin-top: 0; font-size: 22px; }
+@media (max-width: 639px) { .cat .grid > .game:only-child { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
+.cerca .grid > .big { grid-column: auto; grid-row: auto; } .cerca .big em { display: none; } .cerca .big img { border-radius: 18px; } .cerca .big small br { display: inline; } .cerca .big small span::before { content: none; }
 .empty { color: var(--muted); }
-footer { color: var(--muted); font-size: 14px; padding-top: 8px; padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; justify-content: space-between; }
+footer { color: var(--muted); font-size: 14.5px; margin-top: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; justify-content: space-between; }
 footer .row { display: flex; flex-wrap: wrap; gap: 8px; }
-@media (max-width: 350px) { .brand span { display: none; } .who legend { display: none; } }
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 28px 22px; } .game b { font-size: 15.5px; } .game small { font-size: 13.5px; } main { gap: 64px; } }
-@media (min-width: 900px) { .now { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; } .hero { padding-top: 40px; } }
-/* dalla copertina alla pagina del gioco: la copertina scelta si allarga fino a diventarla */
+@media (max-width: 350px) { .brand span, .who > span { display: none; } }
+@media (hover: hover) { .game:hover img { transform: translateY(-6px) rotate(-1.2deg); } .b:hover { filter: brightness(1.07); } .h-row:hover, .tabs a:not(.on):hover { background: var(--carta3); } }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 20px; } .game small { font-size: 14px; } .big em { font-size: 26px; } .big small { font-size: 16px; } .cats { gap: 64px; } }
+/* sul computer le categorie corte stanno in una riga sola, con i manifesti più grandi */
+@media (min-width: 900px) { .cat.corta .grid { grid-template-columns: repeat(var(--quanti), minmax(0, 1fr)); gap: 20px 24px; } .library:not(.cerca) .corta .game { grid-column: auto !important; grid-row: auto; } .library:not(.cerca) .corta .game em { display: block; font: 800 20px/1.15 var(--f); letter-spacing: -.02em; margin-top: 12px; } .library:not(.cerca) .corta .game small { font-size: 15px; margin-top: 4px; } .corta .game img { border-radius: 24px; } .cerca .corta .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+@media (min-width: 900px) {
+  .hero-h { display: flex; align-items: flex-end; justify-content: space-between; text-align: left; padding-top: 14px; } .hero-h > div:not(.who) { display: grid; justify-items: start; gap: 4px; } .eyebrow { margin: 0; }
+  .deck { --pw: min(24vw, 36vh, 380px); --pw: min(24vw, 36svh, 380px); padding-block: 30px 40px; cursor: grab; } .deck.tira { cursor: grabbing; scroll-snap-type: none; } .deck a { border-radius: 30px; }
+  .hero-b { display: flex; align-items: center; justify-content: space-between; gap: 32px; } .pick { justify-items: start; text-align: left; min-height: 96px; align-content: center; flex: 1; } .pick h2 { font-size: 34px; } .pick .d { max-width: 62ch; font-size: 17px; }
+  .acts { display: flex; margin: 0; } .b { min-height: 60px; padding: 12px 30px; } .fr { display: inline-flex; padding: 0; width: 60px; }
+  .foglio { padding-top: 44px; border-radius: 48px 48px 0 0; } .now { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; align-items: start; } .now > .cont { grid-column: 1 / -1; } .library { margin-top: 72px; }
+}
+/* arrivo: il titolo sale, i manifesti si aprono dal centro */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-h > * { animation: su .6s var(--ease) backwards; } .hero-h > .who { animation-delay: .07s; } .hero-b { animation: su .6s var(--ease) backwards .22s; }
+  .deck.deal a { animation: deal .8s var(--ease) backwards; animation-delay: calc(var(--k, 3) * .06s); } @keyframes deal { from { translate: calc(var(--s, 0) * -70%) 60px; scale: .6; opacity: 0; } }
+  /* la ludoteca: ogni manifesto sale una volta sola, quando entra nello schermo */
+  html.anim:not(.eco) .game:not(.su) { opacity: 0; } html.anim:not(.eco) .game.su { animation: entra .62s var(--ease) backwards; animation-delay: calc(var(--n, 0) * 65ms); } @keyframes entra { from { translate: 0 46px; scale: .93; opacity: 0; } }
+  @media (hover: hover) { @supports (animation-timeline: scroll()) { html:not(.eco) .mondo i::before { animation: fondo linear; animation-timeline: scroll(); animation-range: 0 700px; } @keyframes fondo { to { translate: 0 90px; } } } }
+}
+/* dal manifesto alla pagina del gioco: il manifesto scelto si allarga fino a diventarla */
 @view-transition { navigation: auto; }
-::view-transition-group(cover) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2,.9,.25,1); }
+::view-transition-group(cover) { animation-duration: .46s; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
-@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } @view-transition { navigation: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } @view-transition { navigation: none; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap top-in">
-    <a class="brand" href="./"><img src="icon.svg" alt="" width="34" height="34"><span>Board Games</span></a>
+<div class="vetrina">
+  <div class="mondo" id="mondo" aria-hidden="true"><i></i><i></i></div>
+  <header class="top"><div class="wrap top-in">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="38" height="38"><span>Board Games</span></a>
     <div class="top-r"><span id="news-slot"></span><div id="account-slot"></div></div>
-  </div>
-</header>
-<main class="wrap">
+  </div></header>
   <section class="hero" aria-labelledby="hero-t">
-    <span class="eyebrow" hidden></span>
-    <h1 id="hero-t">A cosa giochiamo?</h1>
-    <div class="deck deal" id="deck"></div>
-    <div class="pick" id="pick" aria-live="polite"></div>
-    <div class="acts"><a class="b" id="pick-go" href="#ludoteca">Gioca</a><button class="b sec" id="pick-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4l1.7-2M20 20v-5h-5"/></svg>Pesca un altro</button></div>
-    <fieldset class="who" id="who"><legend>Siamo in</legend><label><input type="radio" name="who" value="2">2</label><label><input type="radio" name="who" value="3">3</label><label><input type="radio" name="who" value="4" checked>4</label><label><input type="radio" name="who" value="5">5</label><label><input type="radio" name="who" value="6">6</label><label><input type="radio" name="who" value="7">7+</label></fieldset>
+    <div class="wrap hero-h">
+      <div><a class="live" id="live" href="#tavoli" hidden><i></i><span></span></a><span class="eyebrow" hidden></span><h1 id="hero-t">A cosa giochiamo?</h1></div>
+      <div class="who" id="who" role="radiogroup" aria-label="Quanti siete"><span aria-hidden="true">Siamo in</span><label><input type="radio" name="who" value="2">2</label><label><input type="radio" name="who" value="3">3</label><label><input type="radio" name="who" value="4" checked>4</label><label><input type="radio" name="who" value="5">5</label><label><input type="radio" name="who" value="6">6</label><label><input type="radio" name="who" value="7">7+</label></div>
+    </div>
+    <div class="deck" id="deck" role="group" aria-label="Giochi adatti a quanti siete"></div>
+    <div class="wrap hero-b">
+      <div class="pick" id="pick" aria-live="polite"></div>
+      <div class="acts"><button class="b sec fr" id="prima" type="button" aria-label="Gioco precedente"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="b sec fr" id="dopo" type="button" aria-label="Gioco successivo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="b sec" id="pick-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="currentColor"/><g fill="var(--w-deep)"><circle cx="7.7" cy="7.7" r="1.9"/><circle cx="16.3" cy="7.7" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.7" cy="16.3" r="1.9"/><circle cx="16.3" cy="16.3" r="1.9"/></g></svg>Pesca per noi</button><a class="b" id="pick-go" href="#ludoteca">Gioca</a></div>
+    </div>
   </section>
+</div>
+<main class="foglio"><div class="wrap">
   <div class="now">
+    <section class="panel cont" hidden><h2>Continua la partita</h2><div id="continue-slot"></div></section>
     <div>
       <form class="join" id="join" autocomplete="off">
         <span class="ic" id="join-ic"></span>
@@ -159,76 +196,74 @@ footer .row { display: flex; flex-wrap: wrap; gap: 8px; }
       <div class="join-msg" id="join-msg" role="status"></div>
       <div id="install-slot"></div>
     </div>
-    <div class="now" style="grid-template-columns:minmax(0,1fr)">
-      <section class="panel" hidden><h2>Continua la partita</h2><div id="continue-slot"></div></section>
-      <section class="panel"><h2>Tavoli aperti</h2><div id="open-tables"><p>Cerco i tavoli aperti…</p></div><div id="alerts-slot"></div></section>
-    </div>
+    <section class="panel" id="tavoli"><h2>Tavoli aperti</h2><div id="open-tables"><p>Cerco i tavoli aperti…</p></div><div id="alerts-slot"></div></section>
   </div>
   <section class="library" id="ludoteca" aria-labelledby="lib-t">
     <div class="lib-h"><h2 id="lib-t">La ludoteca</h2>
-      <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="q" placeholder="Cerca tra 42 giochi" autocomplete="off" enterkeyhint="search" aria-label="Cerca un gioco"></label></div>
+      <label class="search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="q" placeholder="Cerca tra 42 giochi" autocomplete="off" enterkeyhint="search" aria-label="Cerca un gioco"></label></div>
     <nav class="tabs" id="tabs" aria-label="Categorie"><a href="#parole">Feste e parole</a><a href="#italiane">Carte italiane</a><a href="#famiglia">Veloci</a><a href="#bluff">Bluff</a><a href="#strategia">Strategia</a><a href="#coop">Cooperativi</a></nav>
     <div class="cats">
       <section class="cat" id="parole" aria-labelledby="h-parole"><h3 id="h-parole">Parole e feste a squadre</h3><p class="cat-s">Per gruppi grandi, anche a distanza: ognuno gioca dal proprio telefono.</p><div class="grid">
-        <a class="game" href="tombola/" data-lo="2" data-hi="20" data-d="Le cartelle sono sul telefono e i numeri li estrae il computer, chi di voi tiene il tabellone, oppure il vostro sacchetto vero. Con la smorfia, le monete finte e tutti i premi, dall’ambo alla tombola." data-q="tombola le cartelle sono sul telefono e i numeri li estrae il computer, chi di voi tiene il tabellone, oppure il vostro sacchetto vero. con la smorfia, le monete finte e tutti i premi, dall&#x27;ambo alla tombola. feste, natale, smorfia, cartelle"><img src="tombola/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Tombola</b><small>2–20 giocatori<br>10–20 min</small></a>
-        <a class="game" href="eco/" data-lo="3" data-hi="10" data-d="Uno deve indovinare una parola e ognuno degli altri scrive un indizio di nascosto. Ma se due scrivono lo stesso indizio fanno eco, e spariscono tutti e due. Tutti insieme o in gara." data-q="senza eco uno deve indovinare una parola e ognuno degli altri scrive un indizio di nascosto. ma se due scrivono lo stesso indizio fanno eco, e spariscono tutti e due. tutti insieme o in gara. indizi, collaborativo o in gara"><img src="eco/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Senza eco</b><small>3–10 giocatori<br>15–25 min</small></a>
-        <a class="game" href="costellazioni/" data-lo="2" data-hi="12" data-d="Venticinque parole in cielo e un solo indizio per collegarne più di una: la squadra deve trovare le sue stelle senza finire nel buco nero. Due squadre, oppure tutti insieme anche in 2." data-q="costellazioni venticinque parole in cielo e un solo indizio per collegarne piu di una: la squadra deve trovare le sue stelle senza finire nel buco nero. due squadre, oppure tutti insieme anche in 2. a squadre o collaborativo, indizi, collega le parole"><img src="costellazioni/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Costellazioni</b><small>2–12 giocatori<br>15–25 min</small></a>
-        <a class="game" href="sussurri/" data-lo="2" data-hi="10" data-d="Fai domande segrete al fantasma della tua squadra per scoprire l’oggetto della villa. Risponde una lettera alla volta e leggono anche gli avversari: fermalo appena hai capito." data-q="sussurri fai domande segrete al fantasma della tua squadra per scoprire l&#x27;oggetto della villa. risponde una lettera alla volta e leggono anche gli avversari: fermalo appena hai capito. a squadre o collaborativo, fantasma, domande"><img src="sussurri/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Sussurri</b><small>2–10 giocatori<br>10–30 min</small></a>
-        <a class="game" href="giradischi/" data-lo="2" data-hi="10" data-d="Parte una canzone: è più vecchia o più nuova dei tuoi dischi? Mettila al posto giusto nel tempo. Con un DJ a turno che la fa suonare dal suo telefono, oppure senza audio." data-q="giradischi parte una canzone: e piu vecchia o piu nuova dei tuoi dischi? mettila al posto giusto nel tempo. con un dj a turno che la fa suonare dal suo telefono, oppure senza audio. musica, canzoni, anni, italiane e internazionali"><img src="giradischi/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Giradischi</b><small>2–10 giocatori<br>15–40 min</small></a>
-        <a class="game" href="nomicose/" data-lo="2" data-hi="12" data-d="Esce una lettera e con la tua squadra riempite insieme il foglio: nome, cosa, città, animale… ognuno dal proprio telefono, anche a distanza. Le parole che nessun altro ha scritto valgono di più." data-q="nomi, cose, citta esce una lettera e con la tua squadra riempite insieme il foglio: nome, cosa, citta, animale… ognuno dal proprio telefono, anche a distanza. le parole che nessun altro ha scritto valgono di piu. 2–12 giocatori · a squadre · 15–25 minuti"><img src="nomicose/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Nomi, cose, città</b><small>2–12 giocatori<br>15–25 min</small></a>
-        <a class="game" href="disegna/" data-lo="4" data-hi="12" data-d="A turno uno disegna con il dito e i compagni indovinano la parola, mentre gli avversari guardano il disegno in diretta pronti a rubarla. Si gioca anche a distanza." data-q="disegna e indovina a turno uno disegna con il dito e i compagni indovinano la parola, mentre gli avversari guardano il disegno in diretta pronti a rubarla. si gioca anche a distanza. 4–12 giocatori · a squadre · 15–30 minuti"><img src="disegna/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Disegna e indovina</b><small>4–12 giocatori<br>15–30 min</small></a>
-        <a class="game" href="sintonia/" data-lo="3" data-hi="12" data-d="Esce un tema («Un frutto rosso») e ognuno scrive di nascosto la prima cosa che gli viene in mente: la squadra fa punti quando i compagni scrivono la stessa parola. Vietato mettersi d’accordo!" data-q="sintonia esce un tema («un frutto rosso») e ognuno scrive di nascosto la prima cosa che gli viene in mente: la squadra fa punti quando i compagni scrivono la stessa parola. vietato mettersi d&#x27;accordo! 3–12 giocatori · a squadre · 10–15 minuti"><img src="sintonia/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Sintonia</b><small>3–12 giocatori<br>10–15 min</small></a>
-        <a class="game" href="fune/" data-lo="2" data-hi="12" data-d="Una griglia di lettere uguale per tutti: trova parole con lettere vicine e ogni parola tira la corda verso la tua squadra, in diretta. Più è lunga, più tira!" data-q="tiro alla fune una griglia di lettere uguale per tutti: trova parole con lettere vicine e ogni parola tira la corda verso la tua squadra, in diretta. piu e lunga, piu tira! 2–12 giocatori · due squadre · 5–15 minuti"><img src="fune/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Tiro alla fune</b><small>2–12 giocatori<br>5–15 min</small></a>
-        <a class="game" href="conquista/" data-lo="2" data-hi="12" data-d="Domande di cultura generale e stime: chi risponde giusto per primo conquista una regione per la sua squadra. Finite le regioni libere, si strappano quelle degli avversari!" data-q="conquista l&#x27;italia domande di cultura generale e stime: chi risponde giusto per primo conquista una regione per la sua squadra. finite le regioni libere, si strappano quelle degli avversari! 2–12 giocatori · a squadre · 10–20 minuti"><img src="conquista/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Conquista l’Italia</b><small>2–12 giocatori<br>10–20 min</small></a>
-        <a class="game" href="vocabolario/" data-lo="3" data-hi="12" data-d="Esce una parola italiana vera e rarissima: ognuno inventa una definizione credibile e poi tutti cercano quella vera in mezzo alle bugie. Punti a chi indovina e a chi inganna gli altri." data-q="vocabolario bugiardo esce una parola italiana vera e rarissima: ognuno inventa una definizione credibile e poi tutti cercano quella vera in mezzo alle bugie. punti a chi indovina e a chi inganna gli altri. 3–12 giocatori · ognuno per se · 15–25 minuti"><img src="vocabolario/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Vocabolario bugiardo</b><small>3–12 giocatori<br>15–25 min</small></a>
-        <a class="game" href="emoji/" data-lo="3" data-hi="12" data-d="A turno uno fa il regista e racconta un film, un modo di dire o un personaggio usando solo emoji: i compagni indovinano, se no gli avversari rubano i punti. Anche tutti contro tutti, a raffica o a concorso." data-q="emoji in scena a turno uno fa il regista e racconta un film, un modo di dire o un personaggio usando solo emoji: i compagni indovinano, se no gli avversari rubano i punti. anche tutti contro tutti, a raffica o a concorso. 3–12 giocatori · a squadre o tutti contro tutti · 15–30 minuti"><img src="emoji/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Emoji in scena</b><small>3–12 giocatori<br>15–30 min</small></a>
+        <a class="game" href="tombola/" data-lo="2" data-hi="20" data-v="c1b1516e" data-g="2–20 giocatori" data-t="10–20 min" data-k="Il classico delle feste" data-d="Cartelle sul telefono, smorfia, ambo, terno e tombola. I numeri li estrae il computer o il vostro panariello vero." data-q="tombola le cartelle sono sul telefono e i numeri li estrae il computer, chi di voi tiene il tabellone, oppure il vostro sacchetto vero. con la smorfia, le monete finte e tutti i premi, dall'ambo alla tombola. feste, natale, smorfia, cartelle classico delle terno panariello"><img src="tombola/manifesto-s.webp?v=c1b1516e" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Tombola</b><em>Il classico delle feste</em><small>2–20 giocatori<br> <span>10–20 min</span></small></a>
+        <a class="game" href="eco/" data-lo="3" data-hi="10" data-v="c70f3f2e" data-g="3–10 giocatori" data-t="15–25 min" data-k="Una parola, tanti indizi" data-d="Scrivi un indizio per far indovinare la parola. Ma se un altro scrive lo stesso, sparite tutti e due." data-q="senza eco uno deve indovinare una parola e ognuno degli altri scrive un indizio di nascosto. ma se due scrivono lo stesso indizio fanno eco, e spariscono tutti e due. tutti insieme o in gara. indizi, collaborativo o in gara tanti scrivi altro sparite"><img src="eco/manifesto-s.webp?v=c70f3f2e" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Senza eco</b><em>Una parola, tanti indizi</em><small>3–10 giocatori<br> <span>15–25 min</span></small></a>
+        <a class="game" href="costellazioni/" data-lo="2" data-hi="12" data-v="e5e740e8" data-g="2–12 giocatori" data-t="15–25 min" data-k="Un indizio, tante stelle" data-d="Venticinque parole in cielo e un solo indizio per collegarne più di una. A squadre o tutti insieme, anche in 2." data-q="costellazioni venticinque parole in cielo e un solo indizio per collegarne piu di una: la squadra deve trovare le sue stelle senza finire nel buco nero. due squadre, oppure tutti insieme anche in 2. a squadre o collaborativo, indizi, collega le parole tante"><img src="costellazioni/manifesto-s.webp?v=e5e740e8" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Costellazioni</b><em>Un indizio, tante stelle</em><small>2–12 giocatori<br> <span>15–25 min</span></small></a>
+        <a class="game" href="sussurri/" data-lo="2" data-hi="10" data-v="e2eafc96" data-g="2–10 giocatori" data-t="10–30 min" data-k="Una lettera alla volta" data-d="Fai domande al tuo fantasma per scoprire l’oggetto segreto: risponde una lettera alla volta, e leggono tutti." data-q="sussurri fai domande segrete al fantasma della tua squadra per scoprire l'oggetto della villa. risponde una lettera alla volta e leggono anche gli avversari: fermalo appena hai capito. a squadre o collaborativo, fantasma, domande segreto tutti"><img src="sussurri/manifesto-s.webp?v=e2eafc96" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Sussurri</b><em>Una lettera alla volta</em><small>2–10 giocatori<br> <span>10–30 min</span></small></a>
+        <a class="game" href="giradischi/" data-lo="2" data-hi="10" data-v="6179303c" data-g="2–10 giocatori" data-t="15–40 min" data-k="Prima o dopo?" data-d="Parte una canzone: è più vecchia o più nuova dei tuoi dischi? Mettila al posto giusto nel tempo." data-q="giradischi parte una canzone: e piu vecchia o piu nuova dei tuoi dischi? mettila al posto giusto nel tempo. con un dj a turno che la fa suonare dal suo telefono, oppure senza audio. musica, canzoni, anni, italiane e internazionali prima dopo"><img src="giradischi/manifesto-s.webp?v=6179303c" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Giradischi</b><em>Prima o dopo?</em><small>2–10 giocatori<br> <span>15–40 min</span></small></a>
+        <a class="game" href="nomicose/" data-lo="2" data-hi="12" data-v="56944d6f" data-g="2–12 giocatori" data-t="15–25 min" data-k="Il gioco di carta e penna, a squadre" data-d="Esce una lettera: riempi il foglio con i tuoi compagni prima degli altri. Le parole uniche valgono di più." data-q="nomi, cose, citta esce una lettera e con la tua squadra riempite insieme il foglio: nome, cosa, citta, animale… ognuno dal proprio telefono, anche a distanza. le parole che nessun altro ha scritto valgono di piu. 2–12 giocatori · a squadre · 15–25 minuti gioco carta penna tuoi compagni prima degli altri uniche"><img src="nomicose/manifesto-s.webp?v=56944d6f" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Nomi, cose, città</b><em>Il gioco di carta e penna, a squadre</em><small>2–12 giocatori<br> <span>15–25 min</span></small></a>
+        <a class="game" href="disegna/" data-lo="4" data-hi="12" data-v="05f24f55" data-g="4–12 giocatori" data-t="15–30 min" data-k="A squadre, col dito sul telefono" data-d="Uno disegna, i compagni indovinano e gli avversari guardano in diretta, pronti a rubare la parola." data-q="disegna e indovina a turno uno disegna con il dito e i compagni indovinano la parola, mentre gli avversari guardano il disegno in diretta pronti a rubarla. si gioca anche a distanza. 4–12 giocatori · a squadre · 15–30 minuti telefono rubare"><img src="disegna/manifesto-s.webp?v=05f24f55" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Disegna e indovina</b><em>A squadre, col dito sul telefono</em><small>4–12 giocatori<br> <span>15–30 min</span></small></a>
+        <a class="game" href="sintonia/" data-lo="3" data-hi="12" data-v="ab06c200" data-g="3–12 giocatori" data-t="10–15 min" data-k="Vietato mettersi d’accordo!" data-d="Esce un tema e ognuno scrive di nascosto la prima cosa che pensa: si fa punto se i compagni scrivono lo stesso." data-q="sintonia esce un tema («un frutto rosso») e ognuno scrive di nascosto la prima cosa che gli viene in mente: la squadra fa punti quando i compagni scrivono la stessa parola. vietato mettersi d'accordo! 3–12 giocatori · a squadre · 10–15 minuti pensa punto stesso"><img src="sintonia/manifesto-s.webp?v=ab06c200" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Sintonia</b><em>Vietato mettersi d’accordo!</em><small>3–12 giocatori<br> <span>10–15 min</span></small></a>
+        <a class="game" href="fune/" data-lo="2" data-hi="12" data-v="c9574373" data-g="2–12 giocatori" data-t="5–15 min" data-k="Parole a squadre, contro il tempo" data-d="Trova parole nella griglia e tira la corda verso la tua squadra: più la parola è lunga, più tira." data-q="tiro alla fune una griglia di lettere uguale per tutti: trova parole con lettere vicine e ogni parola tira la corda verso la tua squadra, in diretta. piu e lunga, piu tira! 2–12 giocatori · due squadre · 5–15 minuti contro tempo nella"><img src="fune/manifesto-s.webp?v=c9574373" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Tiro alla fune</b><em>Parole a squadre, contro il tempo</em><small>2–12 giocatori<br> <span>5–15 min</span></small></a>
+        <a class="game" href="conquista/" data-lo="2" data-hi="12" data-v="33aa220c" data-g="2–12 giocatori" data-t="10–20 min" data-k="Il quiz a squadre sulla mappa" data-d="Rispondi per primo e conquista una regione per la tua squadra. Finite le libere, si strappano agli avversari." data-q="conquista l'italia domande di cultura generale e stime: chi risponde giusto per primo conquista una regione per la sua squadra. finite le regioni libere, si strappano quelle degli avversari! 2–12 giocatori · a squadre · 10–20 minuti quiz sulla mappa rispondi agli"><img src="conquista/manifesto-s.webp?v=33aa220c" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Conquista l’Italia</b><em>Il quiz a squadre sulla mappa</em><small>2–12 giocatori<br> <span>10–20 min</span></small></a>
+        <a class="game" href="vocabolario/" data-lo="3" data-hi="12" data-v="9aae2071" data-g="3–12 giocatori" data-t="15–25 min" data-k="Chi conosce la parola giusta?" data-d="Una parola vera e rarissima: inventa una definizione credibile e scopri quella giusta in mezzo alle bugie." data-q="vocabolario bugiardo esce una parola italiana vera e rarissima: ognuno inventa una definizione credibile e poi tutti cercano quella vera in mezzo alle bugie. punti a chi indovina e a chi inganna gli altri. 3–12 giocatori · ognuno per se · 15–25 minuti conosce giusta scopri"><img src="vocabolario/manifesto-s.webp?v=9aae2071" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Vocabolario bugiardo</b><em>Chi conosce la parola giusta?</em><small>3–12 giocatori<br> <span>15–25 min</span></small></a>
+        <a class="game" href="emoji/" data-lo="3" data-hi="12" data-v="31d88515" data-g="3–12 giocatori" data-t="15–30 min" data-k="Niente parole, solo emoji!" data-d="Racconta un film, un modo di dire o un personaggio solo con le emoji. Più di 1.500 titoli e quattro modi di giocare." data-q="emoji in scena a turno uno fa il regista e racconta un film, un modo di dire o un personaggio usando solo emoji: i compagni indovinano, se no gli avversari rubano i punti. anche tutti contro tutti, a raffica o a concorso. 3–12 giocatori · a squadre o tutti contro tutti · 15–30 minuti niente parole titoli quattro modi giocare"><img src="emoji/manifesto-s.webp?v=31d88515" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Emoji in scena</b><em>Niente parole, solo emoji!</em><small>3–12 giocatori<br> <span>15–30 min</span></small></a>
       </div></section>
       <section class="cat" id="italiane" aria-labelledby="h-italiane"><h3 id="h-italiane">Carte italiane</h3><p class="cat-s">I classici di casa, uno contro uno o in coppia.</p><div class="grid">
-        <a class="game" href="briscola/" data-lo="2" data-hi="4" data-d="Il classico con le carte italiane: asso, tre, re, cavallo e fante. Uno contro uno o due contro due, con i segni al compagno che gli avversari non vedono." data-q="briscola il classico con le carte italiane: asso, tre, re, cavallo e fante. uno contro uno o due contro due, con i segni al compagno che gli avversari non vedono. 2 o 4 giocatori · a coppie · 5–15 minuti"><img src="briscola/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Briscola</b><small>2 o 4 giocatori<br>5–15 min</small></a>
-        <a class="game" href="tressette/" data-lo="2" data-hi="6" data-d="Il classico in cui si risponde al seme: 3, 2 e asso sono i più forti. A vincere in coppia con busso, striscio e volo, oppure a perdere fino a 6 giocatori." data-q="tressette tresette ciapanò il classico in cui si risponde al seme: 3, 2 e asso sono i più forti. a vincere in coppia con busso, striscio e volo, oppure a perdere fino a 6 giocatori. 2–6 giocatori · a vincere o a perdere · 15–30 minuti"><img src="tressette/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Tressette</b><small>2–6 giocatori<br>15–30 min</small></a>
-        <a class="game" href="scopa/" data-lo="2" data-hi="4" data-d="Prendi le carte dalla tavola, fai scopa e conquista settebello, denari e primiera. Uno contro uno o due contro due, anche a Scopone scientifico." data-q="scopa prendi le carte dalla tavola, fai scopa e conquista settebello, denari e primiera. uno contro uno o due contro due, anche a scopone scientifico. 2 o 4 giocatori · a coppie · 15–30 minuti"><img src="scopa/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Scopa</b><small>2 o 4 giocatori<br>15–30 min</small></a>
-        <a class="game" href="burraco/" data-lo="2" data-hi="4" data-d="Scale, tris, pinelle e jolly: cala le combinazioni con il tuo compagno, fai burraco, prendi il pozzetto e chiudi. Uno contro uno o due contro due." data-q="burraco scale, tris, pinelle e jolly: cala le combinazioni con il tuo compagno, fai burraco, prendi il pozzetto e chiudi. uno contro uno o due contro due. 2 o 4 giocatori · a coppie · 30–60 minuti"><img src="burraco/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Burraco</b><small>2 o 4 giocatori<br>30–60 min</small></a>
-        <a class="game" href="machiavelli/" data-lo="2" data-hi="5" data-d="Il gioco di carte italiano in cui il tavolo è di tutti: cala tris, poker e scale, smonta e rimonta le combinazioni e liberati per primo delle carte." data-q="machiavelli il gioco di carte italiano in cui il tavolo e di tutti: cala tris, poker e scale, smonta e rimonta le combinazioni e liberati per primo delle carte. 2–5 giocatori · 15–40 minuti"><img src="machiavelli/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Machiavelli</b><small>2–5 giocatori<br>15–40 min</small></a>
+        <a class="game" href="briscola/" data-lo="2" data-hi="4" data-v="c024fe7d" data-g="2 o 4 giocatori" data-t="5–15 min" data-k="Il gioco di carte italiano, anche in coppia" data-d="Assi, tre e il seme giusto al momento giusto: vince chi supera i 60 punti." data-q="briscola il classico con le carte italiane: asso, tre, re, cavallo e fante. uno contro uno o due contro due, con i segni al compagno che gli avversari non vedono. 2 o 4 giocatori · a coppie · 5–15 minuti gioco italiano anche coppia seme giusto momento vince supera punti"><img src="briscola/manifesto-s.webp?v=c024fe7d" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Briscola</b><em>Il gioco di carte italiano, anche in coppia</em><small>2 o 4 giocatori<br> <span>5–15 min</span></small></a>
+        <a class="game" href="tressette/" data-lo="2" data-hi="6" data-v="83eb1434" data-g="2–6 giocatori" data-t="15–30 min" data-k="Il classico delle carte italiane, a vincere e a perdere" data-d="Tre, due, asso: rispondi al seme e fai punti con il compagno, oppure gioca a perdere." data-q="tressette tresette ciapano il classico in cui si risponde al seme: 3, 2 e asso sono i piu forti. a vincere in coppia con busso, striscio e volo, oppure a perdere fino a 6 giocatori. 2–6 giocatori · a vincere o a perdere · 15–30 minuti delle carte italiane rispondi punti compagno"><img src="tressette/manifesto-s.webp?v=83eb1434" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Tressette</b><em>Il classico delle carte italiane, a vincere e a perdere</em><small>2–6 giocatori<br> <span>15–30 min</span></small></a>
+        <a class="game" href="scopa/" data-lo="2" data-hi="4" data-v="7ecaba49" data-g="2 o 4 giocatori" data-t="15–30 min" data-k="Il gioco di carte italiano, anche in coppia" data-d="Prendi le carte dalla tavola e porta a casa settebello, denari e primiera. Anche Scopone scientifico." data-q="scopa prendi le carte dalla tavola, fai scopa e conquista settebello, denari e primiera. uno contro uno o due contro due, anche a scopone scientifico. 2 o 4 giocatori · a coppie · 15–30 minuti gioco italiano coppia porta casa"><img src="scopa/manifesto-s.webp?v=7ecaba49" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Scopa</b><em>Il gioco di carte italiano, anche in coppia</em><small>2 o 4 giocatori<br> <span>15–30 min</span></small></a>
+        <a class="game" href="burraco/" data-lo="2" data-hi="4" data-v="7e1dd3d5" data-g="2 o 4 giocatori" data-t="30–60 min" data-k="Il gioco di carte a coppie più giocato in Italia" data-d="Scale, tris, pinelle e jolly: fai burraco, prendi il pozzetto e chiudi." data-q="burraco scale, tris, pinelle e jolly: cala le combinazioni con il tuo compagno, fai burraco, prendi il pozzetto e chiudi. uno contro uno o due contro due. 2 o 4 giocatori · a coppie · 30–60 minuti gioco carte italia"><img src="burraco/manifesto-s.webp?v=7e1dd3d5" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Burraco</b><em>Il gioco di carte a coppie più giocato in Italia</em><small>2 o 4 giocatori<br> <span>30–60 min</span></small></a>
+        <a class="game" href="machiavelli/" data-lo="2" data-hi="5" data-v="99b10492" data-g="2–5 giocatori" data-t="15–40 min" data-k="Il fine giustifica i mezzi" data-d="Il tavolo è di tutti: cala tris e scale, smonta e rimonta le combinazioni, liberati per primo delle carte." data-q="machiavelli il gioco di carte italiano in cui il tavolo e di tutti: cala tris, poker e scale, smonta e rimonta le combinazioni e liberati per primo delle carte. 2–5 giocatori · 15–40 minuti fine giustifica mezzi"><img src="machiavelli/manifesto-s.webp?v=99b10492" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Machiavelli</b><em>Il fine giustifica i mezzi</em><small>2–5 giocatori<br> <span>15–40 min</span></small></a>
       </div></section>
       <section class="cat" id="famiglia" aria-labelledby="h-famiglia"><h3 id="h-famiglia">Veloci per tutti</h3><p class="cat-s">Carte e sfide brevi, regole che si imparano in un minuto.</p><div class="grid">
-        <a class="game" href="skyjo/" data-lo="2" data-hi="8" data-d="Dodici carte coperte a testa: scambiale, scoprile, fai sparire le colonne di tre carte uguali e chiudi la manche con meno punti di tutti. Con le varianti Skyjo Action (stelle e carte Azione) ed eliminazione." data-q="skyjo dodici carte coperte a testa: scambiale, scoprile, fai sparire le colonne di tre carte uguali e chiudi la manche con meno punti di tutti. con le varianti skyjo action (stelle e carte azione) ed eliminazione. 2–8 giocatori · 20–45 minuti"><img src="skyjo/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Skyjo</b><small>2–8 giocatori<br>20–45 min</small></a>
-        <a class="game" href="flip7/" data-lo="2" data-hi="8" data-d="Pesca carte una alla volta e fermati prima del doppione: sette numeri diversi valgono il Flip 7. Congela gli amici o costringili a rischiare con le azioni a sorpresa." data-q="flip 7 pesca carte una alla volta e fermati prima del doppione: sette numeri diversi valgono il flip 7. congela gli amici o costringili a rischiare con le azioni a sorpresa. 2–8 giocatori · 15–30 minuti"><img src="flip7/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Flip 7</b><small>2–8 giocatori<br>15–30 min</small></a>
-        <a class="game" href="miniera/" data-lo="3" data-hi="10" data-d="Tutti insieme in una vecchia miniera: a ogni galleria scegli in segreto se andare avanti a cercare pepite o tornare al campo con il bottino. Ma se torna un pericolo già visto, chi è dentro perde tutto!" data-q="la miniera tutti insieme in una vecchia miniera: a ogni galleria scegli in segreto se andare avanti a cercare pepite o tornare al campo con il bottino. ma se torna un pericolo gia visto, chi e dentro perde tutto! 3–10 giocatori · rischia o fermati · 15 minuti"><img src="miniera/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>La Miniera</b><small>3–10 giocatori<br>15 min</small></a>
-        <a class="game" href="nograzie/" data-lo="3" data-hi="7" data-d="Una carta alla volta: la prendi o paghi un gettone e dici «No grazie!». Le carte in scala contano solo per la più bassa e chi prende la carta si porta via anche i gettoni." data-q="no grazie! una carta alla volta: la prendi o paghi un gettone e dici «no grazie!». le carte in scala contano solo per la piu bassa e chi prende la carta si porta via anche i gettoni. 3–7 giocatori · 10–20 minuti"><img src="nograzie/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>No Grazie!</b><small>3–7 giocatori<br>10–20 min</small></a>
-        <a class="game" href="prendi6/" data-lo="2" data-hi="10" data-d="Tutti insieme giocate una carta e le carte si mettono in fila dalla più bassa: chi mette la sesta in una fila se la prende, con tutte le sue teste di toro. Fino a 10 giocatori!" data-q="prendi 6! tutti insieme giocate una carta e le carte si mettono in fila dalla piu bassa: chi mette la sesta in una fila se la prende, con tutte le sue teste di toro. fino a 10 giocatori! 2–10 giocatori · 20–45 minuti"><img src="prendi6/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Prendi 6!</b><small>2–10 giocatori<br>20–45 min</small></a>
-        <a class="game" href="sushigo/" data-lo="2" data-hi="5" data-d="Tutti insieme scegliete una carta e passate la mano al vicino: tris di sashimi, coppie di tempura, gyoza, maki e nigiri sul wasabi. Tre manche veloci, senza mai aspettare il proprio turno." data-q="sushi go! tutti insieme scegliete una carta e passate la mano al vicino: tris di sashimi, coppie di tempura, gyoza, maki e nigiri sul wasabi. tre manche veloci, senza mai aspettare il proprio turno. 2–5 giocatori · 15–20 minuti"><img src="sushigo/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Sushi Go!</b><small>2–5 giocatori<br>15–20 min</small></a>
-        <a class="game" href="cabo/" data-lo="2" data-hi="6" data-d="Quattro carte coperte e ne conosci solo due: ricordale, sbircia, spia gli altri, scambia le carte e chiama «Cabo» quando pensi di avere meno punti di tutti." data-q="cabo quattro carte coperte e ne conosci solo due: ricordale, sbircia, spia gli altri, scambia le carte e chiama «cabo» quando pensi di avere meno punti di tutti. 2–6 giocatori · 20–40 minuti"><img src="cabo/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Cabo</b><small>2–6 giocatori<br>20–40 min</small></a>
-        <a class="game" href="gattomina/" data-lo="2" data-hi="5" data-d="Gioco di carte esplosivo: pesca senza far scoppiare la Gattomina, soffia sulle mosse altrui e resta l’ultimo intero." data-q="exploding kittens gioco di carte esplosivo: pesca senza far scoppiare la gattomina, soffia sulle mosse altrui e resta l&#x27;ultimo intero. 2–5 giocatori · 10–20 minuti"><img src="gattomina/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Exploding Kittens</b><small>2–5 giocatori<br>10–20 min</small></a>
-        <a class="game" href="presagio/" data-lo="3" data-hi="6" data-d="Gioco di carte a prese: prevedi quante ne farai, poi fanne esattamente quelle. Con Arcimaghi e Giullari." data-q="wizard gioco di carte a prese: prevedi quante ne farai, poi fanne esattamente quelle. con arcimaghi e giullari. 3–6 giocatori · 30–60 minuti"><img src="presagio/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Wizard</b><small>3–6 giocatori<br>30–60 min</small></a>
-        <a class="game" href="rischio/" data-lo="2" data-hi="8" data-d="Tira cinque dadi e metti da parte valori sempre diversi: ogni tiro in più vale punti, finché un tiro non ti offre niente di nuovo e perdi tutto. Tiri ancora o ti fermi?" data-q="dadi e rischio tira cinque dadi e metti da parte valori sempre diversi: ogni tiro in piu vale punti, finche un tiro non ti offre niente di nuovo e perdi tutto. tiri ancora o ti fermi? 2–8 giocatori · 10–20 minuti"><img src="rischio/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Dadi e rischio</b><small>2–8 giocatori<br>10–20 min</small></a>
-        <a class="game" href="asta/" data-lo="2" data-hi="6" data-d="Gemme da collezionare e maledizioni da evitare, all’asta una alla volta: tutti offrono in segreto nello stesso momento e se due pareggiano il lotto cresce. Niente da dirsi, solo da indovinare." data-q="asta lampo gemme da collezionare e maledizioni da evitare, all&#x27;asta una alla volta: tutti offrono in segreto nello stesso momento e se due pareggiano il lotto cresce. niente da dirsi, solo da indovinare. 2–6 giocatori · strategia · 10–15 minuti"><img src="asta/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Asta lampo</b><small>2–6 giocatori<br>10–15 min</small></a>
+        <a class="game" href="skyjo/" data-lo="2" data-hi="8" data-v="b5e348a0" data-g="2–8 giocatori" data-t="20–45 min" data-k="Il gioco di carte più leggero del cielo" data-d="Scambia, scopri, fai sparire le colonne uguali e chiudi con meno punti di tutti. Anche Skyjo Action e a eliminazione." data-q="skyjo dodici carte coperte a testa: scambiale, scoprile, fai sparire le colonne di tre carte uguali e chiudi la manche con meno punti di tutti. con le varianti skyjo action (stelle e carte azione) ed eliminazione. 2–8 giocatori · 20–45 minuti gioco leggero cielo"><img src="skyjo/manifesto-s.webp?v=b5e348a0" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Skyjo</b><em>Il gioco di carte più leggero del cielo</em><small>2–8 giocatori<br> <span>20–45 min</span></small></a>
+        <a class="game" href="flip7/" data-lo="2" data-hi="8" data-v="09bfcffe" data-g="2–8 giocatori" data-t="15–30 min" data-k="Tenta la fortuna, ma non troppo" data-d="Pesca una carta alla volta e fermati prima di un doppione. Sette numeri diversi? Flip 7!" data-q="flip 7 pesca carte una alla volta e fermati prima del doppione: sette numeri diversi valgono il flip 7. congela gli amici o costringili a rischiare con le azioni a sorpresa. 2–8 giocatori · 15–30 minuti tenta fortuna troppo carta"><img src="flip7/manifesto-s.webp?v=09bfcffe" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Flip 7</b><em>Tenta la fortuna, ma non troppo</em><small>2–8 giocatori<br> <span>15–30 min</span></small></a>
+        <a class="game" href="miniera/" data-lo="3" data-hi="10" data-v="29d78030" data-g="3–10 giocatori" data-t="15 min" data-k="Avanti o torni al campo?" data-d="A ogni galleria scegli in segreto: avanti, o al campo con il bottino? Chi resta trova di più, ma rischia tutto." data-q="la miniera tutti insieme in una vecchia miniera: a ogni galleria scegli in segreto se andare avanti a cercare pepite o tornare al campo con il bottino. ma se torna un pericolo gia visto, chi e dentro perde tutto! 3–10 giocatori · rischia o fermati · 15 minuti torni resta trova"><img src="miniera/manifesto-s.webp?v=29d78030" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">La Miniera</b><em>Avanti o torni al campo?</em><small>3–10 giocatori<br> <span>15 min</span></small></a>
+        <a class="game" href="nograzie/" data-lo="3" data-hi="7" data-v="7300cccd" data-g="3–7 giocatori" data-t="10–20 min" data-k="Il gioco dei regali che nessuno vuole" data-d="O prendi la carta, o paghi un gettone e dici «No grazie!». Ma i gettoni finiscono in fretta." data-q="no grazie! una carta alla volta: la prendi o paghi un gettone e dici «no grazie!». le carte in scala contano solo per la piu bassa e chi prende la carta si porta via anche i gettoni. 3–7 giocatori · 10–20 minuti gioco regali nessuno vuole finiscono fretta"><img src="nograzie/manifesto-s.webp?v=7300cccd" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">No Grazie!</b><em>Il gioco dei regali che nessuno vuole</em><small>3–7 giocatori<br> <span>10–20 min</span></small></a>
+        <a class="game" href="prendi6/" data-lo="2" data-hi="10" data-v="fc241435" data-g="2–10 giocatori" data-t="20–45 min" data-k="Non fare il testone!" data-d="Le carte si mettono in fila dalla più bassa: chi posa la sesta si prende la fila, teste di toro comprese." data-q="prendi 6! tutti insieme giocate una carta e le carte si mettono in fila dalla piu bassa: chi mette la sesta in una fila se la prende, con tutte le sue teste di toro. fino a 10 giocatori! 2–10 giocatori · 20–45 minuti fare testone posa comprese"><img src="prendi6/manifesto-s.webp?v=fc241435" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Prendi 6!</b><em>Non fare il testone!</em><small>2–10 giocatori<br> <span>20–45 min</span></small></a>
+        <a class="game" href="sushigo/" data-lo="2" data-hi="5" data-v="36d2a6c5" data-g="2–5 giocatori" data-t="15–20 min" data-k="Il nastro del sushi gira: scegli bene!" data-d="Scegli una carta e passa il resto al vicino: sashimi, tempura, gyoza e budini per la fine." data-q="sushi go! tutti insieme scegliete una carta e passate la mano al vicino: tris di sashimi, coppie di tempura, gyoza, maki e nigiri sul wasabi. tre manche veloci, senza mai aspettare il proprio turno. 2–5 giocatori · 15–20 minuti nastro gira bene resto budini fine"><img src="sushigo/manifesto-s.webp?v=36d2a6c5" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Sushi Go!</b><em>Il nastro del sushi gira: scegli bene!</em><small>2–5 giocatori<br> <span>15–20 min</span></small></a>
+        <a class="game" href="cabo/" data-lo="2" data-hi="6" data-v="32b2e0c6" data-g="2–6 giocatori" data-t="20–40 min" data-k="Memoria, astuzia e un pizzico di bluff" data-d="Quattro carte coperte e ne conosci solo due: sbircia, scambia e chiama Cabo quando pensi di averne meno di tutti." data-q="cabo quattro carte coperte e ne conosci solo due: ricordale, sbircia, spia gli altri, scambia le carte e chiama «cabo» quando pensi di avere meno punti di tutti. 2–6 giocatori · 20–40 minuti memoria astuzia pizzico bluff averne"><img src="cabo/manifesto-s.webp?v=32b2e0c6" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Cabo</b><em>Memoria, astuzia e un pizzico di bluff</em><small>2–6 giocatori<br> <span>20–40 min</span></small></a>
+        <a class="game" href="gattomina/" data-lo="2" data-hi="5" data-v="2eee096d" data-g="2–5 giocatori" data-t="10–20 min" data-k="Occhio a cosa peschi" data-d="Pesca una carta alla volta e spera che non sia una Gattomina: vince l’ultimo che resta intero." data-q="exploding kittens gioco di carte esplosivo: pesca senza far scoppiare la gattomina, soffia sulle mosse altrui e resta l'ultimo intero. 2–5 giocatori · 10–20 minuti occhio cosa peschi carta alla volta spera vince"><img src="gattomina/manifesto-s.webp?v=2eee096d" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Exploding Kittens</b><em>Occhio a cosa peschi</em><small>2–5 giocatori<br> <span>10–20 min</span></small></a>
+        <a class="game" href="presagio/" data-lo="3" data-hi="6" data-v="c43965ed" data-g="3–6 giocatori" data-t="30–60 min" data-k="Quante prese farai?" data-d="Prevedi quante prese farai, poi fanne esattamente quelle." data-q="wizard gioco di carte a prese: prevedi quante ne farai, poi fanne esattamente quelle. con arcimaghi e giullari. 3–6 giocatori · 30–60 minuti"><img src="presagio/manifesto-s.webp?v=c43965ed" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Wizard</b><em>Quante prese farai?</em><small>3–6 giocatori<br> <span>30–60 min</span></small></a>
+        <a class="game" href="rischio/" data-lo="2" data-hi="8" data-v="d7663a06" data-g="2–8 giocatori" data-t="10–20 min" data-k="Tiri ancora o ti fermi?" data-d="Tira cinque dadi e tieni valori sempre diversi. Ogni tiro in più vale punti, finché non perdi tutto." data-q="dadi e rischio tira cinque dadi e metti da parte valori sempre diversi: ogni tiro in piu vale punti, finche un tiro non ti offre niente di nuovo e perdi tutto. tiri ancora o ti fermi? 2–8 giocatori · 10–20 minuti tieni"><img src="rischio/manifesto-s.webp?v=d7663a06" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Dadi e rischio</b><em>Tiri ancora o ti fermi?</em><small>2–8 giocatori<br> <span>10–20 min</span></small></a>
+        <a class="game" href="asta/" data-lo="2" data-hi="6" data-v="96dbd0d0" data-g="2–6 giocatori" data-t="10–15 min" data-k="Offerte segrete, tutti insieme" data-d="Gemme da collezionare, maledizioni da evitare. Tutti offrono in segreto: se due pareggiano, il lotto cresce." data-q="asta lampo gemme da collezionare e maledizioni da evitare, all'asta una alla volta: tutti offrono in segreto nello stesso momento e se due pareggiano il lotto cresce. niente da dirsi, solo da indovinare. 2–6 giocatori · strategia · 10–15 minuti offerte segrete insieme"><img src="asta/manifesto-s.webp?v=96dbd0d0" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Asta lampo</b><em>Offerte segrete, tutti insieme</em><small>2–6 giocatori<br> <span>10–15 min</span></small></a>
       </div></section>
       <section class="cat" id="bluff" aria-labelledby="h-bluff"><h3 id="h-bluff">Bluff e ruoli segreti</h3><p class="cat-s">Chi sta mentendo? Personaggi nascosti e alleanze.</p><div class="grid">
-        <a class="game" href="polvere-e-piombo/" data-lo="4" data-hi="8" data-d="Gioco di carte western a ruoli segreti: Sceriffo, Vice, Fuorilegge e Rinnegato. Con Dodge City e gli eventi di Mezzogiorno di Fuoco e Per un Pugno di Carte." data-q="bang! gioco di carte western a ruoli segreti: sceriffo, vice, fuorilegge e rinnegato. con dodge city e gli eventi di mezzogiorno di fuoco e per un pugno di carte. 4–8 giocatori · 20–40 minuti"><img src="polvere-e-piombo/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Bang!</b><small>4–8 giocatori<br>20–40 min</small></a>
-        <a class="game" href="forziere/" data-lo="4" data-hi="8" data-d="Levante contro Ponente, con un Pirata o due Corsari nascosti tra i capitani: prendi il comando di una nave, spara bordate e porta il Forziere verso la tua bandiera. Ma di chi ti puoi fidare?" data-q="il forziere maledetto levante contro ponente, con un pirata o due corsari nascosti tra i capitani: prendi il comando di una nave, spara bordate e porta il forziere verso la tua bandiera. ma di chi ti puoi fidare? 4–8 giocatori · ruoli segreti · 30–60 minuti"><img src="forziere/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Il Forziere Maledetto</b><small>4–8 giocatori<br>30–60 min</small></a>
-        <a class="game" href="bugiardo/" data-lo="2" data-hi="8" data-d="Cinque dadi sotto il bicchiere che vedi solo tu: a turno si dichiara quanti ce ne sono in tutto il tavolo. Alzi la posta o dici «Dubito!»? Chi sbaglia perde un dado, l’ultimo con i dadi vince." data-q="dadi del bugiardo cinque dadi sotto il bicchiere che vedi solo tu: a turno si dichiara quanti ce ne sono in tutto il tavolo. alzi la posta o dici «dubito!»? chi sbaglia perde un dado, l&#x27;ultimo con i dadi vince. 2–8 giocatori · bluff · 10–20 minuti"><img src="bugiardo/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Dadi del bugiardo</b><small>2–8 giocatori<br>10–20 min</small></a>
-        <a class="game" href="citadels/" data-lo="4" data-hi="7" data-d="Ogni round scegli in segreto un personaggio: Assassino, Ladro, Re, Mercante… Raccogli oro, costruisci i quartieri e manda all’aria i piani degli altri. Vince la città più ricca." data-q="citadels ogni round scegli in segreto un personaggio: assassino, ladro, re, mercante… raccogli oro, costruisci i quartieri e manda all&#x27;aria i piani degli altri. vince la citta piu ricca. 4–7 giocatori · 40–70 minuti"><img src="citadels/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Citadels</b><small>4–7 giocatori<br>40–70 min</small></a>
+        <a class="game" href="polvere-e-piombo/" data-lo="4" data-hi="8" data-v="6de98f0a" data-g="4–8 giocatori" data-t="20–40 min" data-k="Di chi ti puoi fidare?" data-d="Ruoli segreti, pistole e whisky, con le espansioni Dodge City, Mezzogiorno di Fuoco e Per un Pugno di Carte." data-q="bang! gioco di carte western a ruoli segreti: sceriffo, vice, fuorilegge e rinnegato. con dodge city e gli eventi di mezzogiorno di fuoco e per un pugno di carte. 4–8 giocatori · 20–40 minuti puoi fidare pistole whisky espansioni"><img src="polvere-e-piombo/manifesto-s.webp?v=6de98f0a" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Bang!</b><em>Di chi ti puoi fidare?</em><small>4–8 giocatori<br> <span>20–40 min</span></small></a>
+        <a class="game" href="forziere/" data-lo="4" data-hi="8" data-v="e92d657b" data-g="4–8 giocatori" data-t="30–60 min" data-k="Pirati, flotte e ruoli segreti" data-d="Levante contro Ponente, con i traditori nascosti tra i capitani. Porta il Forziere alla tua bandiera, se sai di chi fidarti." data-q="il forziere maledetto levante contro ponente, con un pirata o due corsari nascosti tra i capitani: prendi il comando di una nave, spara bordate e porta il forziere verso la tua bandiera. ma di chi ti puoi fidare? 4–8 giocatori · ruoli segreti · 30–60 minuti pirati flotte traditori alla fidarti"><img src="forziere/manifesto-s.webp?v=e92d657b" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Il Forziere Maledetto</b><em>Pirati, flotte e ruoli segreti</em><small>4–8 giocatori<br> <span>30–60 min</span></small></a>
+        <a class="game" href="bugiardo/" data-lo="2" data-hi="8" data-v="1edf084b" data-g="2–8 giocatori" data-t="10–20 min" data-k="Dubito!" data-d="Ognuno vede solo i suoi dadi. Quanti ce ne sono su tutto il tavolo? Alza la posta o di’ «Dubito!»." data-q="dadi del bugiardo cinque dadi sotto il bicchiere che vedi solo tu: a turno si dichiara quanti ce ne sono in tutto il tavolo. alzi la posta o dici «dubito!»? chi sbaglia perde un dado, l'ultimo con i dadi vince. 2–8 giocatori · bluff · 10–20 minuti ognuno vede suoi alza"><img src="bugiardo/manifesto-s.webp?v=1edf084b" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Dadi del bugiardo</b><em>Dubito!</em><small>2–8 giocatori<br> <span>10–20 min</span></small></a>
+        <a class="game" href="citadels/" data-lo="4" data-hi="7" data-v="73358aea" data-g="4–7 giocatori" data-t="40–70 min" data-k="Intrighi a corte, torri e mercati" data-d="A ogni round scegli in segreto un personaggio, raccogli oro e costruisci la tua città prima degli altri." data-q="citadels ogni round scegli in segreto un personaggio: assassino, ladro, re, mercante… raccogli oro, costruisci i quartieri e manda all'aria i piani degli altri. vince la citta piu ricca. 4–7 giocatori · 40–70 minuti intrighi corte torri mercati prima"><img src="citadels/manifesto-s.webp?v=73358aea" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Citadels</b><em>Intrighi a corte, torri e mercati</em><small>4–7 giocatori<br> <span>40–70 min</span></small></a>
       </div></section>
       <section class="cat" id="strategia" aria-labelledby="h-strategia"><h3 id="h-strategia">Strategia da tavolo</h3><p class="cat-s">Mappe, risorse e sfide di testa, brevi o lunghe.</p><div class="grid">
-        <a class="game" href="castelli/" data-lo="2" data-hi="6" data-d="Cinque spiagge e dieci secchielli di sabbia a round, divisi in segreto e tutti insieme: chi ne ha di più costruisce il castello, ma la sabbia di chi perde resta per il round dopo. Finché non arriva l’onda." data-q="castelli di sabbia cinque spiagge e dieci secchielli di sabbia a round, divisi in segreto e tutti insieme: chi ne ha di più costruisce il castello, ma la sabbia di chi perde resta per il round dopo. finché non arriva l&#x27;onda. 2–6 giocatori · strategia · 10–15 minuti"><img src="castelli/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Castelli di sabbia</b><small>2–6 giocatori<br>10–15 min</small></a>
-        <a class="game" href="porto/" data-lo="2" data-hi="4" data-d="Al molo attraccano navi cariche di pesce, sale, spezie e stoffa: a ogni turno ne scarichi una nel tuo magazzino e consegni gli ordini dei mercanti. Cosa prendi e cosa lasci agli altri?" data-q="il porto al molo attraccano navi cariche di pesce, sale, spezie e stoffa: a ogni turno ne scarichi una nel tuo magazzino e consegni gli ordini dei mercanti. cosa prendi e cosa lasci agli altri? 2–4 giocatori · strategia · 15–20 minuti"><img src="porto/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Il Porto</b><small>2–4 giocatori<br>15–20 min</small></a>
-        <a class="game" href="alveare/" data-lo="2" data-hi="4" data-d="A turno ognuno posa un’ape del suo colore sulle celle dell’alveare: quando un fiore è circondato, chi ha più api intorno ne prende il polline." data-q="alveare a turno ognuno posa un&#x27;ape del suo colore sulle celle dell&#x27;alveare: quando un fiore è circondato, chi ha più api intorno ne prende il polline. 2–4 giocatori · strategia · 10–15 minuti"><img src="alveare/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Alveare</b><small>2–4 giocatori<br>10–15 min</small></a>
-        <a class="game" href="carovane/" data-lo="2" data-hi="6" data-d="Cinque cammelli corrono verso l’oasi e non sono di nessuno: con le tue carte li spingi o li fermi con la tempesta, e intanto scommetti su chi arriva primo." data-q="carovane cinque cammelli corrono verso l&#x27;oasi e non sono di nessuno: con le tue carte li spingi o li fermi con la tempesta, e intanto scommetti su chi arriva primo. 2–6 giocatori · strategia · 10–20 minuti"><img src="carovane/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Carovane</b><small>2–6 giocatori<br>10–20 min</small></a>
-        <a class="game" href="villaggio/" data-lo="2" data-hi="4" data-d="Tre abitanti da mandare ogni round nel bosco, alla cava, nei campi e al cantiere per costruire case e botteghe. Se un posto è occupato, è occupato." data-q="villaggio tre abitanti da mandare ogni round nel bosco, alla cava, nei campi e al cantiere per costruire case e botteghe. se un posto è occupato, è occupato. 2–4 giocatori · strategia · 15–25 minuti"><img src="villaggio/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Villaggio</b><small>2–4 giocatori<br>15–25 min</small></a>
-        <a class="game" href="rotte/" data-lo="2" data-hi="6" data-d="Regata a vela su una mappa a esagoni: tutti scelgono la rotta nello stesso momento, ma il vento è uguale per tutti e cambia mentre navighi. Gira le boe e torna per primo." data-q="rotte di vento regata a vela su una mappa a esagoni: tutti scelgono la rotta nello stesso momento, ma il vento è uguale per tutti e cambia mentre navighi. gira le boe e torna per primo. 2–6 giocatori · strategia · 5–10 minuti"><img src="rotte/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Rotte di vento</b><small>2–6 giocatori<br>5–10 min</small></a>
-        <a class="game" href="catan/" data-lo="3" data-hi="4" data-d="Coloni su un’isola da scoprire: raccogli legname, argilla, lana, grano e minerale, commercia e costruisci strade, colonie e città." data-q="catan coloni su un&#x27;isola da scoprire: raccogli legname, argilla, lana, grano e minerale, commercia e costruisci strade, colonie e citta. 3–4 giocatori · 60–90 minuti"><img src="catan/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Catan</b><small>3–4 giocatori<br>60–90 min</small></a>
-        <a class="game" href="binari-italia/" data-lo="2" data-hi="5" data-d="Treni sulla mappa d’Italia: conquista le tratte, attraversa il mare con le carte Traghetto, raggiungi i Paesi confinanti e unisci più regioni possibili." data-q="ticket to ride italy treni sulla mappa d&#x27;italia: conquista le tratte, attraversa il mare con le carte traghetto, raggiungi i paesi confinanti e unisci piu regioni possibili. 2–5 giocatori · 30–60 minuti"><img src="binari-italia/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Ticket to Ride Italy</b><small>2–5 giocatori<br>30–60 min</small></a>
-        <a class="game" href="campi-acciaio/" data-lo="2" data-hi="5" data-d="Strategia dieselpunk: cinque fazioni con mech e personaggi si contendono le campagne intorno a una vecchia Fabbrica." data-q="scythe strategia dieselpunk: cinque fazioni con mech e personaggi si contendono le campagne intorno a una vecchia fabbrica. 2–5 giocatori · 60–120 minuti"><img src="campi-acciaio/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Scythe</b><small>2–5 giocatori<br>60–120 min</small></a>
+        <a class="game" href="castelli/" data-lo="2" data-hi="6" data-v="1092ebb3" data-g="2–6 giocatori" data-t="10–15 min" data-k="Strategia leggera, tutti insieme" data-d="Dividi in segreto dieci secchielli di sabbia: chi ne ha di più su una spiaggia costruisce il castello. Occhio all’onda!" data-q="castelli di sabbia cinque spiagge e dieci secchielli di sabbia a round, divisi in segreto e tutti insieme: chi ne ha di piu costruisce il castello, ma la sabbia di chi perde resta per il round dopo. finche non arriva l'onda. 2–6 giocatori · strategia · 10–15 minuti leggera dividi spiaggia occhio all'onda"><img src="castelli/manifesto-s.webp?v=1092ebb3" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Castelli di sabbia</b><em>Strategia leggera, tutti insieme</em><small>2–6 giocatori<br> <span>10–15 min</span></small></a>
+        <a class="game" href="porto/" data-lo="2" data-hi="4" data-v="4e1eb640" data-g="2–4 giocatori" data-t="15–20 min" data-k="Merci, navi e mercanti" data-d="Scarica le navi nel tuo magazzino e consegna gli ordini dei mercanti, ma occhio a cosa lasci agli altri." data-q="il porto al molo attraccano navi cariche di pesce, sale, spezie e stoffa: a ogni turno ne scarichi una nel tuo magazzino e consegni gli ordini dei mercanti. cosa prendi e cosa lasci agli altri? 2–4 giocatori · strategia · 15–20 minuti merci scarica consegna occhio"><img src="porto/manifesto-s.webp?v=4e1eb640" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Il Porto</b><em>Merci, navi e mercanti</em><small>2–4 giocatori<br> <span>15–20 min</span></small></a>
+        <a class="game" href="alveare/" data-lo="2" data-hi="4" data-v="462c81ac" data-g="2–4 giocatori" data-t="10–15 min" data-k="Api, fiori e celle esagonali" data-d="Posa le tue api intorno ai fiori: chi ne ha di più si prende il polline." data-q="alveare a turno ognuno posa un'ape del suo colore sulle celle dell'alveare: quando un fiore e circondato, chi ha piu api intorno ne prende il polline. 2–4 giocatori · strategia · 10–15 minuti fiori esagonali"><img src="alveare/manifesto-s.webp?v=462c81ac" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Alveare</b><em>Api, fiori e celle esagonali</em><small>2–4 giocatori<br> <span>10–15 min</span></small></a>
+        <a class="game" href="carovane/" data-lo="2" data-hi="6" data-v="6bf7b52d" data-g="2–6 giocatori" data-t="10–20 min" data-k="Corse nel deserto e scommesse" data-d="Cinque cammelli che sono di tutti: spingili con le tue carte e scommetti su chi arriva primo." data-q="carovane cinque cammelli corrono verso l'oasi e non sono di nessuno: con le tue carte li spingi o li fermi con la tempesta, e intanto scommetti su chi arriva primo. 2–6 giocatori · strategia · 10–20 minuti corse deserto scommesse tutti spingili"><img src="carovane/manifesto-s.webp?v=6bf7b52d" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Carovane</b><em>Corse nel deserto e scommesse</em><small>2–6 giocatori<br> <span>10–20 min</span></small></a>
+        <a class="game" href="villaggio/" data-lo="2" data-hi="4" data-v="6ec23dce" data-g="2–4 giocatori" data-t="15–25 min" data-k="Abitanti, risorse e cantieri" data-d="Manda i tuoi abitanti nel bosco, alla cava o al cantiere: se un posto è occupato, è occupato." data-q="villaggio tre abitanti da mandare ogni round nel bosco, alla cava, nei campi e al cantiere per costruire case e botteghe. se un posto e occupato, e occupato. 2–4 giocatori · strategia · 15–25 minuti risorse cantieri tuoi"><img src="villaggio/manifesto-s.webp?v=6ec23dce" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Villaggio</b><em>Abitanti, risorse e cantieri</em><small>2–4 giocatori<br> <span>15–25 min</span></small></a>
+        <a class="game" href="rotte/" data-lo="2" data-hi="6" data-v="06014738" data-g="2–6 giocatori" data-t="5–10 min" data-k="Regata a vela, tutti insieme" data-d="Tutti scelgono la rotta nello stesso momento, ma il vento cambia: gira le due boe e torna primo alla linea." data-q="rotte di vento regata a vela su una mappa a esagoni: tutti scelgono la rotta nello stesso momento, ma il vento e uguale per tutti e cambia mentre navighi. gira le boe e torna per primo. 2–6 giocatori · strategia · 5–10 minuti insieme alla linea"><img src="rotte/manifesto-s.webp?v=06014738" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Rotte di vento</b><em>Regata a vela, tutti insieme</em><small>2–6 giocatori<br> <span>5–10 min</span></small></a>
+        <a class="game" href="catan/" data-lo="3" data-hi="4" data-v="eccdc957" data-g="3–4 giocatori" data-t="60–90 min" data-k="Coloni di un’isola sconosciuta" data-d="Raccogli risorse, costruisci strade e città, commercia e tieni lontano il ladro." data-q="catan coloni su un'isola da scoprire: raccogli legname, argilla, lana, grano e minerale, commercia e costruisci strade, colonie e citta. 3–4 giocatori · 60–90 minuti sconosciuta risorse tieni lontano ladro"><img src="catan/manifesto-s.webp?v=eccdc957" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Catan</b><em>Coloni di un’isola sconosciuta</em><small>3–4 giocatori<br> <span>60–90 min</span></small></a>
+        <a class="game" href="binari-italia/" data-lo="2" data-hi="5" data-v="df3bde2a" data-g="2–5 giocatori" data-t="30–60 min" data-k="Carta delle strade ferrate" data-d="Collega le città d’Italia con le tue linee, prendi i traghetti e completa i biglietti segreti." data-q="ticket to ride italy treni sulla mappa d'italia: conquista le tratte, attraversa il mare con le carte traghetto, raggiungi i paesi confinanti e unisci piu regioni possibili. 2–5 giocatori · 30–60 minuti carta delle strade ferrate collega citta linee prendi traghetti completa biglietti segreti"><img src="binari-italia/manifesto-s.webp?v=df3bde2a" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Ticket to Ride Italy</b><em>Carta delle strade ferrate</em><small>2–5 giocatori<br> <span>30–60 min</span></small></a>
+        <a class="game" href="campi-acciaio/" data-lo="2" data-hi="5" data-v="c3c7e51f" data-g="2–5 giocatori" data-t="60–120 min" data-k="Mech, raccolti e vecchi rancori" data-d="Cinque fazioni e una vecchia Fabbrica di mech: produci, costruisci, combatti. Vince chi ha più monete." data-q="scythe strategia dieselpunk: cinque fazioni con mech e personaggi si contendono le campagne intorno a una vecchia fabbrica. 2–5 giocatori · 60–120 minuti raccolti rancori produci costruisci combatti vince monete"><img src="campi-acciaio/manifesto-s.webp?v=c3c7e51f" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Scythe</b><em>Mech, raccolti e vecchi rancori</em><small>2–5 giocatori<br> <span>60–120 min</span></small></a>
       </div></section>
       <section class="cat" id="coop" aria-labelledby="h-coop"><h3 id="h-coop">Avventure cooperative</h3><p class="cat-s">Tutti insieme contro il gioco.</p><div class="grid">
-        <a class="game" href="unlock/" data-lo="1" data-hi="6" data-d="Escape room cooperativa in carte: scoprite le carte, unite gli oggetti, decifrate codici e fate funzionare le macchine prima che scada il tempo." data-q="unlock! escape room cooperativa in carte: scoprite le carte, unite gli oggetti, decifrate codici e fate funzionare le macchine prima che scada il tempo. 1–6 giocatori · 10–60 minuti"><img src="unlock/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async"><b>Unlock!</b><small>1–6 giocatori<br>10–60 min</small></a>
+        <a class="game" href="unlock/" data-lo="1" data-hi="6" data-v="1bf8e4b1" data-g="1–6 giocatori" data-t="10–60 min" data-k="Escape room cooperativa" data-d="Siete chiusi dentro e il timer scorre: unite gli oggetti, decifrate i codici e uscite in tempo." data-q="unlock! escape room cooperativa in carte: scoprite le carte, unite gli oggetti, decifrate codici e fate funzionare le macchine prima che scada il tempo. 1–6 giocatori · 10–60 minuti siete chiusi dentro timer scorre uscite"><img src="unlock/manifesto-s.webp?v=1bf8e4b1" alt="" width="330" height="440" loading="lazy" decoding="async"><b class="vh">Unlock!</b><em>Escape room cooperativa</em><small>1–6 giocatori<br> <span>10–60 min</span></small></a>
       </div></section>
     </div>
-    <p class="empty" hidden>Nessun gioco con questo nome. Prova con un’altra parola.</p>
+    <p class="empty" hidden>Nessun gioco con questo nome. Prova con «carte», «parole» o «a squadre».</p>
   </section>
-</main>
-<footer class="wrap"><span>Board Games · giochi da tavolo tra amici</span><div class="row" id="footer-actions"></div><span>Funziona nel browser, anche sul telefono</span></footer>
+  <footer><span>Board Games · giochi da tavolo tra amici</span><div class="row" id="footer-actions"></div><span>Funziona nel browser, anche sul telefono</span></footer>
+</div></main>
 <script src="src/shared/kit.js"></script>
+<script src="src/shared/mondi.js"></script>
 <script src="src/shared/install.js"></script>
 <script>function paintInstall() { document.getElementById('install-slot').innerHTML = PWA.buttonHTML('install'); } paintInstall(); PWA.onChange(paintInstall);</script>
 <script src="src/shared/net.js"></script>
@@ -243,9 +278,6 @@ function paintSlots() {
   document.getElementById('footer-actions').innerHTML = '<button type="button" class="kit-btn sec sm" data-pa="open" data-v="settings">' + Kit.icon('gear', 16) + 'Impostazioni</button>';
 }
 paintSlots(); Account.ready.then(paintSlots); News.mount(document.getElementById('news-slot')); Alerts.mountHome(document.getElementById('open-tables')); Alerts.mountContinue(document.getElementById('continue-slot'));
-// colore della barra del telefono uguale allo sfondo della home
-function themeColor(t) { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'light' ? '#edf2ee' : '#0c2222'); }
-themeColor(Kit.theme()); Kit.onTheme(themeColor);
 // «Hai un codice?»: il codice non dice di quale gioco è, quindi lo si cerca in tutti insieme
 (function () {
   var form = document.getElementById('join'), input = document.getElementById('join-code'), msg = document.getElementById('join-msg');
@@ -273,58 +305,144 @@ themeColor(Kit.theme()); Kit.onTheme(themeColor);
 </script>
 <script>/* home-js */
 (function () {
-  var games = [].slice.call(document.querySelectorAll('.game')), cats = [].slice.call(document.querySelectorAll('.cat')), tabs = document.getElementById('tabs');
-  var q = document.getElementById('q'), empty = document.querySelector('.empty');
-  /* --- il mazzo --- */
-  var deck = document.getElementById('deck'), pick = document.getElementById('pick'), go = document.getElementById('pick-go'), btn = document.getElementById('pick-new'), who = document.getElementById('who');
-  var hand = [], seen = [], busy = false, KW = 'home-who';
+  var $ = function (i) { return document.getElementById(i); };
+  var games = [].slice.call(document.querySelectorAll('.game')), cats = [].slice.call(document.querySelectorAll('.cat')), tabs = $('tabs');
+  var root = document.documentElement, still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), wide = !!(window.matchMedia && matchMedia('(min-aspect-ratio: 1/1)').matches);
+  function id(g) { return g.getAttribute('href').slice(0, -1); }
+  function pic(g, k) { return id(g) + '/' + k + '.webp?v=' + g.dataset.v; }
+  function name(g) { return g.querySelector('b').textContent; }
+
+  /* --- la vetrina: i manifesti dei giochi adatti a quanti siete --- */
+  var vet = document.querySelector('.vetrina'), mondo = $('mondo').children, deck = $('deck'), pick = $('pick'), go = $('pick-go'), btn = $('pick-new'), who = $('who');
+  var hand = [], els = [], cur = -1, step = 1, seen = [], spinning = false, KW = 'home-who', KD = 'home-deck';
   try { var w0 = localStorage.getItem(KW), r0 = w0 && who.querySelector('[value="' + w0 + '"]'); if (r0) r0.checked = true; } catch (e) {}
   function people() { return +who.querySelector(':checked').value; }
   function fits(g) { var n = people(); return +g.dataset.lo <= n && +g.dataset.hi >= n; }
-  function name(g) { return g.querySelector('b').textContent; }
-  function draw() {   // cinque giochi adatti a quanti siamo; quello al centro non si ripete finché ce ne sono altri
-    var pool = games.filter(fits), fresh = pool.filter(function (g) { return seen.indexOf(g) < 0; });
-    if (!fresh.length) { seen = []; fresh = pool; }
-    var c = fresh[Math.floor(Math.random() * fresh.length)]; seen.push(c);
-    var rest = games.filter(function (g) { return g !== c; }).sort(function (a, b) { return fits(b) - fits(a) || Math.random() - .5; }).slice(0, 8).sort(function () { return Math.random() - .5; });
-    hand = [rest[0], rest[1], c, rest[2], rest[3]];
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // lo sfondo: due strati che si danno il cambio; l'immagine entra solo quando è pronta, prima ci sono già i colori
+  var layer = 0, token = 0;
+  function world(g) {
+    var m = MONDI[id(g)], k = ++token, url = pic(g, wide ? 'tavolo-l' : 'tavolo'), im = new Image(), done = false;
+    ['deep', 'mid', 'acc', 'on'].forEach(function (n, i) { vet.style.setProperty('--w-' + n, m[i]); }); root.style.backgroundColor = m[0];
+    var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', m[0]);
+    function show(ok) {
+      if (done || k !== token) return; done = true;
+      layer ^= 1; var el = mondo[layer]; el.style.setProperty('--m1', m[1]); el.style.setProperty('--m2', m[0]); el.style.setProperty('--m', ok ? 'url("' + url + '")' : 'none');
+      el.classList.add('on'); mondo[layer ^ 1].classList.remove('on');
+    }
+    if (spinning) { show(false); return; }
+    im.src = url; if (im.decode) im.decode().then(function () { show(true); }, function () { show(false); }); else im.onload = function () { show(true); };
+    setTimeout(function () { show(true); }, 420);
   }
-  function paint() {
-    deck.innerHTML = hand.map(function (g, i) {
-      var s = i - 2, h = g.getAttribute('href');
-      return '<a href="' + h + '"' + (s ? ' tabindex="-1" aria-hidden="true"' : ' class="c" aria-label="' + name(g) + '"') + ' style="--s:' + s + ';--d:' + Math.abs(s) + '"><img src="' + h + (s ? 'icon-192.png' : 'icon-512.png') + '" alt="" width="220" height="220" decoding="async"></a>';
-    }).join('');
-    var c = hand[2], t = document.createElement('h2'), p = document.createElement('p'); t.textContent = name(c); p.textContent = c.dataset.d;
-    pick.replaceChildren(t, p); go.href = c.getAttribute('href');
+  function text(g, swap) {
+    var h = document.createElement('h2'), v = document.createElement('span'), m = document.createElement('p'), d = document.createElement('p');
+    v.className = 'vh'; v.textContent = name(g) + '. '; h.append(v, g.dataset.k); m.className = 'meta'; m.textContent = g.dataset.g + ' · ' + g.dataset.t; d.className = 'd'; d.textContent = g.dataset.d;
+    pick.replaceChildren(h, m, d); go.href = g.getAttribute('href');
+    if (swap && !still) pick.classList.add('swap');   // elementi nuovi: l'animazione parte da sola
   }
-  function again() {
-    if (busy) return; busy = true; draw();
-    var img = new Image(); img.src = hand[2].getAttribute('href') + 'icon-512.png';
-    deck.classList.remove('deal'); deck.classList.add('gather'); pick.classList.remove('swap'); btn.classList.remove('go'); void btn.offsetWidth; btn.classList.add('go');
-    setTimeout(function () { paint(); pick.classList.add('swap'); void deck.offsetWidth; deck.classList.remove('gather'); busy = false; }, 210);
+  // il manifesto grande si carica solo per quello fermo al centro (e i vicini restano leggeri)
+  function sharp(i) { var im = els[i] && els[i].firstChild; if (!im || im.dataset.big || im.clientWidth * (window.devicePixelRatio || 1) < 350) return; im.dataset.big = 1; var b = new Image(); b.src = pic(hand[i], 'manifesto'); (b.decode ? b.decode() : Promise.resolve()).then(function () { im.src = b.src; }, function () {}); }
+  function setCur(i) {
+    if (i === cur || !hand[i]) return;
+    if (els[cur]) { els[cur].classList.remove('c'); els[cur].tabIndex = -1; }
+    cur = i; els[i].classList.add('c'); els[i].tabIndex = 0;
+    if (spinning) { if (Date.now() - lastW > 320) { lastW = Date.now(); world(hand[i]); } return; }
+    world(hand[i]); text(hand[i], true); keep();
   }
-  draw(); paint();
-  btn.addEventListener('click', again);
-  who.addEventListener('change', function () { try { localStorage.setItem(KW, people()); } catch (e) {} seen = []; if (!fits(hand[2])) again(); });
-  /* --- dalla copertina alla pagina (e ritorno) --- */
+  function keep() { try { sessionStorage.setItem(KD, JSON.stringify({ n: people(), l: hand.map(id), i: cur })); } catch (e) {} }
+  // a ogni scorrimento si muovono solo i manifesti che si vedono
+  var raf = 0, rest = 0, lastW = 0;
+  function pose() {
+    raf = 0; var x = deck.scrollLeft / step;
+    for (var i = Math.max(0, Math.floor(x) - 4), n = Math.min(els.length - 1, Math.ceil(x) + 4); i <= n; i++) {
+      var o = i - x, a = Math.min(3, Math.abs(o)), s = o < 0 ? -1 : 1;
+      els[i].style.transform = 'translateX(' + (-s * Math.max(0, a - .35) * 5.5).toFixed(2) + '%) translateY(' + (a * a * 1.5).toFixed(2) + '%) rotate(' + (s * a * 3.2).toFixed(2) + 'deg) scale(' + (1 - a * .105).toFixed(4) + ')';
+      els[i].style.opacity = (1 - a * .27).toFixed(3); var z = 10 - Math.round(a * 2); if (els[i]._z !== z) els[i].style.zIndex = els[i]._z = z;
+    }
+    var c = Math.max(0, Math.min(els.length - 1, Math.round(x))); if (c !== cur) setCur(c);
+  }
+  deck.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(pose); clearTimeout(rest); if (!spinning) rest = setTimeout(function () { sharp(cur); }, 160); }, { passive: true });
+  function measure() { step = els.length > 1 ? els[1].offsetLeft - els[0].offsetLeft : 1; }
+  function lay(list, at, deal) {
+    hand = list; cur = -1;
+    deck.innerHTML = hand.map(function (g, i) { var m = MONDI[id(g)]; return '<a href="' + g.getAttribute('href') + '" data-i="' + i + '" tabindex="-1" draggable="false" style="--c1:' + m[1] + ';--c2:' + m[0] + '"><img src="' + pic(g, 'manifesto-s') + '" alt="' + name(g) + '" width="330" height="440" decoding="async"' + (Math.abs(i - at) > 3 ? ' loading="lazy"' : '') + ' draggable="false"></a>'; }).join('');
+    els = [].slice.call(deck.children); measure();
+    els.forEach(function (e, i) { var s = i - at; e.style.setProperty('--s', Math.max(-3, Math.min(3, s))); e.style.setProperty('--k', Math.min(3, Math.abs(s))); });
+    deck.classList.remove('deal'); if (deal && !still) { void deck.offsetWidth; deck.classList.add('deal'); }
+    deck.style.scrollBehavior = 'auto'; deck.scrollLeft = at * step; pose(); setCur(at); sharp(at);
+  }
+  function fresh(center, deal) {   // tutti i giochi adatti, mescolati; quello di prima resta al centro se va ancora bene
+    var l = shuffle(games.filter(fits)), at = Math.min(3, Math.floor(l.length / 2));
+    if (center && l.indexOf(center) >= 0) { l.splice(l.indexOf(center), 1); l.splice(at, 0, center); }
+    lay(l, at, deal);
+  }
+  function to(i) { i = Math.max(0, Math.min(els.length - 1, i)); deck.scrollTo({ left: i * step, behavior: still ? 'auto' : 'smooth' }); }
+  // «Pesca per noi»: la ruota gira, rallenta e si ferma su un gioco che non è ancora uscito
+  function spin() {
+    if (spinning || hand.length < 2) return;
+    var left = hand.filter(function (g) { return seen.indexOf(g) < 0 && g !== hand[cur]; }); if (!left.length) { seen = []; left = hand.filter(function (g) { return g !== hand[cur]; }); }
+    var win = left[Math.floor(Math.random() * left.length)], n = hand.length, hop = Math.min(9, Math.max(1, n - 2)), dir = cur + hop <= n - 1 ? 1 : cur - hop >= 0 ? -1 : cur < n / 2 ? 1 : -1, end = Math.max(0, Math.min(n - 1, cur + dir * hop)), from = hand.indexOf(win);
+    seen.push(win);
+    if (from !== end) { // il gioco pescato si mette dove la ruota si fermerà: lo scambio avviene fuori dallo schermo
+      if (Math.abs(from - cur) < 3) end = from; else { var A = els[from], B = els[end], a = [A.getAttribute('href'), A.getAttribute('style'), A.innerHTML], b = [B.getAttribute('href'), B.getAttribute('style'), B.innerHTML]; A.setAttribute('href', b[0]); A.setAttribute('style', b[1]); A.innerHTML = b[2]; B.setAttribute('href', a[0]); B.setAttribute('style', a[1]); B.innerHTML = a[2]; hand[from] = hand[end]; hand[end] = win; }
+    }
+    function land() { spinning = false; vet.classList.remove('gira'); deck.classList.remove('gira'); var c = cur; cur = -1; setCur(c); sharp(c); deck.classList.remove('preso'); void deck.offsetWidth; deck.classList.add('preso'); setTimeout(function () { deck.classList.remove('preso'); }, 900); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
+    if (still) { deck.scrollLeft = end * step; pose(); land(); return; }
+    spinning = true; vet.classList.add('gira'); deck.classList.add('gira');
+    var x0 = deck.scrollLeft, x1 = end * step, t0 = 0, T = 900 + Math.abs(end - cur) * 95;
+    requestAnimationFrame(function run(t) { t0 = t0 || t; var p = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - p, 3.2); deck.scrollLeft = x0 + (x1 - x0) * e; pose(); if (p < 1) requestAnimationFrame(run); else land(); });
+  }
+  (function () {   // tornando da un gioco si ritrova la vetrina com'era
+    var s = null; try { s = JSON.parse(sessionStorage.getItem(KD)); } catch (e) {}
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], back = nav && nav.type === 'back_forward' || document.referrer.indexOf(location.origin) === 0 && /\/[a-z0-9-]+\/(?:[?#].*)?$/.test(document.referrer);
+    var l = s && s.n === people() && back ? s.l.map(function (x) { return games.filter(function (g) { return id(g) === x; })[0]; }).filter(Boolean) : [];
+    if (l.length > 3) lay(l, Math.max(0, Math.min(l.length - 1, s.i)), false); else fresh(null, true);
+  })();
+  btn.addEventListener('click', spin);
+  who.addEventListener('change', function () { try { localStorage.setItem(KW, people()); } catch (e) {} seen = []; fresh(hand[cur], true); });
+  $('prima').addEventListener('click', function () { to(cur - 1); }); $('dopo').addEventListener('click', function () { to(cur + 1); });
+  deck.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); to(cur + d); setTimeout(function () { els[cur].focus({ preventScroll: true }); }, 380); } });
+  // un tocco su un manifesto di lato lo porta al centro; quello al centro apre il gioco
+  var drag = null, moved = false;
+  deck.addEventListener('click', function (e) { var a = e.target.closest('a'); if (!a) return; if (moved || spinning || +a.dataset.i !== cur) { e.preventDefault(); e.stopPropagation(); if (!moved && !spinning) to(+a.dataset.i); } moved = false; }, true);
+  deck.addEventListener('pointerdown', function (e) { moved = false; if (e.pointerType === 'mouse' && !e.button && !spinning) drag = { x: e.clientX, s: deck.scrollLeft }; });
+  addEventListener('pointermove', function (e) { if (!drag) return; var d = e.clientX - drag.x; if (Math.abs(d) > 5) { moved = true; deck.classList.add('tira'); } if (moved) deck.scrollLeft = drag.s - d; });
+  addEventListener('pointerup', function () { if (!drag) return; drag = null; if (moved) { var i = cur; to(i); setTimeout(function () { deck.classList.remove('tira'); }, 420); } });
+  addEventListener('resize', function () { wide = !!(window.matchMedia && matchMedia('(min-aspect-ratio: 1/1)').matches); var i = cur; measure(); deck.scrollLeft = i * step; pose(); });
+
+  /* --- tavoli aperti adesso: l'avviso in cima porta all'elenco --- */
+  var live = $('live'), tav = $('tavoli');
+  function alive() { var n = +tav.dataset.count || 0, f = tav.querySelector('.h-row b'); live.hidden = !n; live.lastChild.textContent = n === 1 && f ? 'Tavolo aperto: ' + f.textContent : n + ' tavoli aperti adesso'; }
+  alive(); if (window.MutationObserver) new MutationObserver(alive).observe(tav, { attributes: true, attributeFilter: ['data-count'] });
+  live.addEventListener('click', function (e) { e.preventDefault(); tav.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); });
+
+  /* --- dal manifesto alla pagina (e ritorno) --- */
   function lift(el) { document.querySelectorAll('[data-lift]').forEach(function (x) { x.style.viewTransitionName = ''; x.removeAttribute('data-lift'); }); if (el) { el.style.viewTransitionName = 'cover'; el.setAttribute('data-lift', ''); } }
-  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.game,.deck a,#pick-go'); if (a) lift(a.id === 'pick-go' ? deck.querySelector('.c img') : a.querySelector('img')); }, true);
+  document.addEventListener('click', function (e) { if (e.defaultPrevented) return; var a = e.target.closest && e.target.closest('.game,.deck a,#pick-go'); if (a) lift(a.id === 'pick-go' ? els[cur].firstChild : a.querySelector('img')); });
   addEventListener('pagereveal', function (e) {
     if (!e.viewTransition) return; lift(null);
-    var from = window.navigation && navigation.activation && navigation.activation.from, m = from && from.url && /\/([a-z0-9-]+)\/(?:[?#].*)?$/.exec(from.url), g = m && document.querySelector('.game[href="' + m[1] + '/"] img');
-    if (g) { var r = g.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { lift(g); e.viewTransition.finished.then(function () { lift(null); }, function () { lift(null); }); } }
+    var from = window.navigation && navigation.activation && navigation.activation.from, m = from && from.url && /\/([a-z0-9-]+)\/(?:[?#].*)?$/.exec(from.url); if (!m) return;
+    var g = document.querySelector('.game[href="' + m[1] + '/"] img'), r = g && g.getBoundingClientRect(); if (!(r && r.bottom > 0 && r.top < innerHeight)) g = scrollY < 300 && hand[cur] && id(hand[cur]) === m[1] ? els[cur].firstChild : null;
+    if (g) { lift(g); e.viewTransition.finished.then(function () { lift(null); }, function () { lift(null); }); }
   });
-  /* --- categorie e ricerca --- */
-  var links = [].slice.call(tabs.children), cur = null;
-  function mark(id) {
-    if (id === cur) return; cur = id;
-    links.forEach(function (a) { var on = a.hash === '#' + id; a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'true'); tabs.scrollTo({ left: a.offsetLeft - (tabs.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); } else a.removeAttribute('aria-current'); });
+
+  /* --- ludoteca: uno in grande per categoria (cambia ogni giorno), categorie e ricerca --- */
+  var q = $('q'), empty = document.querySelector('.empty'), lib = $('ludoteca'), day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  cats.forEach(function (c, i) { var l = c.querySelectorAll('.game'), g = l[(day + i * 3) % l.length], im = g.querySelector('img'); g.classList.add('big'); g.parentNode.prepend(g); im.src = pic(g, 'manifesto'); if (l.length > 1 && l.length < 6) { c.classList.add('corta'); c.style.setProperty('--quanti', l.length); if (innerWidth > 899) l.forEach(function (x) { x.querySelector('img').src = pic(x, 'manifesto'); }); } });
+  if (!still && window.IntersectionObserver) {
+    var arr = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var g = e.target; arr.unobserve(g); g.style.setProperty('--n', Math.min(5, Math.round(g.offsetLeft / Math.max(1, g.offsetWidth)))); g.classList.add('su'); }); }, { rootMargin: '0px 0px -6% 0px' });
+    root.classList.add('anim'); games.forEach(function (g) { arr.observe(g); });
   }
-  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); }); }, { rootMargin: '-140px 0px -70% 0px' }); cats.forEach(function (c) { io.observe(c); }); }
+  var links = [].slice.call(tabs.children), on = null;
+  function mark(i) {
+    if (i === on) return; on = i;
+    links.forEach(function (a) { var y = a.hash === '#' + i; a.classList.toggle('on', y); if (y) { a.setAttribute('aria-current', 'true'); tabs.scrollTo({ left: a.offsetLeft - (tabs.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); } else a.removeAttribute('aria-current'); });
+  }
+  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); }); }, { rootMargin: '-90px 0px -72% 0px' }); cats.forEach(function (c) { io.observe(c); }); }
   mark(cats[0].id);
   function norm(t) { return t.toLowerCase().replace(/\u2019/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function filter() {
-    var words = norm(q.value.trim()).split(/\s+/).filter(Boolean), hits = 0;
+    var words = norm(q.value.trim()).split(/\s+/).filter(Boolean), hits = 0; lib.classList.toggle('cerca', !!words.length);
     cats.forEach(function (c) { var n = 0; c.querySelectorAll('.game').forEach(function (g) { var ok = words.every(function (w) { return g.dataset.q.indexOf(w) >= 0; }); g.hidden = !ok; if (ok) n++; }); hits += n; c.hidden = !n; });
     empty.hidden = hits > 0; tabs.hidden = !!words.length;
   }

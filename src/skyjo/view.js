@@ -32,7 +32,7 @@ var Game = (function () {
     el('gv').setAttribute('data-sky', skyOf(g));
     el('gv').classList.toggle('last', g.ender != null && g.phase === 'play');
     el('gv').classList.toggle('action', !!(g.opts && g.opts.action));
-    setHTML('gv-info', '<b>Skyjo' + (g.opts.action ? ' Action' : '') + '</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Manche ' + g.round) + (g.opts.elim ? ' · eliminazione a ' : ' · fino a ') + g.opts.target + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
+    setHTML('gv-info', '<b>Skyjo' + (g.opts.action ? ' Action' : '') + '</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Manche ' + g.round) + (g.opts.elim ? ' · eliminazione a ' : ' · fino a ') + g.opts.target + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
     setHTML('gv-opp', opponents(g, mi));
     followTurn(g, mi);
     setHTML('gv-mid', middle(g, me));
@@ -219,7 +219,7 @@ var Game = (function () {
   function floatTxt(r, txt, cls) {
     if (!r) return;
     var f = document.createElement('div'); f.className = 'floatxt ' + (cls || ''); f.innerHTML = txt; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
-    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1600);
+    document.body.appendChild(f); Scena.entro(f); setTimeout(function () { f.remove(); }, 1600);
   }
   function flipIn(n) { if (!n) return; var c = n.querySelector('.skc'); if (!c) return; c.classList.remove('flipin'); void c.offsetWidth; c.classList.add('flipin'); setTimeout(function () { c.classList.remove('flipin'); }, 700); }
 
@@ -415,12 +415,6 @@ var Game = (function () {
   }
   function pulse() { var b = document.querySelector('.mine'); if (b) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); } }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2200); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '';
-    var cols = ['#ff7a45', '#3d8bfd', '#2fb36d', '#f2b705', '#a35cf0', '#ef4f8b', '#8fe3ff'];
-    for (var i = 0; i < 60; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, boardHTML: boardHTML, banner: banner };
 })();

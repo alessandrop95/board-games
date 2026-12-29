@@ -292,22 +292,17 @@ function render() {
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }
-function heroArt() {
-  var ls = [['N', 'ht1'], ['C', 'ht2'], ['A', 'ht3'], ['M', 'ht4']];
-  return '<div class="hero-art" aria-hidden="true"><div class="hero-sheet"><span>Nome <i>Marco</i></span><span>Cosa <i>Martello</i></span><span>Città <i>Milano</i></span><span>Animale <i>…</i></span></div>' +
-    ls.map(function (l) { return '<span class="ht ' + l[1] + '">' + ART.tile(l[0]) + '</span>'; }).join('') + '</div>';
-}
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">Il gioco di carta e penna, a squadre</div><h1>Nomi, cose, città</h1><p class="tag">Esce una lettera: con i tuoi compagni riempite il foglio della squadra prima degli altri, ognuno dal proprio telefono, anche a distanza. Le parole che nessun altro ha scritto valgono di più. Da 2 a 12 giocatori.</p></div>' + heroArt() + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">Il gioco di carta e penna, a squadre</div><h1>Nomi, cose, città</h1><p class="tag">Esce una lettera: riempi il foglio con i tuoi compagni prima degli altri. Le parole uniche valgono di più. Da 2 a 12 giocatori.</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
     (App.inviteCode ? '<button class="btn ghost small" data-act="noinvite">Apri invece un tavolo tuo</button>' : '') + '</section>' +
     '<section class="panel" style="order:-1"><h2>Tavoli aperti</h2>' + Lobby.panelHTML() + '<h3 class="muted" style="font-size:16px;margin:6px 0 0">I tuoi tavoli recenti</h3><div id="tlist" class="tables" style="display:grid;gap:8px">' + Lobby.recentRows() + '</div>' +
     '<div class="row"><button class="btn ghost small" data-act="rules">Regole</button>' + PWA.buttonHTML('btn ghost small') + '</div></section></div>' +
-    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2>' + RU.section('goal') + RU.section('points') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2><div class="rs-row">' + RU.section('goal') + RU.section('points') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
 function optionsHTML(d, isHost) {
@@ -344,5 +339,5 @@ function roomHTML() {
     (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= MAXP ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < MINP ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < MINP ? '<p class="lead">Servono almeno ' + MINP + ' giocatori: aggiungi giocatori automatici.</p>' : '<p class="lead">Dura circa ' + Math.round((d.opts.rounds || 6) * ((d.opts.time || 90) + 70) / 60) + ' minuti.</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.' + (nt ? ' Puoi cambiare squadra con «Cambia».' : '') + '</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('points') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + RU.section('goal') + RU.section('points') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }

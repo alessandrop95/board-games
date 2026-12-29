@@ -40,7 +40,7 @@ var Game = (function () {
   }
   function info(g) {
     var t = g.phase === 'over' ? 'Partita finita' : g.stage === 'setup' ? 'Si scelgono i biglietti' : 'Giro ' + g.round + (g.last ? ' · ULTIMO GIRO' : '');
-    return '<b>Ticket to Ride Italy</b> <span class="muted">· ' + connInfo(t + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>';
+    return '<b>Ticket to Ride Italy</b> <span class="muted">' + connInfo(t + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>';
   }
 
   /* ---------- cosa mostrare sulla mappa ---------- */

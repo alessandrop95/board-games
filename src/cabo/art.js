@@ -69,7 +69,7 @@ var CBArt = (function () {
 
   /* ---------- carta ---------- */
   var cache = {};
-  var FONT = "font-family=\"'Baloo 2',Nunito,system-ui,sans-serif\" font-weight=\"800\"";
+  var FONT = "font-family=\"'Gabarito',system-ui,sans-serif\" font-weight=\"800\"";
   function num(x, y, size, v, b) {
     var t = lab(v), sw = size * .15;
     return '<text x="' + x + '" y="' + y + '" text-anchor="middle" ' + FONT + ' font-size="' + size + '" fill="' + INK[b] + '" opacity=".45" transform="translate(' + (size * .04).toFixed(1) + ' ' + (size * .06).toFixed(1) + ')">' + t + '</text>' +

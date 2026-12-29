@@ -74,6 +74,7 @@ gstep vocabolario "Regole e partite tra bot di Vocabolario bugiardo" node tests/
 gstep emoji "Regole e partite tra bot di Emoji in scena" node tests/rules/emoji.js 10
 gstep polvere-e-piombo "Regole di Bang! con le espansioni" node tests/rules/pp_rules.js
 gstep polvere-e-piombo "Partite intere tra bot (Bang!, tutte le combinazioni di espansioni)" node tests/rules/pp_bots.js
+gstep comuni "Ripiego per iOS 15" node tests/rules/comuni_ios15.js
 gstep comuni "Notifiche: cifratura e firma (RFC 8291/8292)" node tests/push/webpush.mjs
 gstep comuni "Database" python3 tests/db/test_db.py
 gstep comuni "Funzione notify" node --experimental-strip-types --no-warnings tests/push/notify.mjs

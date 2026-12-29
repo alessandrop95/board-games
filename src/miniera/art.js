@@ -29,7 +29,7 @@ var MNArt = (function () {
   // una galleria del sentiero, grande come una carta
   function card(c, cell) {
     var t = c.charAt(0), body, label, cls;
-    if (t === 'g') { var v = +c.slice(1); body = gem(v); label = '<b>' + v + '</b> pepite'; cls = 'gem'; }
+    if (t === 'g') { var v = +c.slice(1); body = gem(v); label = '<b>' + v + '</b> ' + (v === 1 ? 'pepita' : 'pepite'); cls = 'gem'; }
     else if (t === 'i') { body = IDOL; label = 'Idolo'; cls = 'idol'; }
     else { var h = c.slice(1); body = HZ[h]; label = MNEngine.HAZ_NAME[h]; cls = 'haz hz-' + h; }
     var floor = cell && t === 'g' && cell.left ? '<span class="floor">' + icon('nug') + cell.left + '</span>' : '';
@@ -37,9 +37,6 @@ var MNArt = (function () {
     return '<div class="gal ' + cls + taken + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + body + '</svg><span class="gl">' + label + '</span>' + floor + '</div>';
   }
   function hazIcon(h) { return '<svg class="hzi" viewBox="0 0 100 100" aria-hidden="true">' + HZ[h] + '</svg>'; }
-  function hero() {
-    return '<div class="hero-mine"><div class="hm-tun"></div>' + card('g9') + card('hfrana') + card('i') + '<span class="hm-lamp">' + icon('lamp') + '</span></div>';
-  }
   function defs() { return ''; }
   function logo() {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="mn-bg" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#7a4a1f"/><stop offset=".55" stop-color="#3b2312"/><stop offset="1" stop-color="#1a0f07"/></radialGradient></defs><rect width="512" height="512" fill="url(#mn-bg)"/>' +
@@ -47,5 +44,5 @@ var MNArt = (function () {
       '<g transform="translate(150 290) scale(9)"><path d="M4 15 7.5 8.5 13 6.5l6 3.5 1 5.5-5.5 3H8z" fill="#ffcf3f" stroke="#a26b00" stroke-width="1"/><path d="M7.5 8.5 10 13l3-6.5M10 13l-6 2M10 13l4.5 5.5M10 13l9.8 2.5" fill="none" stroke="#fff3b8" stroke-width=".8"/></g>' +
       '<g stroke="#e9e1d4" stroke-width="22" stroke-linecap="round" fill="none"><path d="M330 120c40-30 100-24 130 10"/><path d="M398 112 300 330"/></g></svg>';
   }
-  return { icon: icon, card: card, hazIcon: hazIcon, hero: hero, defs: defs, logo: logo };
+  return { icon: icon, card: card, hazIcon: hazIcon, defs: defs, logo: logo };
 })();

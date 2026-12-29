@@ -28,7 +28,7 @@ with sync_playwright() as p:
           g.phase='turns'; g.call=0; g.killed=null; g.robbed=null; g.revealed={}; g.pick.up=[]; g.pick.i=g.players.length; %s; E._next(g); g.seq++; cur.phase='play'; return true})""" % (json.dumps(chars), extra))
 
     A = phone('Ale'); A.goto(U); A.wait_for_timeout(1000)
-    t('home del gioco', 'Citadels' in A.inner_text('h1') and A.locator('.hero-art .ctc').count() == 5)
+    t('home del gioco', 'Citadels' in A.inner_text('h1') and A.evaluate("fetch(getComputedStyle(document.documentElement).getPropertyValue('--w-manifesto').match(/url\\([\"']?([^\"')]+)/)[1]).then(r => r.ok)"))
     A.click('[data-act=create]'); A.wait_for_function('App.doc && App.doc.code', timeout=15000); code = js(A, 'App.code')
     B = phone('Bea'); B.goto(U + '&t=' + code); B.wait_for_function('App.doc && App.doc.seats.length === 2', timeout=15000)
     A.wait_for_function('App.doc.seats.length === 2', timeout=10000)

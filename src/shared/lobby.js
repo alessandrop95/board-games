@@ -10,7 +10,7 @@ var Lobby = (function () {
     '.pi-link{font:14px ui-monospace,monospace;padding:10px 12px;border-radius:10px;background:#0e1216;border:1px solid rgba(255,255,255,.14);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}' +
     '.pi-row{display:flex;gap:8px;flex-wrap:wrap}.pi-row button{flex:1;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:inherit;font:700 15px system-ui,sans-serif;cursor:pointer}' +
     '.pi-row button.main{background:linear-gradient(180deg,#f0d58f,#d9b45a);color:#231a06;border-color:transparent}' +
-    '.pi-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9999;background:#2a2118;color:#f6ead2;border:1px solid rgba(242,193,78,.5);border-radius:12px;padding:10px 14px;font:15px system-ui,sans-serif;max-width:calc(100vw - 24px)}';
+    '.pi-toast{position:fixed;left:50%;width:max-content;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9999;background:var(--k-toast-bg,#2a2118);color:var(--k-text,#fffaf0);border-radius:18px;padding:13px 18px;font:700 15px/1.35 var(--k-font,system-ui,sans-serif);max-width:min(92vw,460px);box-shadow:0 14px 34px -8px rgba(0,0,0,.6)}';
   function ensureCss() { if (!document.getElementById('lobby-css')) { var s = document.createElement('style'); s.id = 'lobby-css'; s.textContent = css; document.head.appendChild(s); } }
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -124,7 +124,7 @@ var Lobby = (function () {
     if (doc.practice) return (window.Score ? Score.roomHTML(doc, isHost) : '') + '<p class="kit-opt-d">Partita di prova: il tavolo non compare nella lista.</p>';
     var opts = ['public', 'invite', 'friends', 'direct'].filter(function (k) { return k !== 'friends' || fr; });
     var vis = isHost
-      ? choicesHTML('kseg-opt-vis', v, fr, ' data-k-for="opt-vis"') + '<select id="opt-vis" class="kit-vh" data-k-done tabindex="-1" aria-hidden="true">' + opts.map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + VIS[k].t + '</option>'; }).join('') + '</select>'
+      ? choicesHTML('kseg-opt-vis', v, fr, ' data-k-for="opt-vis"') + '<select id="opt-vis" class="kit-vh" data-k-done tabindex="-1" aria-hidden="true">' + opts.map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + VIS[k].t + '</option>'; }).join('') + '</select><p class="kit-opt-d">' + VIS[v].d + '</p>'
       : '<div class="kit-choices"><div class="kit-choice" style="cursor:default;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">' + Kit.icon(VIS[v].ic, 20) + '<span><b>' + VIS[v].t + '</b><span>' + VIS[v].d + '</span></span></div></div>';
     return '<div class="kit-opt"><div class="kit-opt-h"><b>Chi può sedersi</b>' + (isHost ? '' : '<small>lo sceglie l’host</small>') + '</div>' + vis + '</div>' +
       (v === 'direct' ? privateHTML(doc, isHost) : '') + (window.Score ? Score.roomHTML(doc, isHost) : '') + (window.Account && Account.user() ? '<div>' + Account.inviteHTML() + '</div>' : '');

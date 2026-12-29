@@ -30,8 +30,9 @@ var Game = makeGame({
   mid: function (g, me) {
     var n = g.drawn[g.drawn.length - 1], can = me >= 0 && E.canDraw(g, me, App.doc.host === Net.uid), real = g.opts.mode === 'real', pr = E.prizes(g), cur = E.curKind(g);
     var who = g.opts.mode === 'board' ? pname(g, g.caller) : 'l’host';
-    var stage = '<div class="stage"><div class="now">' + (n ? '<span class="nowt' + (pickN ? '' : ' roll') + '">' + ART.big(n) + '</span><b class="smo">' + E.SMORFIA[n] + '</b>' : '<span class="nowt wait">' + IC('basket') + '</span><b class="smo">Si comincia!</b>') + '</div>' +
-      '<div class="last" aria-label="Ultimi numeri usciti">' + g.drawn.slice(-7, -1).reverse().map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div></div>';
+    var stage = '<div class="stage"><div class="now">' + (n ? '<span class="nowt' + (pickN ? '' : ' roll') + '">' + ART.big(n) + '</span><b class="smo">' + E.SMORFIA[n] + '</b>' : '<span class="nowt wait">' + IC('basket') + '</span><b class="smo">Si comincia!</b>') + '</div><div class="lato">';
+    var big = can && (real || me === g.caller);   // chi estrae ha il tabellone aperto: gli ultimi numeri li vede lì
+    var last = g.drawn.length > 1 && !big ? '<div class="last" aria-label="Ultimi numeri usciti">' + g.drawn.slice(-7, -1).reverse().map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' : '';
     var prz = '<div class="prz">' + g.kinds.map(function (k) {
       var a = g.awards.filter(function (x) { return x.k === k; })[0], ps = a ? a.who.map(function (w) { return w.p; }).filter(function (x, i, l) { return l.indexOf(x) === i; }) : [];
       return '<div class="pz' + (a ? ' done' : k === cur ? ' cur' : '') + '"><b>' + E.KINDS[k].n + '</b><small>' + (ps.length ? ps.map(function (p) { return esc(g.players[p].nick); }).join(', ') : g.opts.money ? amount(g, pr[k]) : 'in palio') + '</small></div>';
@@ -43,9 +44,8 @@ var Game = makeGame({
     else if (can) ctl = '<button class="btn big drawb" data-act="draw">' + IC('basket') + (n ? ' Estrai' : ' Estrai il primo numero') + '</button>';
     else ctl = '<p class="hint">' + (g.opts.every ? 'Il prossimo numero esce da solo.' : real ? who.charAt(0).toUpperCase() + who.slice(1) + ' segna i numeri che estraete.' : 'I numeri li estrae ' + who + '.') + '</p>';
     if (g.opts.every && g.phase === 'play' && !g.closing) ctl = timeBar() + ctl;
-    var big = can && (real || (me === g.caller));
     var board = '<details class="bd"' + (big || App.bdOpen ? ' open' : '') + '><summary>' + IC('board') + ' Tabellone <small>' + g.drawn.length + ' su 90</small></summary>' + boardHTML(g, can && real) + '</details>';
-    return stage + ctl + prz + board;
+    return stage + ctl + last + '</div></div>' + prz + board;
   },
   meKey: function (g, me) { return [App.gid, g.drawn.length, g.awards.length, g.phase, me, Marks_sig(g, me), E.curKind(g), g.closing].join('|'); },
   me: function (g, me) {

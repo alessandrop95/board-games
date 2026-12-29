@@ -26,7 +26,7 @@ var Game = (function () {
     setHTML('gv-info', '<b>Emoji<span class="hide-s"> in scena</span></b><span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : (gara(g) ? 'Titolo ' : 'Turno ') + (g.turn + 1) + ' di ' + g.order.length) + ' · ' + esc(App.code)) + '</span>');
     setHTML('gv-teams', teams(g, me));
     setHTML('gv-mid', stage(g, me));
-    controls(g, me);
+    controls(g, me); el('gv').classList.toggle('con-dir', !!document.querySelector('#gv-ctl > .dir'));
     setHTML('gv-main', feed(g, me));
     setHTML('gv-prompt', prompt(g, me));
     var chat = el('gv-chat'); if (chat) { var ch = Chat.badgeHTML(); if (chat._h !== ch) { chat.innerHTML = ch; chat._h = ch; } }
@@ -177,7 +177,7 @@ var Game = (function () {
     var total = g.phase === 'pick' ? E.PICK_MS : g.phase === 'play' || g.phase === 'compose' ? E.playTime(g) * 1000 : g.phase === 'vote' ? E.VOTE_MS : gara(g) ? E.REVEAL_MS + 3500 : g.phase === 'steal' ? E.STEAL_MS : E.REVEAL_MS;
     var tv = el('tmv'), tb = el('tbar'), txt = live && g.phase !== 'reveal' ? s + '″' : '';
     if (tv.textContent !== txt) tv.textContent = txt;
-    if (tb) tb.style.width = live ? Math.max(0, Math.min(100, ms / total * 100)).toFixed(1) + '%' : '0%';
+    if (tb) tb.style.transform = 'scaleX(' + (live ? Math.max(0, Math.min(1, ms / total)) : 0).toFixed(3) + ')';
     if (el('aid')) setHTML('aid', maskHTML(g));
     var low = (g.phase === 'play' || g.phase === 'steal' || g.phase === 'compose') && s <= 10, mid = el('gv-mid'); if (mid) mid.classList.toggle('low', low);
     var me = myIdx();
@@ -199,7 +199,7 @@ var Game = (function () {
   }
   function plan(g, me, e) {
     switch (e.k) {
-      case 'turn': enqueue(function () { var G0 = G(); Sound.play(e.p === me ? 'myturn' : 'turn'); banner(e.p === me ? 'Tocca a te!' : esc(G0.players[e.p].nick), e.p === me ? 'Sei il regista' : 'è il regista' + (G0.teams[0].pc ? '' : ' dei ' + esc(G0.teams[e.t].name))); return sleep(400); }); break;
+      case 'turn': enqueue(function () { var G0 = G(); Sound.play(e.p === me ? 'myturn' : 'turn'); if (e.p === me) Scena.turno('Sei il regista'); else banner(esc(G0.players[e.p].nick), 'è il regista' + (G0.teams[0].pc ? '' : ' dei ' + esc(G0.teams[e.t].name))); return sleep(400); }); break;
       case 'rule': enqueue(function () { Sound.play('turn'); banner(esc(E.RULE_NAME[e.r]), 'regola a sorpresa' + (e.b ? ': niente «' + esc(e.b) + '»' : '')); return sleep(1700); }); break;
       case 'finale': enqueue(function () { Sound.play('steal'); banner('Gran finale!', 'i punti valgono doppio'); return sleep(1700); }); break;
       case 'compose': enqueue(function () { Sound.play('myturn'); banner('Titolo ' + (e.turn + 1), 'tutti raccontano lo stesso'); return sleep(400); }); break;
@@ -216,11 +216,6 @@ var Game = (function () {
     }
   }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2000); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '', cols = ['#ffd23f', '#ff6b7a', '#7fd6ff', '#8ff0a4', '#c792ff'];
-    for (var i = 0; i < 50; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock, tap: tap, pad: pad, edit: edit, deliver: deliver };
 })();

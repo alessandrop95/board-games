@@ -6,8 +6,7 @@ var PACKN = { mix: 'italiane e internazionali', ita: 'italiane', int: 'internazi
 var CFG = {
   key: 'gd', name: 'Giradischi', min: 2, max: 10, rule2: 'turn', seenMax: 220, confetti: ['#f2b441', '#e87b35', '#cf4a2b', '#1f9a8f', '#f6e3bf'],
   botNames: ['Vinile', 'Puntina', 'Juke', 'Cassetta', 'Mangianastri', 'Autoradio', 'Bandana', 'Paillette', 'Zampa d’Elefante'],
-  kicker: 'Prima o dopo?', tag: 'Parte una canzone: è più vecchia o più nuova dei tuoi dischi? Mettila al posto giusto nel tempo. Con il DJ a turno che la fa suonare, oppure senza audio. Da 2 a 10 giocatori.',
-  hero: function () { return ART.hero(); },
+  kicker: 'Prima o dopo?', tag: 'Parte una canzone: è più vecchia o più nuova dei tuoi dischi? Mettila al posto giusto nel tempo. Da 2 a 10 giocatori.',
   defaults: function (o) { if (o.audio == null) o.audio = 'dj'; if (o.pack == null) o.pack = 'mix'; if (o.goal == null) o.goal = 7; if (o.timer == null) o.timer = 0; },
   setOpt: function (o, op) { if (E.AUDIO.indexOf(op.audio) >= 0) o.audio = op.audio; if (E.PACK.indexOf(op.pack) >= 0) o.pack = op.pack; ['goal', 'timer'].forEach(function (k) { if (op[k] != null && E.OPT[k].indexOf(+op[k]) >= 0) o[k] = +op[k]; }); },
   options: function (d, isHost) {

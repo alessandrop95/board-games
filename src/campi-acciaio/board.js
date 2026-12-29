@@ -54,11 +54,17 @@ var Board = (function () {
     });
     st.chimneys = (pm.res.extras[E.FACTORY_HEX] || {}).chimneys || [];
     bindInput();
-    st.raf = requestAnimationFrame(frame);
-    for (var i = 0; i < 12 && !reduce; i++) { st.chimneys.forEach(function (c) { smoke(c[0], c[1], true, -i * 420); }); }
+    gira();
+    for (var i = 0; i < 12 && vivo(); i++) { st.chimneys.forEach(function (c) { smoke(c[0], c[1], true, -i * 420); }); }
     fit();
     return st;
   }
+  // La mappa è un disegno grande: farla ridisegnare 60 volte al secondo per un filo di fumo scaldava il telefono e scaricava la
+  // batteria. Sugli schermi a tocco fumo, mulini e bandiere stanno fermi; sul computer si fermano quando nessuno guarda.
+  var tocco = window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches;
+  function vivo() { return !reduce && !tocco && !document.hidden && !(window.Calm && (Calm.calm || Calm.eco)); }
+  function gira() { if (st && !st.raf) st.raf = requestAnimationFrame(frame); }
+  document.addEventListener('calm', gira);
   function unmount() { if (st) { cancelAnimationFrame(st.raf); window.removeEventListener('resize', st.onResize); st = null; } }
   function mounted() { return !!st && document.body.contains(st.root) && !!st.root.querySelector('#bd-stage'); }
 
@@ -176,7 +182,7 @@ var Board = (function () {
     if (!st || reduce) return;
     var c = el('circle', { cx: x, cy: y, r: 6, fill: big ? 'url(#caSmoke)' : 'url(#caPuff)' });
     (big ? st.layer.smoke : st.layer.fx).appendChild(c);
-    st.parts.push({ c: c, x: x, y: y, vx: (big ? 9 : 4) + Math.random() * 6, vy: -(big ? 24 : 14) - Math.random() * 8, r0: big ? 9 : 5, r1: big ? 44 : 16, life: big ? 5200 : 1200, t0: performance.now() + (age || 0) });
+    gira(); st.parts.push({ c: c, x: x, y: y, vx: (big ? 9 : 4) + Math.random() * 6, vy: -(big ? 24 : 14) - Math.random() * 8, r0: big ? 9 : 5, r1: big ? 44 : 16, life: big ? 5200 : 1200, t0: performance.now() + (age || 0) });
   }
   function floatText(k, txt, cls, delay) {
     var p = pos(k), t = el('text', { x: p[0], y: p[1] - R * 0.1, class: 'bd-float ' + (cls || ''), 'text-anchor': 'middle' }); t.textContent = txt;
@@ -210,8 +216,8 @@ var Board = (function () {
     });
   }
   function frame(now) {
-    if (!st) return;
-    if (!reduce && (!st.lastSmoke || now - st.lastSmoke > 380)) { st.lastSmoke = now; st.chimneys.forEach(function (c) { smoke(c[0], c[1], true); }); }
+    if (!st) return; st.raf = 0; var viva = vivo();
+    if (viva && (!st.lastSmoke || now - st.lastSmoke > 380)) { st.lastSmoke = now; st.chimneys.forEach(function (c) { smoke(c[0], c[1], true); }); }
     for (var i = st.parts.length - 1; i >= 0; i--) {
       var p = st.parts[i], t = (now - p.t0) / p.life;
       if (t >= 1) { p.c.remove(); st.parts.splice(i, 1); continue; }
@@ -219,13 +225,13 @@ var Board = (function () {
       p.c.setAttribute('cx', (p.x + p.vx * t * p.life / 1000).toFixed(1)); p.c.setAttribute('cy', (p.y + p.vy * t * p.life / 1000).toFixed(1));
       p.c.setAttribute('r', (p.r0 + (p.r1 - p.r0) * t).toFixed(1)); p.c.setAttribute('opacity', (t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85).toFixed(2));
     }
-    if (!reduce) {
+    if (viva) {
       st.sailA = ((st.sailA || 0) + 0.6) % 360;
       (st.sails || []).forEach(function (s) { s.setAttribute('transform', 'rotate(' + st.sailA.toFixed(1) + ')'); });
       var w = now / 1000;
       st.flags.forEach(function (f) { var d = 'M0,-57'; for (var i = 0; i <= 8; i++) d += ' L' + i * 4 + ',' + (-57 + Math.sin(w * 4 - i * 0.7) * (i * 0.35)).toFixed(2); for (var j = 8; j >= 0; j--) d += ' L' + j * 4 + ',' + (-40 + Math.sin(w * 4 - j * 0.7 + 0.3) * (j * 0.35)).toFixed(2); f.setAttribute('d', d + 'Z'); });
     }
-    st.raf = requestAnimationFrame(frame);
+    if (viva || st.parts.length) gira();
   }
 
   /* ---------- zoom e spostamento ---------- */
@@ -236,8 +242,8 @@ var Board = (function () {
     st.fitK = Math.min(b.w / (st.L.width + 20), b.h / (st.L.height + 20));
     st.view.k = st.fitK; st.view.x = (b.w - st.L.width * st.view.k) / 2; st.view.y = (b.h - st.L.height * st.view.k) / 2; apply(); st.fitted = true;
   }
-  function centerOn(k, zoom) {
-    if (!st) return; var b = box(), p = pos(k);
+  function centerOn(k, zoom, verso) {   // verso: quanto spostarsi dal punto al centro della mappa (0–1)
+    if (!st) return; var b = box(), p = pos(k), v = verso || 0; p = [p[0] + (st.L.width / 2 - p[0]) * v, p[1] + (st.L.height / 2 - p[1]) * v];
     if (zoom) st.view.k = Math.max(st.fitK || 0.3, Math.min(1.6, zoom));
     st.view.x = b.w / 2 - p[0] * st.view.k; st.view.y = b.h / 2 - p[1] * st.view.k; clampView(); apply();
   }

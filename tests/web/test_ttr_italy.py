@@ -30,14 +30,15 @@ with sync_playwright() as p:
     me = A.evaluate('myIdx()')
     t('3 biglietti tenuti', len(A.evaluate('G().players[myIdx()].tickets')) == 3)
     # carta Traghetto dal mucchio
-    A.evaluate("Net.hostApply(function(cur){var g=cur.game;g.turn=%d;g.stage='act';return true})" % me); A.wait_for_timeout(700)
+    # chi comincia è a caso: se l’automatico ha già preso un Traghetto o proprio quella tratta, si rimette tutto a posto
+    A.evaluate("Net.hostApply(function(cur){var g=cur.game;g.players.forEach(function(P){P.ferry=0});g.fdeck=10;g.turn=%d;g.stage='act';return true})" % me); A.wait_for_timeout(700)
     t('mucchio Traghetti con 10 carte', A.inner_text('.mk-fe .cnt') == '10')
     A.click('[data-act=drawferry]'); A.wait_for_selector('.sh-ferryconfirm'); A.click('[data-act=ferryyes]'); A.wait_for_timeout(900)
     t('carta Traghetto presa: turno finito', A.evaluate('G().players[myIdx()].ferry') == 1 and A.evaluate("G().log.some(function(l){return /prende una carta Traghetto/.test(l.t)})") and A.evaluate('E.ferryPile(G()) + G().players.reduce(function(s,P){return s+(P.ferry||0)},0)') == 10)
     t('carta Traghetto nella mano e tra i dati del giocatore', A.locator('.hd-fe').count() == 1 and A.locator('.pchip.me .fe').count() == 1)
     # traghetto Cagliari–Palermo con 2 carte Traghetto + 1 carta
     A.wait_for_function("G().turn === myIdx() && G().stage === 'act'", timeout=20000)
-    A.evaluate("Net.hostApply(function(cur){var g=cur.game,P=g.players[%d];P.ferry=2;g.fdeck=10-g.players.reduce(function(s,Q){return s+(Q.ferry||0)},0);Object.keys(P.hand).forEach(function(k){P.hand[k]=0});P.hand.R=1;P.hand.L=2;return true})" % me); A.wait_for_timeout(700)
+    A.evaluate("Net.hostApply(function(cur){var g=cur.game,P=g.players[%d];P.ferry=2;g.fdeck=10-g.players.reduce(function(s,Q){return s+(Q.ferry||0)},0);Object.keys(P.hand).forEach(function(k){P.hand[k]=0});P.hand.R=1;P.hand.L=2;D.routes.forEach(function(r){if(r.a==='cagliari'&&r.b==='palermo')delete g.claims[r.id]});return true})" % me); A.wait_for_timeout(700)
     rid = A.evaluate("D.routes.filter(function(r){return r.a==='cagliari'&&r.b==='palermo'})[0].id")
     A.evaluate("App.sel=%d;App.sheet={kind:'route',r:%d,seq:G().seq};renderSheet();Game.render()" % (rid, rid)); A.wait_for_timeout(300)
     s = A.inner_text('.sh-route')

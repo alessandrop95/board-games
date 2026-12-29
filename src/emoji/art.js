@@ -11,9 +11,6 @@ var ESArt = (function () {
     clap: '<path d="M4 7l4 13h9l3-11-9-3zM6 4l2 2M11 2v3M15 3l-1 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
   };
   function icon(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || '') + '</svg>'; }
-  function hero() {
-    return '<div class="hero-art" aria-hidden="true"><div class="hero-stage"><span class="curtain l"></span><span class="curtain r"></span><div class="hero-clue"><span>🚢</span><span>🧊</span><span>💔</span></div><div class="hero-g g1">La nave?</div><div class="hero-g g2 ok">Titanic!</div></div></div>';
-  }
   function defs() { return ''; }
   function logo() {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="es-bg" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#ff8a5c"/><stop offset=".5" stop-color="#c2366a"/><stop offset="1" stop-color="#3a0f4a"/></radialGradient><linearGradient id="es-c" x1="0" x2="1"><stop offset="0" stop-color="#9a1030"/><stop offset=".5" stop-color="#d8304a"/><stop offset="1" stop-color="#9a1030"/></linearGradient></defs>' +
@@ -23,5 +20,5 @@ var ESArt = (function () {
       '<path d="M180 300c40 56 112 56 152 0" fill="#3a1a00" stroke="#3a1a00" stroke-width="10" stroke-linejoin="round"/><path d="M200 312c34 26 78 26 112 0" fill="#ff6b7a"/>' +
       '<path d="M120 452h272" stroke="#ffd23f" stroke-width="14" stroke-linecap="round" opacity=".6"/></svg>';
   }
-  return { icon: icon, hero: hero, defs: defs, logo: logo };
+  return { icon: icon, defs: defs, logo: logo };
 })();

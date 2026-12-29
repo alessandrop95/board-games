@@ -269,15 +269,7 @@ var TV = (function () {
       anim(im, [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .3 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 900, delay: i * 120, fill: 'backwards' }).then(function () { im.remove(); });
     })(i);
   }
-  function confetti() {
-    if (reduce) return;
-    var codes = ['1f389', '2728', '1f451', '1f63b', '1f3c6'];
-    for (var i = 0; i < 36; i++) (function (i) {
-      var im = document.createElement('img'); im.className = 'particle'; im.src = GMCards.src(codes[i % codes.length]); im.style.width = (20 + Math.random() * 22) + 'px';
-      im.style.left = (Math.random() * innerWidth) + 'px'; im.style.top = '-40px'; document.body.appendChild(im);
-      anim(im, [{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + (Math.random() - .5) * 160 + 'px,' + (innerHeight + 80) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg)' }], { duration: 2400 + Math.random() * 1600, delay: Math.random() * 800, easing: 'cubic-bezier(.3,.2,.6,1)', fill: 'backwards' }).then(function () { im.remove(); });
-    })(i);
-  }
+  function confetti() { Scena.festa(); }
   function deckPoint() { return mid(R($id('tv-deck'))); }
   function playPoint() { return mid(R($id('tv-play'))) || deckPoint(); }
   function discPoint() { return mid(R($id('tv-disc'))); }

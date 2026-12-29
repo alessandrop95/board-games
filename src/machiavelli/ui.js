@@ -209,7 +209,7 @@ function onDoc() {
     if (g.phase === 'over' && App.sheetKey !== 'over' + App.code + g.turnN) { App.sheetKey = 'over' + App.code + g.turnN; if (!(App.sheet && App.sheet.kind === 'intro')) App.sheet = { kind: 'over' }; }
     if (me >= 0 && !App.introShown) { App.introShown = true; if (!lsGet('mc-intro-done')) App.sheet = { kind: 'intro', page: 0, after: App.sheet }; }
     Work.sync(g, me);
-    if (g.phase === 'play' && App.seenFirstDoc && me >= 0 && g.turn === me && App.lastTurnKey !== g.turnN) { Sound.play('turn'); banner('Tocca a te!'); }
+    if (g.phase === 'play' && App.seenFirstDoc && me >= 0 && g.turn === me && App.lastTurnKey !== g.turnN) { Sound.play('turn'); Scena.turno(); }
     if (g.turn === me) App.lastTurnKey = g.turnN;
     sounds(g, me);
     App.seenFirstDoc = true;
@@ -245,21 +245,17 @@ function render() {
   renderSheet();
 }
 function C(r, s, d) { return (d || 0) * 52 + s * 13 + (r - 1); }
-function heroArt() {
-  return '<div class="hero-cards" aria-hidden="true"><div class="hc hc1">' + ART.card(C(12, 1)) + '</div><div class="hc hc2">' + ART.card(C(13, 1)) + '</div><div class="hc hc3">' + ART.card(C(1, 1)) + '</div>' +
-    '<div class="hc hc4">' + ART.card(C(7, 0)) + '</div><div class="hc hc5">' + ART.card(C(7, 2)) + '</div><div class="hc hc6">' + ART.card(C(7, 3)) + '</div></div>';
-}
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">Il fine giustifica i mezzi</div><h1>Machiavelli</h1><p class="tag">Il gioco di carte italiano in cui il tavolo è di tutti: cala tris, poker e scale, smonta e rimonta le combinazioni degli altri e liberati per primo di tutte le carte. Da 2 a 5 giocatori, ognuno dal proprio telefono.</p></div>' + heroArt() + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">Il fine giustifica i mezzi</div><h1>Machiavelli</h1><p class="tag">Il tavolo è di tutti: cala tris e scale, smonta e rimonta le combinazioni, liberati per primo delle carte. Da 2 a 5 giocatori.</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
     (App.inviteCode ? '<button class="btn ghost small" data-act="noinvite">Apri invece un tavolo tuo</button>' : '') + '</section>' +
     '<section class="panel" style="order:-1"><h2>Tavoli aperti</h2>' + Lobby.panelHTML() + '<h3 class="muted" style="font-size:16px;margin:6px 0 0">I tuoi tavoli recenti</h3><div id="tlist" class="tables" style="display:grid;gap:8px">' + Lobby.recentRows() + '</div>' +
     '<div class="row"><button class="btn ghost small" data-act="rules">Regole</button>' + PWA.buttonHTML('btn ghost small') + '</div></section></div>' +
-    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2>' + RU.section('goal') + RU.section('turn') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2><div class="rs-row">' + RU.section('goal') + RU.section('turn') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
 function optionsHTML(d, isHost) {
@@ -285,5 +281,5 @@ function roomHTML() {
     (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= 5 ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < 2 ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < 2 ? '<p class="lead">Manca almeno un altro giocatore.</p>' : '<p class="lead">Una partita dura circa ' + (n * 5 + 10) + '–' + (n * 8 + 20) + ' minuti.</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('combos') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + RU.section('goal') + RU.section('combos') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }

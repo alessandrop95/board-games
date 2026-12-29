@@ -1,0 +1,13 @@
+/* Rotte di vento: la carta nautica al centro; sulla sponda la rosa dei venti e, accanto, le carte vento */
+.sc .rcb { font: inherit; color: inherit; }
+.sc .gv-mid .kicker { color: #fff; font-size: 14.5px; } .sc .gv-mid .waiting { display: none; } .sc .sea { max-height: calc(100cqh - 58px); border-radius: 0; }
+.sc .hx:not(.isl) { fill: #1c6fae; stroke: #0e4d80; } .sc .hx.line { fill: #2f93d2; }
+.sc .rose { width: 180px; height: 158px; } .sc .rd { border: 0; border-radius: 16px; background: rgba(255, 250, 240, .12); } .sc .rd.on { background: #fffaf0; box-shadow: none; } .sc .rd.on :is(.arr, b) { color: #06324f; } .sc .rd.a1 { background: rgba(143, 240, 164, .24); }
+.sc .rose-c { font-size: 12px; }
+@media (max-width: 759px) { .sc .me-h { display: none; }
+  .sc .gv-me > .card.con-rcs { grid-template-columns: 180px minmax(0, 1fr); gap: 10px 12px; } .sc .gv-me > .card.con-rcs > :not(.ctlw, .rcs) { grid-column: 1 / -1; }
+  .sc .gv-me > .card > .rcs { display: grid; grid-template-columns: 1fr; gap: 6px; align-content: center; } .sc .rcb { width: 100%; max-width: none; font: inherit; color: inherit; } .sc .rc { width: 100%; font-size: 14px; line-height: 1.15; display: grid; grid-template-columns: 30px 1fr; text-align: left; justify-items: start; align-items: center; gap: 0 8px; padding: 6px 10px; min-height: 48px; border-radius: 14px; } .sc .rc > :first-child { grid-row: 1 / 3; } }
+@media (min-width: 760px) { .sc .gv-me > .card.con-rcs { grid-template-columns: 200px minmax(0, 1fr); gap: 8px 18px; align-items: center; } .sc .gv-me > .card.con-rcs > :not(.ctlw, .rcs) { grid-column: 1 / -1; } .sc .me-h { display: none; } .sc .rcs { justify-content: start; } .sc .rcb, .sc .rc { width: 100%; } .sc .gv-me > .card > .rcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
+@media (max-height: 700px) and (orientation: portrait) { .sc .rose { height: 138px; } .sc .rd { min-height: 0; } .sc .gv-me > .card.con-rcs { gap: 7px 12px; } .sc .rc { padding-block: 4px; font-size: 13px; } .sc .bigbtn { min-height: 44px; padding-block: 7px; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc .gv-me > .card.con-rcs { grid-template-columns: 180px minmax(0, 1fr); gap: 8px 12px; } .sc .gv-me > .card > .rcs { grid-template-columns: 1fr; gap: 5px; align-content: center; } .sc .rc { display: grid; grid-template-columns: 26px 1fr; text-align: left; justify-items: start; align-items: center; gap: 0 8px; padding: 4px 9px; min-height: 44px; line-height: 1.12; } .sc .rc > :first-child { grid-row: 1 / 3; } }

@@ -314,9 +314,9 @@ var Alerts = (function () {
     if (document.getElementById('ppa-css')) return;
     var s = document.createElement('style'); s.id = 'ppa-css';
     s.textContent =
-      '.ppa-banner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-150%);z-index:9998;width:min(440px,calc(100vw - 20px));display:flex;gap:12px;align-items:center;padding:10px 10px 10px 12px;border-radius:16px;background:var(--k-toast-bg);color:var(--k-text);box-shadow:0 16px 40px var(--k-shadow),inset 0 0 0 1px var(--k-line-2);font:14.5px/1.35 var(--k-font);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}' +
-      '.ppa-banner.in{transform:translate(-50%,0)}.ppa-banner .ppa-tx{flex:1;min-width:0}.ppa-banner .ppa-tx b{display:block;font-weight:650}.ppa-banner .ppa-tx span{color:var(--k-muted);font-size:13.5px}' +
-      '.ppa-banner .ppa-bi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--k-accent);color:var(--k-on-accent);flex:none}' +
+      '.ppa-banner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-150%);z-index:9998;width:min(440px,calc(100vw - 20px));display:flex;gap:12px;align-items:center;padding:11px 11px 11px 13px;border-radius:22px;background:var(--k-toast-bg);color:var(--k-text);box-shadow:0 16px 40px -8px var(--k-shadow);font:500 15px/1.32 var(--k-font);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}' +
+      '.ppa-banner.in{transform:translate(-50%,0)}.ppa-banner .ppa-tx{flex:1;min-width:0}.ppa-banner .ppa-tx b{display:block;font-weight:800}.ppa-banner .ppa-tx span{color:var(--k-muted);font-size:13.5px}' +
+      '.ppa-banner .ppa-bi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--k-accent);color:var(--k-on-accent);flex:none}' +
       '.ppa-x{flex:none;appearance:none;border:0;background:none;color:var(--k-muted);padding:6px;cursor:pointer;border-radius:8px}.ppa-x:hover{color:var(--k-text)}';
     document.head.appendChild(s);
   }
@@ -363,7 +363,7 @@ var Alerts = (function () {
   });
 
   /* --- home: tutti i tavoli aperti adesso, di tutti i giochi --- */
-  function icon(g) { return '<img src="' + esc(ROOT + g.path + 'icon-192.png') + '" alt="" width="44" height="44" loading="lazy">'; }
+  function icon(g) { var im = document.querySelector('.game[href="' + g.path + '"] img'); return '<img src="' + esc(im ? im.getAttribute('src').replace('manifesto.', 'manifesto-s.') : ROOT + g.path + 'icon-192.png') + '" alt="" width="51" height="68" loading="lazy">'; }
   var upAt = 0, homeAt = 0;
   function mountHome(el) {
     homeEl = el; homeAt = Date.now(); css(); start(); paintHome();

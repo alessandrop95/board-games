@@ -19,8 +19,7 @@ function callerOf(d) { var o = d.opts || {}, c = d.seats.filter(function (s) { r
 var CFG = {
   key: 'to', name: 'Tombola', min: 2, max: 20, rule2: 'prizes', confetti: ['#e23b3b', '#ffcf5a', '#3fae74', '#fff6e0', '#7fd0ff'],
   botNames: ['Nonna Pina', 'Zio Ciro', 'Zia Assunta', 'Peppino', 'Carmela', 'Cugino Gigi', 'Donna Rosa', 'Tonino', 'Mimì', 'Gennaro', 'Titina', 'Nonno Vito', 'Concetta', 'Sasà', 'Filumena', 'Ciccio', 'Nunzia', 'Tore', 'Lina'],
-  kicker: 'Il classico delle feste', tag: 'Cartelle sul telefono, smorfia, ambo, terno e tombola. I numeri li estrae il computer, chi di voi tiene il tabellone, oppure il vostro panariello vero. Da 2 a 20 giocatori.',
-  hero: function () { return ART.hero(); },
+  kicker: 'Il classico delle feste', tag: 'Cartelle sul telefono, smorfia, ambo, terno e tombola. I numeri li estrae il computer o il vostro panariello vero. Da 2 a 20 giocatori.',
   defaults: function (o) { if (o.mode == null) o.mode = 'auto'; if (o.play == null) o.play = 'hand'; if (o.every == null) o.every = 0; if (o.money == null) o.money = true; if (o.cur == null) o.cur = 'coin'; if (o.price == null) o.price = E.EURO.def; if (o.tombolino == null) o.tombolino = false; if (o.boardPlays == null) o.boardPlays = true; },
   setOpt: function (o, op) {
     if (E.MODES.indexOf(op.mode) >= 0) o.mode = op.mode; if (E.PLAYS.indexOf(op.play) >= 0) o.play = op.play;

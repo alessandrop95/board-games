@@ -19,7 +19,7 @@ var Game = (function () {
     Board.mount(el('gv-board'), { inactive: inactive, flags: g.players.map(function (P) { return { k: F[P.fac].base, color: F[P.fac].col }; }), onTap: onTap });
     mountedFor = App.code;
     var me = myIdx();
-    setTimeout(function () { var h = me >= 0 ? E.hero(g, me) : null; if (h && window.innerWidth < 700) Board.centerOn(h.h, 0.62); else Board.fit(); }, 120);
+    setTimeout(function () { var h = me >= 0 ? E.hero(g, me) : null; if (h && window.innerWidth < 700) Board.centerOn(h.h, 0.62, .3); else Board.fit(); }, 120);
   }
   function unmount() { if (mountedFor) { Board.unmount(); mountedFor = null; } }
   function render() {
@@ -28,14 +28,14 @@ var Game = (function () {
     Board.update(v.g, v.opts);
     setHTML('gv-info', info(g));
     setHTML('gv-players', players(g, me));
-    setHTML('gv-prompt', prompt(g, me, v));
+    setHTML('gv-prompt', prompt(g, me, v)); var pb = document.querySelector('#gv-prompt .pb'); el('gv-prompt').classList.toggle('tre', !!pb && pb.children.length > 2);
     setHTML('gv-mat', me >= 0 ? mat(g, me) : '');
     setHTML('gv-feed', feed(g));
     var chat = el('gv-chat'); if (chat) { var ch = Chat.badgeHTML(); if (chat._h !== ch) { chat.innerHTML = ch; chat._h = ch; } }
   }
   function info(g) {
     var t = g.phase === 'over' ? 'Partita finita' : 'Turno ' + g.round;
-    return '<b>Scythe</b> <span class="muted">· ' + connInfo(t + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>';
+    return '<b>Scythe</b> <span class="muted">' + connInfo(t + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>';
   }
 
   /* ---------- piano locale (anteprima delle mosse) ---------- */

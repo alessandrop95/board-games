@@ -1,0 +1,14 @@
+/* Flip 7: la fila dei sette posti sul fondo, il mazzo e il palco al centro */
+.sc .gv-mid { --pw: clamp(74px, min(23vw, 14vh), 124px); }
+.sc .piles { gap: clamp(8px, 3vw, 30px); align-items: center; }
+.sc .spot { width: min(calc(var(--pw) * 1.75), calc(100vw - var(--pw) * 2 - 52px)); height: calc(var(--pw) * 1.5); border: 0; border-radius: 26px; background: rgba(12, 4, 34, .34); align-content: center; padding: 8px; box-shadow: none; } .sc .spot::before { content: none; }
+.sc .spot-l { font: 800 19px/1.1 var(--f-body); text-shadow: none; text-wrap: balance; } .sc .spot-n { font-size: 13px; }
+.sc .gv-me > .mine { --cw: min(calc((100cqw - 26px) / 7), 13vh, 92px); --mw: calc(var(--cw) * .66); }
+.sc .tab.big .mods:empty { min-height: 0; } .sc .prog { height: 20px; border: 0; background: rgba(255, 250, 240, .14); } .sc .prog span { font: 800 12.5px/20px var(--f-body); color: #fff; }
+.sc .prog span { display: block; text-align: right; padding-right: 10px; } .sc .mine-h > :last-child { background: none; }
+.sc .tab .scb .f7c { animation: none; box-shadow: 0 0 0 2px #b6ffcf, 0 0 12px #5dff9a; }
+/* schermi bassi: tutto il mio pannello sta senza scorrere */
+@media (max-height: 700px) and (orientation: portrait) { .sc .gv-me > .mine { gap: 5px; } .sc .prog { height: 16px; } .sc .prog span { line-height: 16px; font-size: 11.5px; } }
+@media (max-height: 700px) and (orientation: portrait) { .sc .gv-mid { --pw: min(17vw, 10.4vh); } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc .gv-me > .mine { gap: 6px; } }

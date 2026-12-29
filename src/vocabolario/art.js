@@ -10,9 +10,6 @@ var VBArt = (function () {
     send: '<path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
   };
   function icon(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || '') + '</svg>'; }
-  function hero() {
-    return '<div class="hero-book"><div class="hb-page"><b>nefelibata</b><i>s. m. e f.</i><p>1. Chi vive con la testa fra le nuvole…</p><p class="lie">2. Antico suonatore di zampogna…</p><p class="lie">3. Pesce di fiume dalle pinne rosse…</p></div><span class="hb-mask">' + icon('mask') + '</span></div>';
-  }
   function defs() { return ''; }
   function logo() {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="vb-bg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#9a3a3a"/><stop offset=".6" stop-color="#5a1c22"/><stop offset="1" stop-color="#2a0c10"/></radialGradient></defs><rect width="512" height="512" fill="url(#vb-bg)"/>' +
@@ -21,5 +18,5 @@ var VBArt = (function () {
       '<g transform="translate(300 64) rotate(18)"><path d="M0 0c40 10 80 10 120 0v58c0 46-27 78-60 78S0 104 0 58z" fill="#f2c14e" stroke="#3a1408" stroke-width="8"/><path d="M22 44c8-9 22-9 30 0M70 44c8-9 22-9 30 0" stroke="#3a1408" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M36 82c14 14 34 14 48 0" stroke="#3a1408" stroke-width="7" fill="none" stroke-linecap="round"/></g>' +
       '<text x="128" y="132" font-family="Georgia, serif" font-size="110" font-weight="700" fill="#f2c14e" stroke="#3a1408" stroke-width="5">?</text></svg>';
   }
-  return { icon: icon, hero: hero, defs: defs, logo: logo };
+  return { icon: icon, defs: defs, logo: logo };
 })();

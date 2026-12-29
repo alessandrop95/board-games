@@ -19,7 +19,7 @@ var Game = (function () {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx(), k = App.code + ':' + g.round;
     if (planKey !== k) { planKey = k; var P0 = me >= 0 ? g.players[me] : null; plan = P0 && P0.plan ? { d: P0.plan.d, c: P0.plan.c, d2: P0.plan.d2 } : { d: null, c: null, d2: null }; }
-    setHTML('gv-info', '<b>Rotte di vento</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Regata finita' : 'Round ' + g.round) + ' · tavolo ' + esc(App.code)) + '</span>');
+    setHTML('gv-info', '<b>Rotte di vento</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Regata finita' : 'Round ' + g.round) + ' · tavolo ' + esc(App.code)) + '</span>');
     setHTML('gv-pl', players(g, me));
     setHTML('gv-mid', mid(g, me));
     setHTML('gv-me', mePanel(g, me));
@@ -74,7 +74,7 @@ var Game = (function () {
     var pv = preview(g, me), done = !!P.plan, same = done && P.plan.d === plan.d && (P.plan.c || null) === (plan.c || null) && (P.plan.d2 == null ? null : P.plan.d2) === plan.d2;
     var ok = plan.d != null && (plan.c !== 'virata' || plan.d2 != null);
     var txt = plan.d == null ? 'Scegli una direzione' : pv && pv.Q.done ? 'Salpa verso il traguardo!' : pv && pv.path.some(function (x) { return x.buoy; }) ? 'Salpa: giri la boa!' : 'Salpa (' + (pv ? pv.pts.length - 1 : 0) + (pv && pv.pts.length === 2 ? ' passo' : ' passi') + ')';
-    return '<div class="card me' + (done ? '' : ' myturn') + '">' + head + '<div class="ctlw">' + rose(g, plan.d, plan.c) +
+    return '<div class="card me con-rcs' + (done ? '' : ' myturn') + '">' + head + '<div class="ctlw">' + rose(g, plan.d, plan.c) +
       (plan.c === 'virata' ? '<div class="r2w"><small>Poi 1 passo verso:</small>' + rose(g, plan.d2, null, 'r2', plan.d) + '</div>' : '') + '</div>' + cards +
       '<button class="btn block bigbtn" data-act="sail"' + (ok && !same ? '' : ' disabled') + '>' + (same ? IC('check') + ' Rotta scelta' : txt) + '</button></div>';
   }
@@ -92,7 +92,7 @@ var Game = (function () {
     var live = g.phase === 'plan', ms = live ? left(g) : 0, s = Math.ceil(ms / 1000), total = g.opts.time * 1000;
     var tv = el('tmv'), tb = el('tbar'), txt = live ? s + '″' : '';
     if (tv.textContent !== txt) tv.textContent = txt;
-    if (tb) tb.style.width = live ? Math.max(0, Math.min(100, ms / total * 100)).toFixed(1) + '%' : '0%';
+    if (tb) tb.style.transform = 'scaleX(' + (live ? Math.max(0, Math.min(1, ms / total)) : 0).toFixed(3) + ')';
     var mid = el('gv-mid'); if (mid) mid.classList.toggle('low', live && s <= 5);
     var me = myIdx();
     if (live && me >= 0 && !g.players[me].plan && s <= 5 && s > 0) { var k = g.round + ':' + s; if (lastTick !== k) { lastTick = k; Sound.play('tick'); } }
@@ -131,11 +131,6 @@ var Game = (function () {
     }
   }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2000); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '', cols = ['#ff7a2a', '#ffffff', '#3d8bfd', '#8fd3f4', '#ffd23d'];
-    for (var i = 0; i < 50; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, clock: clock, choose: choose, move: move };
 })();

@@ -1,0 +1,4 @@
+/* iPhone fermi a iOS 15: il foglio non può misurare il suo riquadro, quindi segue lo schermo */
+.ios15 .board-wrap, .ios15 .gv.drawing .board-wrap { width: min(94vw, calc(33vh * 4 / 3)); }
+/* telefono in orizzontale: a sinistra parola, squadre e risposte, a destra il foglio */
+@media (max-height: 500px) and (orientation: landscape) { .sc[data-fam="c"] .gv { grid-template-columns: minmax(220px, 34vw) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; grid-template-areas: 'top top' 'dock dock' 'teams board' 'mid board' 'feed board' 'prompt board'; } .sc .gv > :is(.gv-board, .gv-feed) { width: auto; max-width: none; margin-inline: 0; min-height: 0; } }

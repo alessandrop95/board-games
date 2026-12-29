@@ -348,13 +348,10 @@ function render() {
 }
 
 function lobbyHTML() {
-  var fan = '';
-  var fanItems = [ { h: backHTML() }, { h: charCardHTML('maggie') }, { h: typeCardHTML('sparo') } ];
-  fanItems.forEach(function (f, i) { fan += f.h.replace('class="card', 'style="transform:translateX(-50%) rotate(' + ((i - 1) * 13) + 'deg) translateX(' + ((i - 1) * 22) + 'px)" class="card'); });
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b class="mono">' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
-  return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a href="../" style="color:var(--muted);text-decoration:none;font-size:15px">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div style="display:grid;gap:10px"><h1>Bang!</h1><p class="tag">Ruoli segreti, pistole e whisky, con le espansioni Dodge City, Mezzogiorno di Fuoco e Per un Pugno di Carte. Apri un tavolo, condividi il codice e sfida i tuoi amici, ognuno dal proprio telefono.</p><p class="credit">Illustrazioni: disegni e dipinti di Frederic Remington e stampe western dell’Ottocento, di pubblico dominio</p></div>' +
-    '<div class="fan" aria-hidden="true">' + fan + '</div></section>' + inv +
+  return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
+    '<section class="hero"><div style="display:grid;gap:10px"><div class="kicker">Di chi ti puoi fidare?</div><h1>Bang!</h1><p class="tag">Ruoli segreti, pistole e whisky, con le espansioni Dodge City, Mezzogiorno di Fuoco e Per un Pugno di Carte. Da 4 a 8 giocatori.</p><p class="credit">Illustrazioni: disegni e dipinti di Frederic Remington e stampe western dell’Ottocento, di pubblico dominio</p></div>' +
+    '</section>' + inv +
     '<div class="grid2">' +
     '<section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Rattlesnake Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
@@ -456,7 +453,7 @@ function tableHTML() {
       '<div class="eqs">' + eqListHTML(P, false) + '</div></div></section>';
   }
   var alive = g.players.filter(function (P) { return P.alive && !P.ghost; }).length;
-  return '<div class="topbar"><div class="wrap"><span class="brand">Bang!</span><span class="info"><b>' + connInfo(alive + ' in vita' + (g.ev ? ' · giro ' + g.round : '')) + '</b><span>' + esc(d.code) + '</span></span>' +
+  return '<div class="topbar barra"><div class="wrap"><span class="brand">Bang!</span><span class="info"><b>' + connInfo(alive + ' in vita' + (g.ev ? ' · giro ' + g.round : '')) + '</b><span>' + esc(d.code) + '</span></span>' +
     Sound.buttonHTML() + '<button class="iconbtn" data-act="log">Registro</button>' + Chat.badgeHTML() + '<button class="iconbtn" data-act="menu">Menu</button></div></div>' +
     '<main class="wrap board">' + hostBanner() + Chat.dockHTML('position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:15;margin:0') +
     '<div class="tablewrap">' + PPTable.ringHTML(g, me, ctx) + '<aside class="side"><div class="sec-title">Ultime mosse</div><div class="feed">' + feed + '</div></aside></div>' +
@@ -525,7 +522,7 @@ function dockHTML(g, me) {
     if (g.phase === 'play' && E.decider(g) === me) hint += '<span id="tt"></span>';
     if (P.bot && P.alive && g.phase === 'play') { hint = '<b>Stai giocando in automatico</b> perché sei stato fermo troppo a lungo.'; actions = '<button class="btn" data-act="resume">Riprendo io</button>'; }
   }
-  return '<div class="dock"><div class="wrap"><div class="now"><div class="hint"><span class="lbl">' + lbl + '</span>' + hint + '</div>' + (actions ? '<div class="actions">' + actions + '</div>' : '') + '</div>' +
+  return '<div class="dock"><div class="wrap"><div class="now' + ((actions || '').split('class="btn').length > 2 ? ' molti' : '') + '"><div class="hint"><span class="lbl">' + lbl + '</span>' + hint + '</div>' + (actions ? '<div class="actions">' + actions + '</div>' : '') + '</div>' +
     (P ? '<div class="handlbl">la tua mano · ' + P.hand.length + (P.hand.length === 1 ? ' carta' : ' carte') + '</div><div class="hand" aria-label="La tua mano">' + hand + '</div>' : '') + '</div></div>';
 }
 

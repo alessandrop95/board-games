@@ -18,7 +18,6 @@ var Feste = (function () {
 
   // al tavolo (sala d'attesa o partita) niente neve
   function atTable() { return !!(window.Net && Net.tableCode); }
-  function light() { return document.documentElement.getAttribute('data-k-theme') === 'light'; }
   function size() {
     dpr = Math.min(1.5, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -33,12 +32,12 @@ var Feste = (function () {
   }
   function draw(dt) {
     ctx.clearRect(0, 0, w, h);
-    var col = light() ? '150,172,205' : '255,255,255', t = Date.now() / 1000;
+    var t = Date.now() / 1000;
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
       if (dt) { f.y += f.vy * dt; if (f.y > h + 6) { flakes[i] = f = flake(false); } }
       var x = f.x + Math.sin(t * .8 + f.ph) * f.sw;
-      ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fillStyle = 'rgba(' + col + ',' + f.a + ')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')'; ctx.fill();
     }
   }
   function loop(ts) {

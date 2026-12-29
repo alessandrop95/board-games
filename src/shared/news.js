@@ -6,6 +6,8 @@ var News = (function () {
   var KEY = 'pp-news-seen';
   // la più recente in cima. g: giochi collegati [cartella, nome]
   var ITEMS = [
+    { id: '2026-12-29-rivoluzione-grafica', d: '2026-12-29', t: 'Tutta l’app ha un aspetto nuovo, tavoli compresi',
+      x: 'Ogni gioco ha il suo <b>manifesto</b> e il suo ambiente, dalla home fino al tavolo. I <b>tavoli sono rifatti</b>: in alto i giocatori, al centro la partita, in basso le tue carte e che cosa puoi fare adesso. Quando <b>tocca a te</b> il pannello si accende, e carte, punti e monete si muovono così capisci subito che cosa è successo. Dal browser puoi anche girare il telefono <b>in orizzontale</b>: il tavolo resta a sinistra e le tue mosse vanno a destra. I tavoli sono anche <b>più leggeri</b> e si adattano agli schermi piccoli e agli iPhone meno recenti. Anche in tanti i nomi non rubano più spazio al gioco, e in Tombola le cartelle si vedono meglio. È nuova pure l’<b>icona</b> dell’app. <b>Skyjo</b> tiene le sue carte di sempre.' },
     { id: '2026-12-25-tombola-euro', d: '2026-12-25', t: 'Tombola in euro, più tempo in Disegna e indovina, e il vecchio Skyjo',
       x: '<b>Tombola</b>: in «Premi» puoi scegliere <b>Euro</b> e scrivere quanto costa una cartella. L’app somma i soldi raccolti, li divide tra ambo, terno, quaterna, cinquina e tombola e alla fine dice chi ha vinto quanto (i soldi li pagate voi). <b>Disegna e indovina</b>: per scegliere la parola ora ci sono <b>30 secondi</b>, e chi apre il tavolo può metterne da 15 a 90. <b>Skyjo</b>: è tornata la grafica di prima. In più, i menu con tante scelte in sala d’attesa ora si leggono bene in tutti i giochi.',
       g: [['tombola', 'Tombola'], ['disegna', 'Disegna e indovina'], ['skyjo', 'Skyjo']] },
@@ -93,7 +95,7 @@ var News = (function () {
       return '<article class="news-it' + (i < fresh ? ' new' : '') + '">' +
         '<div class="news-meta"><time datetime="' + it.d + '">' + day(it.d) + '</time>' + (i < fresh ? '<span class="news-new">Nuovo</span>' : '') + '</div>' +
         '<h3>' + esc(it.t) + '</h3><p>' + it.x + '</p>' +
-        (it.g && it.g.length ? '<div class="news-go">' + it.g.map(function (g) { return '<a href="' + g[0] + '/"><img src="' + g[0] + '/icon-180.png" alt="" width="22" height="22" loading="lazy">' + esc(g[1]) + '</a>'; }).join('') + '</div>' : '') +
+        (it.g && it.g.length ? '<div class="news-go">' + it.g.map(function (g) { return '<a href="' + g[0] + '/"><img src="' + g[0] + '/manifesto-s.webp" alt="" width="22" height="28" loading="lazy">' + esc(g[1]) + '</a>'; }).join('') + '</div>' : '') +
         '</article>';
     }).join('');
     back.innerHTML = '<div class="kit-sheet" role="dialog" aria-modal="true" aria-labelledby="news-title"><div class="kit-head"><span class="kit-icbtn ghost"></span>' +
@@ -108,18 +110,18 @@ var News = (function () {
 
   function style(t) { Kit.css(); if (document.getElementById('news-css')) return; var s = document.createElement('style'); s.id = 'news-css'; s.textContent = t; (document.head || document.documentElement).appendChild(s); }
   style(
-    '.news-btn{appearance:none;position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:inherit;cursor:pointer}' +
+    '.news-btn{appearance:none;position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:15px;border:0;background:rgba(255,250,240,.12);color:inherit;cursor:pointer}' +
     '.news-btn:hover{background:rgba(255,255,255,.12)}.news-btn:focus-visible{outline:2px solid var(--k-accent-ink,#e8ab4c);outline-offset:2px}' +
-    '[data-k-theme="light"] .news-btn{background:rgba(70,45,20,.05);box-shadow:inset 0 0 0 1px rgba(70,45,20,.14)}[data-k-theme="light"] .news-btn:hover{background:rgba(70,45,20,.08)}' +
+    '[data-k-theme="light"] .news-btn{background:rgba(48,32,16,.07)}[data-k-theme="light"] .news-btn:hover{background:rgba(48,32,16,.11)}' +
     '.news-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--k-danger,#ff6a5c);box-shadow:0 0 0 2px var(--top,#120d09)}' +
     '.news-list{display:grid;gap:12px}' +
-    '.news-it{display:grid;gap:6px;padding:14px;border-radius:16px;background:var(--k-surface);border:1px solid var(--k-line)}' +
-    '.news-it.new{border-color:color-mix(in srgb,var(--k-accent) 55%,transparent)}' +
+    '.news-it{display:grid;gap:6px;padding:17px;border-radius:22px;background:var(--k-surface)}' +
+    '.news-it.new{background:color-mix(in srgb,var(--k-accent) 14%,var(--k-surface))}' +
     '.news-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--k-muted)}' +
     '.news-new{font:700 11px/1 var(--k-font);letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border-radius:999px;background:var(--k-accent);color:var(--k-on-accent)}' +
-    '.news-it h3{margin:0;font:700 16px/1.3 var(--k-font);color:var(--k-text)}.news-it p{font-size:14.5px;line-height:1.5;color:var(--k-text);opacity:.88}' +
+    '.news-it h3{margin:0;font:800 19px/1.18 var(--k-font);letter-spacing:-.015em;color:var(--k-text)}.news-it p{font-size:14.5px;line-height:1.5;color:var(--k-text);opacity:.88}' +
     '.news-go{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}' +
     '.news-go a{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--k-surface-2);color:var(--k-text);text-decoration:none;font:600 13px/1 var(--k-font)}' +
-    '.news-go a:hover{background:var(--k-surface-3)}.news-go img{border-radius:7px}');
+    '.news-go a:hover{background:var(--k-surface-3)}.news-go img{border-radius:5px;object-fit:cover}');
   return { ITEMS: ITEMS, mount: mount, open: open, close: close, unread: unread };
 })();

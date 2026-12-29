@@ -37,8 +37,8 @@ var Awake = (function () {
   document.addEventListener('visibilitychange', function () { sync(); if (document.visibilityState === 'visible') calm(); });
 
   /* --- voce nel menu del tavolo --- */
-  function label() { return 'Schermo sempre acceso al tavolo: <b>' + (enabled() ? 'sì' : 'no') + '</b>'; }
-  function menuHTML(cls) { return supported() ? '<button type="button" class="' + (cls || 'btn ghost block') + '" data-awake="toggle" aria-pressed="' + enabled() + '">' + label() + '</button>' : ''; }
+  function label() { return 'Schermo sempre acceso: <b>' + (enabled() ? 'sì' : 'no') + '</b>'; }
+  function menuHTML(cls) { return (window.Sound && Sound.menuHTML ? Sound.menuHTML(cls) : '') + (supported() ? '<button type="button" class="' + (cls || 'btn ghost block') + '" data-awake="toggle" aria-pressed="' + enabled() + '">' + label() + '</button>' : ''); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-awake]'); if (!b) return;
     set(KEY, enabled() ? 'off' : 'on'); retryAt = 0; sync();

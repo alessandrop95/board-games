@@ -231,7 +231,7 @@ function onDoc() {
     if (me >= 0 && !App.introShown) { App.introShown = true; if (!lsGet('bi-intro2-done')) { App.sheet = { kind: 'intro', page: 0, after: App.sheet }; } }
     // turno nuovo
     var tk = g.stage === 'act' ? g.turn + ':' + g.seq : null;
-    if (g.phase === 'play' && g.stage === 'act' && g.turn === me && App.lastTurnKey !== 'me' + g.round + ':' + g.turn && App.seenFirstDoc) { Sound.play('turn'); banner('Tocca a te!'); }
+    if (g.phase === 'play' && g.stage === 'act' && g.turn === me && App.lastTurnKey !== 'me' + g.round + ':' + g.turn && App.seenFirstDoc) { Sound.play('turn'); Scena.turno(); }
     if (g.stage === 'act' && g.turn === me) App.lastTurnKey = 'me' + g.round + ':' + g.turn;
     sounds(g, me);
     App.seenFirstDoc = true;
@@ -272,21 +272,17 @@ function render() {
   if (App.screen === 'lobby') Lobby.start(); else Lobby.end();
   renderSheet();
 }
-function heroArt() {
-  return '<div class="hero-cards" aria-hidden="true"><div class="hc1">' + ART.card('R') + '</div><div class="hc2">' + ART.card('L') + '</div><div class="hc3">' + ART.ferryCard() + '</div>' +
-    '<div class="hc4">' + ART.ticket(D.tickets.filter(function (t) { return t.a === 'milano' && t.b === 'roma'; })[0] || D.tickets[0]) + '</div></div>';
-}
 function lobbyHTML() {
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + ART.DEFS + '</svg><div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div class="hero-txt"><div class="kicker">Carta delle strade ferrate</div><h1>Ticket to Ride <span>Italy</span></h1><p class="tag">Collega le città d’Italia con le tue linee ferroviarie, da Aosta a Palermo e fino ai Paesi confinanti. Raccogli i vagoni del colore giusto, prendi le carte Traghetto per il mare, completa i biglietti segreti e unisci più regioni possibili. Da 2 a 5 giocatori, ognuno dal proprio telefono.</p></div>' + heroArt() + '</section>' + inv +
+    '<section class="hero"><div class="hero-txt"><div class="kicker">Carta delle strade ferrate</div><h1>Ticket to Ride <span>Italy</span></h1><p class="tag">Collega le città d’Italia con le tue linee, prendi i traghetti e completa i biglietti segreti. Da 2 a 5 giocatori.</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +
     (App.inviteCode ? '<button class="btn ghost small" data-act="noinvite">Apri invece un tavolo tuo</button>' : '') + '</section>' +
     '<section class="panel" style="order:-1"><h2>Tavoli aperti</h2>' + Lobby.panelHTML() + '<h3 class="muted" style="font-size:16px;margin:6px 0 0">I tuoi tavoli recenti</h3><div id="tlist" class="tables" style="display:grid;gap:8px">' + Lobby.recentRows() + '</div>' +
     '<div class="row"><button class="btn ghost small" data-act="rules">Regole</button>' + PWA.buttonHTML('btn ghost small') + '</div></section></div>' +
-    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2>' + RU.section('goal') + RU.section('turn') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Come si gioca, in 30 secondi</h2><div class="rs-row">' + RU.section('goal') + RU.section('turn') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }
 Lobby.setRecentKey(KEY_RECENT);
 function roomHTML() {
@@ -305,5 +301,5 @@ function roomHTML() {
     (isHost ? '<div class="row"><button class="btn ghost" data-act="addbot"' + (n >= 5 ? ' disabled' : '') + '>Aggiungi giocatore automatico</button><button class="btn" data-act="start"' + (n < 2 ? ' disabled' : '') + '>Inizia la partita</button></div>' + (n < 2 ? '<p class="lead">Manca almeno un altro giocatore.</p>' : '<p class="lead">Una partita dura circa ' + (n * 8 + 15) + '–' + (n * 12 + 25) + ' minuti.</p>')
       : seated ? '<p class="lead">In attesa che l’host inizi la partita.</p>' : '<button class="btn" data-act="jointable" data-code="' + esc(d.code) + '">Siediti</button>') +
     (isHost ? '<button class="btn ghost small" data-act="closetable" style="justify-self:start">Chiudi il tavolo</button>' : '') + '</section>' +
-    '<section class="panel"><h2>Prima di cominciare</h2>' + RU.section('goal') + RU.section('turn') + '<button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
+    '<section class="panel"><h2>Prima di cominciare</h2><div class="rs-row">' + RU.section('goal') + RU.section('turn') + '</div><button class="btn ghost small" data-act="rules" style="justify-self:start">Tutte le regole</button></section></div>';
 }

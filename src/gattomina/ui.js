@@ -279,11 +279,9 @@ function render() {
 window.addEventListener('resize', function () { if (TV.mounted() && App.doc && App.doc.game) TV.update(App.doc); });
 
 function lobbyHTML() {
-  var ids = [CARDS.filter(function (c) { return c.t === 'scatoletta'; })[0].id, CARDS[0].id, CARDS.filter(function (c) { return c.t === 'soffio'; })[0].id];
-  var fan = ids.map(function (id, i) { return GMCards.html(id).replace('class="card', 'style="transform:translateX(-50%) rotate(' + ((i - 1) * 13) + 'deg) translateX(' + ((i - 1) * 24) + 'px)" class="card'); }).join('');
   var inv = App.inviteCode ? '<div class="notice">Sei stato invitato al tavolo <b>' + esc(App.inviteCode) + '</b>. Scrivi il tuo nome e tocca Siediti.</div>' : '';
   return '<div class="wrap lobby"><div class="row" style="justify-content:space-between"><a class="back-link" href="../">← Tutti i giochi</a>' + Sound.buttonHTML() + '</div>' + curTableHTML() +
-    '<section class="hero"><div style="display:grid;gap:10px"><h1>Exploding Kittens</h1><p class="tag">Pesca una carta alla volta e spera che non sia una Gattomina. L’ultimo che resta intero vince! Da 2 a 5 giocatori, ognuno dal proprio telefono.</p><p class="credit">Carte disegnate per questo gioco. Effetti: emoji Noto di Google (licenza Apache 2.0)</p></div><div class="fan" aria-hidden="true">' + fan + '</div></section>' + inv +
+    '<section class="hero"><div style="display:grid;gap:10px"><div class="kicker">Occhio a cosa peschi</div><h1>Exploding Kittens</h1><p class="tag">Pesca una carta alla volta e spera che non sia una Gattomina: vince l’ultimo che resta intero. Da 2 a 5 giocatori.</p><p class="credit">Carte disegnate per questo gioco. Effetti: emoji Noto di Google (licenza Apache 2.0)</p></div></section>' + inv +
     '<div class="grid2"><section class="panel"><h2>Il tuo nome</h2><label class="lead" for="nick">Come ti vedranno gli altri al tavolo</label><input id="nick" class="field" maxlength="18" autocomplete="nickname" placeholder="Es. Ale" value="' + esc(myNick()) + '">' +
     (App.inviteCode ? '' : Lobby.pickHTML() + '<button class="btn block" data-act="create"' + (App.busy ? ' disabled' : '') + '>Apri un tavolo</button>') +
     '<div class="row" style="flex-wrap:nowrap"><input id="joincode" class="field code" maxlength="4" placeholder="CODICE" aria-label="Codice del tavolo" autocapitalize="characters" value="' + esc(App.inviteCode || '') + '"><button class="btn' + (App.inviteCode ? '' : ' ghost') + '" data-act="join" style="flex:none"' + (App.busy ? ' disabled' : '') + '>Siediti</button></div>' +

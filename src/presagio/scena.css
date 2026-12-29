@@ -1,0 +1,5 @@
+/* Wizard: il cielo sta fermo (girava per cinque minuti, sempre) e chi è di turno ha un bordo d'oro senza lampeggiare */
+.tv-sky { animation: none; }
+.tv-seat.turn .tv-ava { animation: none; }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc #tv { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; column-gap: 8px; } .sc #tv > .tv-top { grid-area: 1 / 1 / 2 / 3; } .sc #tv > #tv-banner { grid-area: 2 / 1 / 3 / 3; } .sc #tv > #tv-table { grid-area: 3 / 1 / 7 / 2; min-height: 0; height: calc(100% - 8px); max-height: none; width: calc(100% - 8px); margin: 0 0 0 8px; } .sc #tv > #tv-status { grid-area: 3 / 2 / 4 / 3; } .sc #tv > #tv-me { grid-area: 4 / 2 / 5 / 3; } .sc #tv > #tv-hand { grid-area: 5 / 2 / 6 / 3; height: auto; min-height: 130px; align-self: stretch; } .sc #tv > #tv-actions { grid-area: 6 / 2 / 7 / 3; } .sc .tv { --hw: 74px; } }

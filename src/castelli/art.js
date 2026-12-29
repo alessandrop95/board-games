@@ -22,16 +22,6 @@ var CSArt = (function () {
       '<path d="M50 26V6" stroke="#6b4a22" stroke-width="2.2"/><path d="M50 6l16 5-16 5z" fill="' + (color || '#ff6b5a') + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linejoin="round"/>' +
       '<path d="M18 60h4M78 60h4M30 76h3M66 76h3" stroke="#d6ae68" stroke-width="2" stroke-linecap="round"/>';
   }
-  function hero() {
-    return '<svg class="hero-scene" viewBox="0 0 380 200" aria-hidden="true">' +
-      '<circle cx="320" cy="44" r="26" fill="#ffd84a"/><circle cx="320" cy="44" r="38" fill="#ffd84a" opacity=".2"/>' +
-      '<path d="M0 120c40-10 70 6 110-2s80-14 120-4 90 10 150-2v88H0z" fill="#d9b072"/>' +
-      '<path d="M0 150c50-12 90 4 140-4s100-8 140 2 70 6 100-2v54H0z" fill="#ecc98a"/>' +
-      '<g transform="translate(40 58) scale(1.25)">' + castleBody('#ff6b5a') + '</g>' +
-      '<g transform="translate(196 92) scale(.8)">' + castleBody('#3d8bfd') + '</g>' +
-      '<g transform="translate(290 128) scale(2)">' + IC.bucket + '</g><g transform="translate(160 160) scale(1.3) rotate(-14)">' + IC.shell + '</g>' +
-      '<path class="hero-wave" d="M0 186c20 0 26-10 46-10s26 10 46 10 26-10 46-10 26 10 46 10 26-10 46-10 26 10 46 10 26-10 46-10 26 10 46 10v20H0z" fill="#3fc1c9" opacity=".85"/></svg>';
-  }
   function defs() { return ''; }
   function logo() {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="cs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb7d6"/><stop offset=".62" stop-color="#9fe3ea"/><stop offset=".62" stop-color="#e9c582"/><stop offset="1" stop-color="#d6a85c"/></linearGradient></defs>' +
@@ -39,5 +29,5 @@ var CSArt = (function () {
       '<path d="M0 300c50 0 64-22 114-22s64 22 114 22 64-22 114-22 64 22 114 22 56-22 56-22v40H0z" fill="#2aa3b8"/>' +
       '<g transform="translate(76 128) scale(3.6)">' + castleBody('#ff5a4a') + '</g></svg>';
   }
-  return { icon: icon, castle: castle, hero: hero, defs: defs, logo: logo };
+  return { icon: icon, castle: castle, defs: defs, logo: logo };
 })();

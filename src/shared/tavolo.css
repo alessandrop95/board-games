@@ -66,7 +66,7 @@ p { margin: 0; } a { color: var(--gold); } button { font-family: inherit; }
 .hero { display: grid; align-content: end; min-height: 400px; padding: 22px; border-radius: 30px; overflow: hidden; position: relative; isolation: isolate; }
 .hero-txt { position: relative; z-index: 1; } .hero h1 { font-size: clamp(46px, 13vw, 88px); line-height: .95; margin-top: 4px; }
 .hero .tag { margin-top: 12px; max-width: 54ch; font-weight: 600; }
-.hero-art { position: absolute; inset: 0; z-index: -1; } .hero-art svg { width: 100%; height: 100%; display: block; }
+
 @media (min-width: 820px) { .hero { min-height: 360px; } .hero-txt { max-width: 56%; } }
 
 /* ---------- schermata di gioco ---------- */
@@ -94,7 +94,6 @@ p { margin: 0; } a { color: var(--gold); } button { font-family: inherit; }
 .banner span { display: grid; justify-items: center; font: var(--w-disp) clamp(36px, 10vw, 70px)/1.02 var(--f-disp); color: #fff; text-shadow: 0 3px 24px rgba(0, 0, 0, .7), 0 2px 4px rgba(0, 0, 0, .6); animation: ban 2s var(--ease) forwards; text-align: center; padding: 0 14px; }
 .banner small { font: 800 16px var(--f-body); color: var(--gold); margin-top: 8px; } .banner.bad span { color: var(--bad); } .banner.good span { color: var(--good); }
 @keyframes ban { 0% { transform: scale(.7); opacity: 0; } 18% { transform: scale(1.04); opacity: 1; } 75% { opacity: 1; } 100% { transform: scale(1.06); opacity: 0; } }
-.confetti { position: fixed; inset: 0; z-index: 95; pointer-events: none; overflow: hidden; } .confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: conf linear forwards; }
 @keyframes conf { to { transform: translateY(110vh) rotate(var(--r)); } }
 @keyframes up { from { transform: translateY(22px); opacity: 0; } } @keyframes fade { from { opacity: 0; } } @keyframes pop { from { transform: scale(.3); opacity: 0; } 65% { transform: scale(1.08); } }
 

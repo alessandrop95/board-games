@@ -23,19 +23,11 @@ var VGArt = (function () {
   function cost(c, cls) { var h = ''; c.forEach(function (n, k) { for (var i = 0; i < n; i++) h += res(k, cls); }); return h; }
   // un abitante (sagoma semplice) del colore del giocatore
   function worker(col, cls) { return '<svg class="wk' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="3.6" fill="' + col + '" stroke="rgba(0,0,0,.45)" stroke-width="1"/><path d="M5 21c0-5.5 3-9 7-9s7 3.5 7 9z" fill="' + col + '" stroke="rgba(0,0,0,.45)" stroke-width="1" stroke-linejoin="round"/></svg>'; }
-  function hero() {
-    var h = '<svg class="hero-scene" viewBox="0 0 380 200" aria-hidden="true"><circle cx="320" cy="44" r="24" fill="#fff3b0"/>' +
-      '<path d="M0 140c60-20 130-24 200-10s120 10 180-4v74H0z" fill="#7bc043"/><path d="M0 170c90-14 180-10 260 2s90 4 120-2v30H0z" fill="#5a9a2e"/>';
-    [[30, 96, 1.9], [72, 104, 1.6], [330, 110, 1.7]].forEach(function (t) { h += '<g transform="translate(' + t[0] + ' ' + t[1] + ') scale(' + t[2] + ')">' + IC.bosco + '</g>'; });
-    h += '<g transform="translate(130 80) scale(3)">' + IC.house + '</g><g transform="translate(204 92) scale(2.6)">' + IC.shop + '</g><g transform="translate(262 100) scale(2.2)">' + IC.municipio + '</g>';
-    h += '<g transform="translate(110 150) scale(1.4)">' + worker('#ff6b5a').replace(/^<svg[^>]*>/, '').replace('</svg>', '') + '</g><g transform="translate(150 156) scale(1.4)">' + worker('#3d8bfd').replace(/^<svg[^>]*>/, '').replace('</svg>', '') + '</g><g transform="translate(250 152) scale(1.4)">' + worker('#f2b705').replace(/^<svg[^>]*>/, '').replace('</svg>', '') + '</g>';
-    return h + '</svg>';
-  }
   function defs() { return ''; }
   function logo() {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="vg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3f4"/><stop offset=".62" stop-color="#cdeefa"/><stop offset=".63" stop-color="#7bc043"/><stop offset="1" stop-color="#4a8a24"/></linearGradient></defs>' +
       '<rect width="512" height="512" fill="url(#vg-bg)"/><g transform="translate(36 150) scale(6)">' + IC.bosco + '</g><g transform="translate(150 96) scale(11)">' + IC.house + '</g>' +
       '<g transform="translate(330 300) scale(6)">' + worker('#ff5a4a').replace(/^<svg[^>]*>/, '').replace('</svg>', '') + '</g></svg>';
   }
-  return { icon: icon, res: res, cost: cost, worker: worker, hero: hero, defs: defs, logo: logo };
+  return { icon: icon, res: res, cost: cost, worker: worker, defs: defs, logo: logo };
 })();

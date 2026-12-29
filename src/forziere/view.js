@@ -24,7 +24,7 @@ var Game = (function () {
   function render() {
     if (mountedFor !== App.code || !el('gv')) mount();
     var g = G(), me = myIdx();
-    setHTML('gv-info', '<b>Il Forziere Maledetto</b> <span class="muted">· ' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Turno ' + g.turnN) + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
+    setHTML('gv-info', '<b>Il Forziere Maledetto</b> <span class="muted">' + connInfo((g.phase === 'over' ? 'Partita finita' : 'Turno ' + g.turnN) + ' · tavolo ' + esc(App.code)) + '</span><span id="tt" class="tt"></span>');
     setHTML('gv-board', board(g));
     setHTML('gv-table', table(g, me));
     setHTML('gv-feed', feed(g, me));
@@ -57,7 +57,7 @@ var Game = (function () {
     }
     var eq = P.eq.map(function (id) { return '<span class="eqm" data-act="seecard" data-id="' + id + '" title="' + esc(E.T[E.ty(id)].n) + '">' + IC(EQI[E.ty(id)] || 'cards') + '</span>'; }).join('');
     var marks = (g.spectre && g.spectre.on === p ? '<span class="mk ghost" title="Vascello spettrale">' + IC('ghost') + '</span>' : '') + (g.gorgo && g.gorgo.at === p ? '<span class="mk gorgo" title="Il Gorgo">' + IC('gorgo') + '</span>' : '');
-    return '<div class="seat' + (turn ? ' turn' : '') + (ask ? ' ask' : '') + (mine ? ' mine' : '') + (S ? '' : ' noship') + (at.y < 35 ? ' top' : '') + '" role="button" tabindex="0" data-act="opp" data-p="' + p + '" style="left:' + at.x.toFixed(1) + '%;top:' + at.y.toFixed(1) + '%;--pc:' + pcol(g, p) + '" aria-label="' + esc(P.nick) + '">' +
+    return '<div class="seat' + (turn ? ' turn' : '') + (ask ? ' ask' : '') + (mine ? ' mine' : '') + (S ? '' : ' noship') + (at.y < 35 ? ' top' : '') + '" role="button" tabindex="0" data-act="opp" data-p="' + p + '" style="left:clamp(var(--sw,0px),' + at.x.toFixed(1) + '%,calc(100% - var(--sw,0px)));top:' + at.y.toFixed(1) + '%;--pc:' + pcol(g, p) + '" aria-label="' + esc(P.nick) + '">' +
       '<span class="sav">' + ini(P.nick) + dist + marks + '</span>' +
       '<span class="snm">' + Net.dot(P.uid) + esc(mine ? 'Tu' : P.nick) + '</span>' + ART.roleBadge(r) +
       '<span class="ssh">' + (S ? esc(S.n) : 'senza nave') + '</span>' + (S ? ART.barrels(P.bar, E.maxBar(g, p)) : '') +
@@ -160,7 +160,7 @@ var Game = (function () {
   function floatTxt(r, txt, cls) {
     if (!r) return;
     var f = document.createElement('div'); f.className = 'floatxt ' + (cls || ''); f.innerHTML = txt; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + Math.min(r.height / 2, 60)) + 'px';
-    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1700);
+    document.body.appendChild(f); Scena.entro(f); setTimeout(function () { f.remove(); }, 1700);
   }
   function shake(p) { var t = tileOf(p); if (!t || reduce) return; t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); setTimeout(function () { t.classList.remove('shake'); }, 600); }
   function shot(a, b, cls) {
@@ -193,7 +193,7 @@ var Game = (function () {
     var nm = function (p) { return esc(g.players[p] ? g.players[p].nick : ''); };
     switch (e.k) {
       case 'deal': enqueue(function () { Sound.play('deal'); return sleep(300); }); break;
-      case 'turn': if (e.p === me) enqueue(function () { Sound.play('turn'); banner('Tocca a te!', ''); return sleep(500); }); break;
+      case 'turn': if (e.p === me) enqueue(function () { Sound.play('turn'); Scena.turno(); return sleep(500); }); break;
       case 'play': {
         var t = E.ty(e.c), name = E.T[t].n;
         enqueue(function () {
@@ -231,12 +231,6 @@ var Game = (function () {
     }
   }
   function banner(t, sub) { var b = document.createElement('div'); b.className = 'banner'; b.innerHTML = '<span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2200); }
-  function confetti() {
-    if (reduce) return;
-    var c = document.createElement('div'); c.className = 'confetti'; var o = '';
-    var cols = ['#f2c14e', '#c0392b', '#2d6fb8', '#fff6c8', '#2f8f55'];
-    for (var i = 0; i < 60; i++) o += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
-    c.innerHTML = o; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500);
-  }
+  function confetti() { Scena.festa(); }
   return { render: render, unmount: unmount, fx: fx, idle: idle, banner: banner, pendText: pendText };
 })();

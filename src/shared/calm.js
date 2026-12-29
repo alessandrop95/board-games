@@ -20,16 +20,17 @@ var Calm = (function () {
   /* ---------- eco ---------- */
   var KEY = 'pp-eco', eco = false, slow = false, low = false, votes = 0, probing = false, bat = null;
   var css = document.createElement('style'); css.id = 'eco-css';
-  css.textContent = 'html.eco *,html.eco *::before,html.eco *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important;text-shadow:none!important}' +
+  var ECO = 'html.eco *,html.eco *::before,html.eco *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important;text-shadow:none!important}' +
     'html.eco :is(svg,img,button,span,div,i,g){filter:none!important}html.eco body{background-attachment:scroll!important}' +
-    'html.eco :is(.confetti,.burst){display:none!important}html.eco :is(.top:not(.seat),.tabs,.topbar,.gv-top){background-color:var(--bg,#101217)!important}' +
-    // telefoni: uno sfondo «fisso» si ridisegna tutto a ogni scorrimento
-    '@media(hover:none){body{background-attachment:scroll!important}}';
+    'html.eco :is(.confetti,.burst){display:none!important}';   // provarle su ogni pezzo della pagina costa: si aggiungono solo quando il risparmio è acceso
+  // telefoni: uno sfondo «fisso» si ridisegna tutto a ogni scorrimento
+  var BASE = '@media(hover:none){body{background-attachment:scroll!important}}';
+  css.textContent = BASE;
   document.head.appendChild(css);
   function mode() { var v = null; try { v = localStorage.getItem(KEY); } catch (e) {} return v === 'on' || v === 'off' ? v : 'auto'; }
   function sync() {
     var m = mode(), on = m === 'on' || (m === 'auto' && (slow || low)); if (on === eco) return;
-    eco = on; root.classList.toggle('eco', on);
+    eco = on; css.textContent = on ? ECO + BASE : BASE; root.classList.toggle('eco', on);
     document.dispatchEvent(new CustomEvent('eco', { detail: on }));
   }
   function setMode(v) { try { if (v === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {} sync(); if (v === 'auto') probe(); }

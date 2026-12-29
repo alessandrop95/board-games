@@ -1,0 +1,5 @@
+/* Scythe: istruzioni e pulsanti su una riga, la mappa prende tutto lo spazio che avanza */
+.sc .pr { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; } .sc .pr .pb { justify-content: flex-end; } .sc .gv-prompt.tre .pr { grid-template-columns: minmax(0, 1fr); } .sc .pr p { font: 600 15.5px/1.28 var(--f-body); }
+@media (min-width: 1000px) and (min-height: 600px) { .sc .gv { grid-template-rows: auto auto auto auto minmax(0, 1fr); } .sc .gv-prompt { align-self: stretch; border-radius: 0; } .sc .gv-mat { align-content: start; overflow-y: auto; } }
+/* telefono in orizzontale */
+@media (max-height: 500px) and (orientation: landscape) { .sc[data-fam="e"] .gv { grid-template-rows: auto auto auto auto minmax(0, 1fr); grid-template-areas: 'top top' 'players prompt' 'dock mat' 'map mat' 'map mat'; } .sc .gv-prompt { border-radius: 0; } .sc .gv-mat { grid-area: mat; align-content: start; overflow: hidden auto; min-height: 0; } .sc .gv-map { grid-area: map; } .sc .mcols { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }

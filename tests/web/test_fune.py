@@ -52,7 +52,7 @@ with sync_playwright() as p:
     t('la parola inventata non vale: round ad Ale', js(A, 'G().res.pts.join()') == '2,0' and js(A, 'G().teams[0].wins') == 1)
     host(A, "g.teams[0].wins=1; g.opts.rounds=1")
     for P in (A, B):
-        if P.locator('[data-act=next]').count(): click(P, '[data-act=next]')
+        P.wait_for_selector('[data-act=next]', timeout=10000); click(P, '[data-act=next]')   # il telefono di Bea può riceverlo un attimo dopo
     A.wait_for_function("G().phase === 'play' && G().round === 2", timeout=10000)
     host(A, "g.grid=%s" % json.dumps(GR)); A.wait_for_function("G().grid === %s" % json.dumps(GR), timeout=10000); A.wait_for_timeout(300)
     spell(A, 'pane'); click(A, '[data-act=send]'); A.wait_for_function('G().words.length === 1', timeout=10000)

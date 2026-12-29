@@ -155,7 +155,7 @@ var Sound = (function () {
 
   var css = '.snd-btn{appearance:none;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:inherit;border-radius:999px;min-height:36px;min-width:38px;padding:4px 9px;cursor:pointer;display:inline-grid;place-items:center;font-size:17px;line-height:1}' +
     '.snd-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
-    '.snd-pop{position:fixed;z-index:9995;min-width:250px;padding:6px;border-radius:18px;background:var(--k-bg);color:var(--k-text);box-shadow:0 18px 44px var(--k-shadow),inset 0 0 0 1px var(--k-line-2);display:grid;gap:2px;font:15px/1.3 var(--k-font)}' +
+    '.snd-pop{position:fixed;z-index:9995;min-width:250px;padding:6px;border-radius:24px;background:var(--k-bg);color:var(--k-text);box-shadow:0 18px 44px -8px var(--k-shadow);display:grid;gap:2px;font:700 16px/1.3 var(--k-font)}' +
     '.snd-pop label{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 10px 10px 12px;border-radius:12px;cursor:pointer;font-weight:550}.snd-pop label:hover{background:var(--k-surface)}' +
     '.snd-pop small{color:var(--k-muted);font-size:11.5px;padding:4px 12px 6px}';
   function ensureCss() { if (!document.getElementById('snd-css')) { var s = document.createElement('style'); s.id = 'snd-css'; s.textContent = css; document.head.appendChild(s); } }
@@ -166,6 +166,9 @@ var Sound = (function () {
     document.querySelectorAll('[data-snd="menu"]').forEach(function (b) { b.innerHTML = musicOn || sfxOn ? ICON_ON : ICON_OFF; });
     var p = document.querySelector('.snd-pop'); if (p) { p.querySelector('#snd-m').checked = musicOn; p.querySelector('#snd-s').checked = sfxOn; }
   }
+  // le due voci nel menu ☰ del tavolo: sul telefono la barra in alto non ha il pulsante dei suoni
+  function row(k) { var on = k === 'm' ? musicOn : sfxOn; return (k === 'm' ? 'Musica: <b>' : 'Effetti sonori: <b>') + (on ? 'sì' : 'no') + '</b>'; }
+  function menuHTML(cls) { return '<div class="snd-row">' + ['m', 's'].map(function (k) { return '<button type="button" class="' + (cls || 'btn ghost block') + '" data-snd="' + k + '" aria-pressed="' + (k === 'm' ? musicOn : sfxOn) + '">' + row(k) + '</button>'; }).join('') + '</div>'; }
   function openPop(btn) {
     var old = document.querySelector('.snd-pop'); if (old) { old.remove(); return; }
     unlock();
@@ -177,10 +180,11 @@ var Sound = (function () {
     setTimeout(function () { document.addEventListener('click', function off(e) { if (!p.contains(e.target) && !e.target.closest('[data-snd]')) { p.remove(); document.removeEventListener('click', off, true); } }, true); }, 0);
   }
   document.addEventListener('click', function (e) { if (e.target.closest('.btn,.iconbtn,.pbtn,.opt,.trow button') && !e.target.closest('[disabled]')) play('tap'); }, true);
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-snd="m"],[data-snd="s"]'); if (!b) return; var k = b.getAttribute('data-snd'); unlock(); if (k === 'm') setMusic(!musicOn); else setSfx(!sfxOn); document.querySelectorAll('[data-snd="' + k + '"]').forEach(function (x) { x.innerHTML = row(k); x.setAttribute('aria-pressed', String(k === 'm' ? musicOn : sfxOn)); }); });
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-snd="menu"]'); if (b) { e.preventDefault(); e.stopPropagation(); openPop(b); } }, true);
 
   function setup(c) { for (var k in c) cfg[k] = c[k]; if (unlocked) Object.keys(cfg.samples).forEach(load); }
-  var api = { setup: setup, play: play, scene: scene, duck: duck, buttonHTML: buttonHTML, setMusic: setMusic, setSfx: setSfx,
+  var api = { setup: setup, play: play, scene: scene, duck: duck, buttonHTML: buttonHTML, menuHTML: menuHTML, setMusic: setMusic, setSfx: setSfx,
     tone: function (o) { tone(o); }, hiss: function (o) { hiss(o); }, bell: function (o) { bell(o); }, arp: arp, sample: function (n, o) { return sample(n, o); }, N: N,
     get music() { return audioEl ? { paused: audioEl.paused, t: audioEl.currentTime, src: audioEl.src.split('/').pop(), vol: audioEl.volume } : null; }, get musicOn() { return musicOn; }, get sfxOn() { return sfxOn; }, get ready() { return unlocked && ctx && ctx.state === 'running'; } };
   return api;

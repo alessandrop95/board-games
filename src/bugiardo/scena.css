@@ -1,0 +1,10 @@
+/* Dadi del bugiardo: la dichiarazione è grande al centro, i miei dadi e la scelta sulla sponda */
+.sc .gv-mid { gap: 8px; } .sc .bid-now { gap: 2px; } .sc .hist { gap: 5px 6px; } .sc .hb { border: 0; background: rgba(8, 5, 10, .4); box-shadow: inset 3px 0 0 var(--pc); }
+.sc .gv-me > .card { gap: 8px; } .sc .pick { gap: 8px; border: 0; padding-top: 0; } .sc .face { border: 0; }
+@media (max-height: 800px) { .sc .hist .hb:nth-child(n+4) { display: none; } .sc .myd-l { display: none; } }
+.sc[data-fam="a"] .gv-mid { flex-basis: clamp(170px, 28vh, 340px); }
+@media (max-height: 800px) { .sc .face { padding: 3px; } .sc .gv-me :is(.qb) { width: 44px; height: 44px; } }
+.sc .face.on { background: var(--w-acc); box-shadow: 0 0 0 3px #fffaf0; } .sc .face { border-radius: 14px; }
+@media (max-height: 700px) { .sc .myd-d .die, .sc .myd-d svg { width: 34px; height: 34px; } .sc .faces { gap: 5px; } .sc .face { padding: 2px; } .sc .face svg { width: 40px; height: 40px; } .sc .qrow { gap: 14px; } .sc .gv-me > .card, .sc .pick { gap: 5px; } .sc .gv-mid .hist { display: none; } .sc[data-fam="a"] .gv-mid { flex-basis: 146px; gap: 3px; } }
+/* schermo molto basso (iPhone SE, 7 e 8 con la barra di Safari) */
+@media (max-height: 600px) and (orientation: portrait) { .sc[data-fam="a"] .gv-mid { flex-basis: 118px; gap: 1px; } .sc .bidv.big svg { width: 44px; height: 44px; } .sc .bidv.big b { font-size: 42px; line-height: 1; } .sc .gv-me > .card, .sc .pick { gap: 4px; } .sc .qrow svg { width: 40px; height: 40px; } .sc .gv-me .btn { min-height: 42px; padding-block: 6px; } }
